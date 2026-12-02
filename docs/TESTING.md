@@ -16,3 +16,5 @@ CI의 합성 프로필 및 서버 smoke는 실제 사용자 PC, 장시간 생존
 
 
 [Windows PC 최소 확인 절차](../launcher/README.md). 공유 환경에서 설치 전후 `mods`의 다른 JAR, `saves`, `config`, 양쪽 프로필 JSON과 `.beddefense-existing` 백업을 비교한다. 합성 fixture는 실제 사용자의 Minecraft 폴더와 분리한다. CI의 Xvfb 클라이언트 테스트는 인증된 Windows PC 플레이가 아니다.
+
+[최초 main 실행](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/46848174695) · [Windows 실제 렌더](screens/first-boot-launcher.png). 후속 CI는 첫 EXE를 다운로드해 고정 SHA-256을 확인한 다음 첫 공개 JAR가 있는 격리 폴더를 최신 빌드로 업데이트한다.

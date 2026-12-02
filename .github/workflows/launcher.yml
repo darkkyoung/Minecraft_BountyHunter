@@ -3,6 +3,15 @@ name: Bounty Hunter Launcher and Dev Release
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - 'work/**'
+      - 'README.md'
+      - 'DEVLOG.md'
+      - 'ROADMAP.md'
+      - 'AGENTS.md'
+      - 'PROJECT_HANDOFF.md'
+      - 'launcher/README.md'
   pull_request:
   workflow_dispatch:
 
@@ -58,6 +67,13 @@ jobs:
 
       - name: Validate official dependencies and prepare immutable manifest
         run: python3 launcher/scripts/prepare_release.py
+      - name: Boot the packaged release JAR on a clean Fabric dedicated server
+        run: python3 scripts/smoke_server.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: packaged-server-console
+          path: build/packaged-server/console.log
       - uses: actions/upload-artifact@v4
         with:
           name: release-input
@@ -186,6 +202,8 @@ jobs:
         run: |
           $tag = (Get-Content release/tag.txt -Raw).Trim()
           # Draft first: incomplete uploads can never be selected by clients.
+          git ls-remote --exit-code --tags origin "refs/tags/$tag" *> $null
+          if ($LASTEXITCODE -ne 2) { throw "Tag already exists or remote tag check failed: $tag" }
           gh release view $tag --repo $env:REPO *> $null
           if ($LASTEXITCODE -eq 0) { throw "Release already exists; never overwrite immutable assets: $tag" }
           gh release create $tag --repo $env:REPO --target $env:COMMIT --draft --prerelease --title "Bounty Hunter 26.3 dev $env:GITHUB_RUN_NUMBER" --notes-file release/release-notes.md
@@ -211,7 +229,9 @@ jobs:
           Invoke-WebRequest -Uri $url -OutFile public-download/BountyHunter-Setup.exe
           $expected = (Get-FileHash publish/BountyHunter-Setup.exe -Algorithm SHA256).Hash
           $actual = (Get-FileHash public-download/BountyHunter-Setup.exe -Algorithm SHA256).Hash
-          if ($actual -ne $expected) { throw 'Public EXE checksum mismatch' }
+          Invoke-WebRequest -Uri "$url.sha256" -OutFile public-download/verification.sha256
+          $sidecar = (Get-Content public-download/verification.sha256 -Raw).Trim()
+          if ($actual -ne $expected -or $sidecar -cne "$($actual.ToLowerInvariant())  BountyHunter-Setup.exe") { throw 'Public EXE checksum mismatch' }
           $p = Start-Process ./public-download/BountyHunter-Setup.exe -ArgumentList '--smoke-test' -PassThru
           if (-not $p.WaitForExit(120000)) { $p.Kill(); throw 'Live WPF query timed out' }
           if ($p.ExitCode -ne 0) { Get-Content launcher-smoke.txt; throw 'Live WPF query failed' }
@@ -225,25 +245,19 @@ jobs:
           $tag = (Get-Content release/tag.txt -Raw).Trim()
           $root = Join-Path $env:RUNNER_TEMP 'bountyhunter-public-fixture'
           if (Test-Path $root) { throw 'Fixture directory must start empty' }
-          $rows = gh api --paginate --slurp "repos/$env:GITHUB_REPOSITORY/releases?per_page=100" | ConvertFrom-Json -NoEnumerate
-          if ($LASTEXITCODE -ne 0) { throw 'Cannot determine previous public release' }
-          $previous = $rows | ForEach-Object { $_ } | ForEach-Object { $_ } |
-            Where-Object { !$_.draft -and $_.prerelease -and $_.tag_name -match '^dev-mc26\.3-([0-9]+)-[0-9a-f]{12}$' -and [long]$Matches[1] -lt [long]$env:GITHUB_RUN_NUMBER } |
-            Sort-Object { [long](($_.tag_name -split '-')[2]) } -Descending | Select-Object -First 1
-          $exe = './public-download/BountyHunter-Setup.exe'
-          $prepare = @('--prepare-public-fixture', 'release', $root)
-          if ($previous) {
-            $priorTag = $previous.tag_name
-            gh release download $priorTag --repo $env:GITHUB_REPOSITORY -p BountyHunter-Setup.exe -p manifest.json -D prior
-            if ($LASTEXITCODE -ne 0) { throw 'Previous public assets unavailable' }
-            foreach ($name in @('BountyHunter-Setup.exe','manifest.json')) {
-              $sha = (Get-FileHash "prior/$name" -Algorithm SHA256).Hash.ToLowerInvariant()
-              if ("sha256:$sha" -ne ($previous.assets | Where-Object name -eq $name).digest) { throw "Prior $name digest mismatch" }
-            }
-            $exe = './prior/BountyHunter-Setup.exe'
-            $prepare += 'prior/manifest.json'
-            Write-Host "Using unchanged public EXE and installed mod from $priorTag to update to $tag"
-          } else { Write-Host "First public release: using synthetic older Bounty Hunter installation" }
+          # Backward compatibility gate: exercise the original publicly shipped EXE,
+          # even after many more releases exist. Never substitute the new EXE on failure.
+          $bootstrap = Get-Content launcher/bootstrap.json -Raw | ConvertFrom-Json
+          $priorTag = $bootstrap.tag
+          gh release download $priorTag --repo $env:GITHUB_REPOSITORY -p BountyHunter-Setup.exe -p manifest.json -D prior
+          if ($LASTEXITCODE -ne 0) { throw 'First public assets unavailable' }
+          foreach ($name in @('BountyHunter-Setup.exe','manifest.json')) {
+            $sha = (Get-FileHash "prior/$name" -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($sha -cne $bootstrap.sha256.$name) { throw "First public $name digest mismatch" }
+          }
+          $exe = './prior/BountyHunter-Setup.exe'
+          $prepare = @('--prepare-public-fixture', 'release', $root, 'prior/manifest.json')
+          Write-Host "Using unchanged public EXE and installed mod from $priorTag to update to $tag"
           dotnet run --project launcher/BountyHunter.Tests -c Release -- @prepare
           if ($LASTEXITCODE -ne 0) { throw 'Previous installation fixture failed' }
           $p = Start-Process $exe -ArgumentList @('--verify-public-upgrade', $tag) -PassThru

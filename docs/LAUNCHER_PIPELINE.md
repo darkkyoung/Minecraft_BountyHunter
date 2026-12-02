@@ -24,4 +24,6 @@ GitHub Actions: PR/main 검증 → Gradle 테스트 및 서버 smoke → Windows
 ## 배포 게이트
 단일 워크플로에서 서버 GameTest·JAR 재현성·공식 Maven SHA-1 및 배포 파일 SHA-256 검사, 실제 게임 클라이언트 부트, Windows Core 및 두 설치 방식, 실제 EXE WPF 렌더를 검사한다. 기존 프로필에서는 SHA-256뿐 아니라 내부 mod ID와 버전도 확인한다. 같은 빌드가 정상 설치되어 있으면 상태와 백업도 다시 쓰지 않는다.
 
-이 워크플로가 만든 draft만 공개 검사 실패 시 다시 숨긴다. PR과 수동 실행은 게시하지 않는다. 첫 이전판은 합성 Bounty Hunter fixture, 후속 공개 빌드는 실제 이전 Release의 EXE와 manifest/JAR를 사용한다. 게임 바이너리·사용자 계정 정보는 배포하지 않는다. 검증 기록은 Actions의 server-boot-evidence, client-boot-evidence, windows-validation, release-validation에 있다.
+이 워크플로가 만든 draft만 공개 검사 실패 시 다시 숨긴다. PR과 수동 실행은 게시하지 않는다. 첫 이전판은 합성 Bounty Hunter fixture, 후속 공개 빌드는 bootstrap.json에 고정한 실제 최초 Release의 EXE와 manifest/JAR를 사용한다. 게임 바이너리·사용자 계정 정보는 배포하지 않는다. 검증 기록은 Actions의 server-boot-evidence, client-boot-evidence, windows-validation, release-validation에 있다.
+
+문서만 변경한 main 커밋은 새 dev를 발행하지 않는다. PR은 그대로 검증한다. 공개 EXE의 바이트·공개 sidecar·원본 해시를 대조한다.
