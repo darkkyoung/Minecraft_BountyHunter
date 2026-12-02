@@ -26,4 +26,6 @@ GitHub Actions: PR/main 검증 → Gradle 테스트 및 서버 smoke → Windows
 
 이 워크플로가 만든 draft만 공개 검사 실패 시 다시 숨긴다. PR과 수동 실행은 게시하지 않는다. 첫 이전판은 합성 Bounty Hunter fixture, 후속 공개 빌드는 bootstrap.json에 고정한 실제 최초 Release의 EXE와 manifest/JAR를 사용한다. 게임 바이너리·사용자 계정 정보는 배포하지 않는다. 검증 기록은 Actions의 server-boot-evidence, client-boot-evidence, windows-validation, release-validation에 있다.
 
+[dev 5의 공개 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/46850765806)에서 첫 EXE가 첫 JAR를 최신 JAR로 올렸다. Windows 검증용 합성 마인크래프트 루트와 실제 사용자의 월드는 분리한다.
+
 문서만 변경한 main 커밋은 새 dev를 발행하지 않는다. PR은 그대로 검증한다. 공개 EXE의 바이트·공개 sidecar·원본 해시를 대조한다.
