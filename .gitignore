@@ -1,0 +1,23 @@
+# Build and runtime outputs
+.gradle/
+build/
+run/
+runs/
+*.class
+*.log
+.idea/
+.vscode/
+**/bin/
+**/obj/
+publish/
+release/
+*.exe
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+# Local Minecraft and secrets
+.minecraft/
+.env
+.env.*
+*.user
+*.suo
+*.pfx
