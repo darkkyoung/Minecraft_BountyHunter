@@ -11,6 +11,8 @@ Phase 1 구현: `bountyhunter` 첫 부트 JAR와 한국어 명령, 전용 WPF �
 
 최초 공개 검증: [PR #1](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/1), main `d7332e3`, [dev 2](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.3-2-d7332e3a768b), [CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/46848174695). 이 최초 EXE는 후속 빌드의 호환성 기준이다. 설치 상태 구분 및 해시는 `launcher/bootstrap.json`과 개발일지를 참고한다.
 
+**Phase 1 완료:** 배포 커밋 `16888aa8f23fc589a714acb2a37dcdfa11e3d184`, [PR #2](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/2), [dev 5](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.3-5-16888aa8f23f), [최종 CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/46850765806). 첫 공개 EXE로 dev 2 → dev 5 실제 업데이트를 검증했다. 문서 전용 커밋 이후에도 dev 5가 이 기록의 배포 기준이다. 안정판 및 플레이 가능한 현상금 루프는 아직 없다.
+
 ## 핵심 제약
 
 기존 Fabric 프로필을 사용한 안전한 모드 설치/업데이트, Bounty Hunter와 BedDefense 격리, main 검증된 개발 릴리스만 설치. 3개 개인 슬롯과 완료 슬롯만 교체는 고정. 나머지 게임 밸런스는 사용자 승인 대기.

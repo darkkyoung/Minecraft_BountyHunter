@@ -2,6 +2,14 @@
 
 최신 항목을 위에 추가한다. 날짜, 목표, 실제 변경, 커밋/PR/릴리스/검증 근거, 미완료, 다음 행동을 기록한다. 기록을 사후에 지우지 않는다.
 
+## 2026-12-02 — Phase 1 종료: 첫 EXE로 실제 두 공개판 사이 업데이트
+
+- [PR #2](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/2), 배포 커밋 `16888aa8f23fc589a714acb2a37dcdfa11e3d184`, [dev 5 / alpha.2](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.3-5-16888aa8f23f), [최종 main 배포 CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/46850765806).
+- dev 2에서 내려받은 원래 EXE와 manifest를 고정 해시로 검증하고 실제 dev 2 JAR를 격리 Fabric 프로필에 설치했다. 이 EXE가 dev 5를 조회해 alpha.2로 교체하고, Bed Defense JAR·백업·월드·설정·프로필을 보존하고 같은 빌드를 다시 적용해도 추가 백업이 생기지 않음을 검증했다.
+- EXE SHA-256 `27948209eaafa8c8b7192de587a00303b616da0ff34d45837e0a53cbf92687bd`; JAR SHA-256 `e8aa2210b9ee5830355004ec12a71b1f9a72183c9d89862214ca499285172f27`. 현재 EXE는 Windows 실행·공개 sidecar·원본 빌드까지 대조했다.
+- Gradle 단위 검사, 실제 전용 서버 GameTest, Xvfb 클라이언트 접속, 배포 JAR+공식 Fabric API만 넣은 별도 서버의 실제 한국어 버전 명령/종료, 재현 빌드, Windows 120개 안전성 단언, WPF 다크/라이트 22개 화면 및 공개 설치 검증 통과.
+- 문서 전용 main 변경은 새 개발 빌드를 만들지 않는다. stable 발행 없음. 실제 PC의 공식 런처 로그인/모드팩 체감은 Physical Acceptance Pending. 다음은 [Phase 2](work/PHASE_2.md).
+
 ## 2026-12-02 — 최초 공개 개발 배포 검증
 
 - [PR #1](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/1), main `d7332e3a768bdda3bdd5d8698d6b35004d5ded7c`, [최초 dev 2](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.3-2-d7332e3a768b). SHA-256: EXE `7fb5662a55c51de6a47dffa55eb327d5a5d9464b4e1c9434b70544c94bd0fd91`; JAR `17198a5c998e3b0be88e80ca3883121d0d82745a40ee60d7b36acc8a74b80273`.

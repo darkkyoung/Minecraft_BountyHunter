@@ -2,6 +2,8 @@
 실행: ChatGPT Work / High
 Canonical: https://github.com/darkkyoung/Minecraft_BountyHunter
 
+Phase 1 검증 기준: [dev 5](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.3-5-16888aa8f23f), 배포 커밋 `16888aa8f23fc589a714acb2a37dcdfa11e3d184`.
+
 최신 main, 열린 PR, 첫 공개 dev와 후속 설치 검증 기록, AGENTS.md, PROJECT_HANDOFF.md, GAME_DESIGN.md, BOUNTY_CATALOG.md를 확인한 뒤 별도 브랜치에서 실제 구현한다.
 1. 작은 테스트 전용 서버 데이터 풀만 사용한다. 실제 생존 획득 가능한 바닐라 ID, 수량, 보상, 가중치, 슬롯 3개 충족 여부와 오버플로를 검증한다. 184개 미승인 초안과 가격·확률을 제품 기본값으로 정하지 않는다.
 2. 플레이어 UUID별 독립적인 세 슬롯·세대·누적 점수를 서버에 둔다. 손에 든 대상 우클릭 시 서버가 인벤토리와 수량, 슬롯 세대, 보상을 검증한다. 성공한 한 건에서만 차감·적립·그 슬롯 교체. 실패 시 변경 없음. 연타·양손·이전 패킷으로 이중 지급할 수 없어야 한다.
