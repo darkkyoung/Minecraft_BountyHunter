@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "bountyhunter",
+  "version": "${version}",
+  "name": "Bounty Hunter",
+  "description": "바운티 헌터 첫 실행 개발 빌드 — /bountyhunter version",
+  "authors": [
+    "darkkyoung"
+  ],
+  "contact": {
+    "sources": "https://github.com/darkkyoung/Minecraft_BountyHunter"
+  },
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.darkkyoung.bountyhunter.BountyHunter"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

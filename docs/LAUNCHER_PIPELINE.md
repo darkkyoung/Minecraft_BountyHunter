@@ -1,11 +1,11 @@
 # 런처 및 릴리스 파이프라인 — 설계 계약
 
-상태: 미구현. BedDefense의 실제 구현/검증 구조를 이식 기준으로 삼는다.
+상태: Phase 1 구현. 참조의 Core/WPF/Tests/트랜잭션을 별도 복사했고 참조 저장소는 변경하지 않았다.
 참조 커밋: fcacb38a2e9bdf4266f2558bf2697462d9606a1b; 참조 문서: https://github.com/darkkyoung/Minecraft_BedDefense/blob/main/docs/LAUNCHER_PIPELINE.md
 
 ## 제품
 
-BountyHunter-Setup.exe, Windows x64, self-contained .NET WPF. 공식 Minecraft Launcher를 대신하는 인증/게임 실행기가 아니라 모드 설치·업데이트 보조 도구다. 기존 Fabric 프로필 설치가 기본. 현재/최신 dev 빌드, 변경 내용, gameDir, 호환 여부, 업데이트 및 공식 런처 열기를 제공한다. 독립 설치와 런처 자체 업데이트는 각각 별도 검증 후 노출한다.
+BountyHunter-Setup.exe, Windows x64, self-contained .NET WPF. 공식 Minecraft Launcher를 대신하는 인증/게임 실행기가 아니라 모드 설치·업데이트 보조 도구다. 기존 Fabric 프로필 설치가 기본. 현재/최신 dev 빌드, 변경 내용, gameDir, 호환 여부, 업데이트 및 공식 런처 열기를 제공한다. 독립 설치를 선택할 수 있으며 런처 EXE 자체 교체는 수동 다운로드만 지원한다.
 
 ## 설치/보존
 
@@ -19,3 +19,9 @@ mod ID bountyhunter를 JAR 메타데이터로 식별한다. 새 설치는 mods/b
 GitHub Actions: PR/main 검증 → Gradle 테스트 및 서버 smoke → Windows Core/EXE/설치 fixture → main에서만 draft prerelease 업로드 → 완전 자산 공개 → 공개 다운로드/설치 검증. 실패 시 선택 가능 상태를 유지하지 않는다.
 태그 dev-mc<MC>-<buildNumber>-<commit12>. 자산: BountyHunter-Setup.exe 및 해시 sidecar, bountyhunter JAR, manifest.json, SHA256SUMS.txt, 필요 의존성 메타데이터. manifest에는 schemaVersion, channel, MC/Loader/API/modVersion, full commit, buildNumber, tag, notes 및 파일 role/name/url/size/sha256. 공식 게임 바이너리와 인증 정보 재배포 금지.
 공개 완료된 호환 dev prerelease 중 최신 buildNumber를 조회한다. 불완전/불일치/변조 릴리스는 fail closed. 태그/자산 재사용·자동 다운그레이드 금지. 검증용 Actions artifact는 최종 배포 출처가 아니다. 해시는 신뢰한 GitHub/HTTPS 기준이며 코드 서명과 동일하지 않다. 서명되지 않은 EXE는 그 상태를 표시한다.
+
+
+## 배포 게이트
+단일 워크플로에서 서버 GameTest·JAR 재현성·공식 Maven SHA-1 및 배포 파일 SHA-256 검사, 실제 게임 클라이언트 부트, Windows Core 및 두 설치 방식, 실제 EXE WPF 렌더를 검사한다. 기존 프로필에서는 SHA-256뿐 아니라 내부 mod ID와 버전도 확인한다. 같은 빌드가 정상 설치되어 있으면 상태와 백업도 다시 쓰지 않는다.
+
+이 워크플로가 만든 draft만 공개 검사 실패 시 다시 숨긴다. PR과 수동 실행은 게시하지 않는다. 첫 이전판은 합성 Bounty Hunter fixture, 후속 공개 빌드는 실제 이전 Release의 EXE와 manifest/JAR를 사용한다. 게임 바이너리·사용자 계정 정보는 배포하지 않는다. 검증 기록은 Actions의 server-boot-evidence, client-boot-evidence, windows-validation, release-validation에 있다.

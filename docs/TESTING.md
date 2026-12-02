@@ -1,6 +1,6 @@
 # 검증 계획
 
-현재 모든 실행 검증은 미실행 상태. 아래는 단계별 합격 조건이다.
+Phase 1은 모드 빌드·서버/클라이언트 부트, Windows와 공개 배포 자동 검사를 구현한다. 실제 실행 결과는 DEVLOG와 해당 SHA의 Actions를 확인한다. 아래 현상금/동시성/실플레이 항목은 후속 단계이다.
 
 | 영역 | 테스트 |
 | --- | --- |
@@ -13,3 +13,6 @@
 | 실플레이 | 사용자 Windows PC에서 공식 런처 프로필/설치/갱신/로드, 새 월드, 2인 이상 전용 서버, HUD, 사망/차원 이동 및 경기 완료 |
 
 CI의 합성 프로필 및 서버 smoke는 실제 사용자 PC, 장시간 생존 플레이 또는 완전한 전용 서버 멀티플레이를 대신하지 않는다. Physical Acceptance Pending을 따로 명시한다. 테스트 데이터는 운영/사용자 월드에서 격리한다.
+
+
+[Windows PC 최소 확인 절차](../launcher/README.md). 공유 환경에서 설치 전후 `mods`의 다른 JAR, `saves`, `config`, 양쪽 프로필 JSON과 `.beddefense-existing` 백업을 비교한다. 합성 fixture는 실제 사용자의 Minecraft 폴더와 분리한다. CI의 Xvfb 클라이언트 테스트는 인증된 Windows PC 플레이가 아니다.

@@ -7,8 +7,7 @@ Canonical: https://github.com/darkkyoung/Minecraft_BountyHunter
 
 ## 현황
 
-Phase 0 초기화 문서와 후보 카탈로그. 아직 실행 코드/JAR/EXE/CI/릴리스 없음.
-초기 기술 후보: MC Java 26.3, Fabric Loader 0.19.5, Fabric API 0.163.0+26.3, Java 25, Gradle 9.7.1, .NET 10 WPF Windows x64. BedDefense 기준이며 Bounty Hunter에서 실제 빌드/의존성 검증 전에는 잠정값이다.
+Phase 1 구현: `bountyhunter` 첫 부트 JAR와 한국어 명령, 전용 WPF 설치기와 검증 후 게시 파이프라인. 초기 main `1890539`, 참조 dev 135. 같은 EXE로 모드를 올리고, 런처 교체는 수동이다. 독립 설치도 선택할 수 있다. [개발일지](DEVLOG.md)에서 배포·검증 근거를 확인한다. 실제 사용자 PC는 미검증.
 
 ## 핵심 제약
 
@@ -16,4 +15,4 @@ Phase 0 초기화 문서와 후보 카탈로그. 아직 실행 코드/JAR/EXE/CI
 
 ## 다음 작업
 
-[Phase 1 Work 지시문](work/PHASE_1.md)을 사용한다. 로드/버전 확인 가능한 모드와 첫 개발 배포를 만들고 실제 Windows/공개 릴리스 테스트를 수행한다. 사용자 PC에서 직접 시험하는 부분은 별도 기록한다.
+[Phase 2 Work 지시문](work/PHASE_2.md): 서버 권위의 개인 3슬롯·제출·점수와 클라이언트 HUD. 사용자 PC 설치 절차는 [launcher/README.md](launcher/README.md). 실제 공식 런처 로그인은 CI에서 수행하지 않는다.
