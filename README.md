@@ -2,7 +2,9 @@
 
 마인크래프트 바닐라 야생 기반 멀티플레이어 현상금 수집 경쟁 모드.
 
-**상태: Phase 0 — 프로젝트 초기화 / 설계.** 아직 실행 가능한 모드 JAR 및 런처 EXE는 배포되지 않았습니다.
+**Phase 1 — 첫 실행 개발 빌드.** Windows 런처에서 Fabric 프로필을 선택해 설치한 뒤 월드에서 `/bountyhunter version`으로 확인합니다. 아래 게임 루프는 Phase 2 이후의 목표입니다.
+
+[개발 Release / BountyHunter-Setup.exe](https://github.com/darkkyoung/Minecraft_BountyHunter/releases) · [Windows 설치 및 업데이트 안내](launcher/README.md) · [자동 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/workflows/launcher.yml)
 
 ## 핵심 게임 루프
 
@@ -14,11 +16,9 @@
 
 ## 개발 및 테스트 환경
 
-초기 기술 목표(잠정): Minecraft Java 26.3 / Fabric / Java 25, BedDefense와 같은 환경. 실제 의존성 및 사용자 테스트 환경을 첫 구현 단계에서 검증하고 고정합니다.
-Windows 11 x64용 Bounty Hunter 전용 설치·업데이트 런처(.NET 10 WPF)는 기존 BedDefense 런처를 참고하여 별도 프로젝트로 구현합니다.
+Minecraft Java **26.3**, Fabric Loader **0.19.5**, Fabric API **0.163.0+26.3**, Java **25**. Windows x64용 미서명 단일 EXE입니다. 별도 .NET 설치 없이 실행합니다.
 
-예정 사용 흐름: 최초 Releases에서 BountyHunter-Setup.exe 다운로드 → 기존 Fabric 프로필 선택 → 설치 → 공식 Minecraft Launcher 실행 → 이후 같은 EXE의 업데이트 조회/설치로 최신 검증된 개발 빌드 테스트.
-현 시점에는 아직 다운로드할 릴리스가 없습니다.
+게임·공식 런처 종료 → 기존 Fabric 프로필과 실제 폴더 선택 → 설치 → 공식 런처에서 해당 프로필 실행. 이후 같은 EXE에서 **업데이트 조회 → 업데이트 설치**. 기존 환경은 Bounty Hunter JAR만 관리합니다. Bed Defense가 있는 폴더는 경고하고, 다른 모드·월드·설정은 그대로 둡니다.
 
 ## 프로젝트 문서
 

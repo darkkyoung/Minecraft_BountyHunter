@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="300" viewBox="0 0 1440 300">
+<defs><pattern id="grid" width="38" height="38" patternUnits="userSpaceOnUse"><path d="M38 0H0v38" fill="none" stroke="#598370" stroke-width="1" opacity=".4"/></pattern></defs>
+<rect width="1440" height="300" fill="#183d37"/><rect width="1440" height="300" fill="url(#grid)"/>
+<g fill="none" stroke="#67967b" opacity=".5" stroke-width="2"><path d="m0 48 145 21 67 42 174-44 71-57m-457 65 136 20 72 45 194-50 80-80m-482 95 126 15 79 54 217-55 86-93M817 0l-27 45 72 76 109 25 71 98 122 56m-320-300-25 42 64 63 104 22 76 97 145 64m-335-288-25 39 58 53 106 22 77 93 183 82"/></g>
+<path d="m200 165 116 24 124-72 97 26 109-62 121 55 133-35 105 55 109-44" fill="none" stroke="#e9ba70" stroke-width="3" stroke-dasharray="8 10"/>
+<g fill="#ecd294"><circle cx="316" cy="189" r="6"/><circle cx="537" cy="143" r="6"/><circle cx="767" cy="136" r="6"/></g>
+<g transform="translate(988 1) rotate(7 128 128)"><g transform="translate(0 0)"><path fill="#f4d79b" d="M49 36h110l50 50v135H49z"/><path fill="#c99051" d="M159 36v50h50z"/><path fill="#1e574b" d="m127 77 42 42-42 49-42-49z"/><path fill="#59aa83" d="m127 88 23 30-23 37-23-37z"/><path fill="#f7edd1" d="m127 88 3 28-26 2z"/><path fill="#825835" d="M75 182h105v9H75z"/></g></g><g fill="#ebd297" font-family="sans-serif" font-weight="bold"><text x="48" y="105" font-size="20" letter-spacing="5">EXPLORER SERIES  /  01</text><text x="46" y="169" font-size="58" letter-spacing="3">BOUNTY HUNTER</text></g></svg>

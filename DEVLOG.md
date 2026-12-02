@@ -2,6 +2,14 @@
 
 최신 항목을 위에 추가한다. 날짜, 목표, 실제 변경, 커밋/PR/릴리스/검증 근거, 미완료, 다음 행동을 기록한다. 기록을 사후에 지우지 않는다.
 
+## 2026-12-02 — Phase 1: 첫 실행 및 Windows 개발 런처
+
+- 시작 main `189053999f3d3c3c67d12898cf2a88ee10713e47`. 참조 BedDefense `fcacb38a2e9bdf4266f2558bf2697462d9606a1b` (읽기 전용), dev 135. 새 코드·릴리스 없이 시작했다.
+- 공통 Fabric 진입점과 한국어 버전 명령, 실제 서버/클라이언트 부트 검사. 개발판에서 게임 규칙·카탈로그를 활성화하지 않았다.
+- Core/WPF/Tests 및 트랜잭션 이식. 별도 프로필/경로/잠금/재사용 가능한 EXE, Bed Defense 공유 경고와 보존 시험, 공개 자산 완전성 검사와 무변경 재설치.
+- GitHub Actions는 합성 이전 설치와 첫 공개 EXE를 사용하고, 이후에는 실제 이전 공개 EXE/JAR를 가져와 업데이트한다. 런처 EXE 자체 업데이트는 수동이다.
+- 검증 증거: [개발 CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/workflows/launcher.yml), [공개 Releases](https://github.com/darkkyoung/Minecraft_BountyHunter/releases). 사용자 PC의 인증 실행/SmartScreen/실제 모드팩은 Physical Acceptance Pending.
+
 ## 2026-12-02 — Phase 0: 프로젝트 초기화
 
 - 사용자 요구: 개인 현상금 슬롯 3개, 바닐라 블록/아이템 수집, 우클릭 제출, 티어별 누적 보상, 제출한 슬롯만 랜덤 교체, 최고 누적 현상금 우승.
