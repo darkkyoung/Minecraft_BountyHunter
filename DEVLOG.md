@@ -2,6 +2,12 @@
 
 최신 항목을 위에 추가한다. 날짜, 목표, 실제 변경, 커밋/PR/릴리스/검증 근거, 미완료, 다음 행동을 기록한다. 기록을 사후에 지우지 않는다.
 
+## 2026-12-02 — 최초 공개 개발 배포 검증
+
+- [PR #1](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/1), main `d7332e3a768bdda3bdd5d8698d6b35004d5ded7c`, [최초 dev 2](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.3-2-d7332e3a768b). SHA-256: EXE `7fb5662a55c51de6a47dffa55eb327d5a5d9464b4e1c9434b70544c94bd0fd91`; JAR `17198a5c998e3b0be88e80ca3883121d0d82745a40ee60d7b36acc8a74b80273`.
+- [main CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/46848174695): 서버·실제 Fabric 클라이언트, 재현 JAR, 공식 의존성, Windows 120개 안전성 단언, 별도 WPF 22개 화면 상태, 설치/복구와 공개 EXE 다운로드/실행, 합성 구버전 → 공개 alpha.1 → 같은 빌드 no-op 통과. [Windows 캡처](docs/screens/first-boot-launcher.png).
+- 후속 alpha.2에서 명령에 실제 게임/Loader 버전도 출력한다. 첫 공개 EXE·manifest의 해시를 고정해 새로운 EXE로 바꿔치기 없이 실제 업데이트를 검증한다. stable 금지, 사용자 PC 검증은 별도.
+
 ## 2026-12-02 — Phase 1: 첫 실행 및 Windows 개발 런처
 
 - 시작 main `189053999f3d3c3c67d12898cf2a88ee10713e47`. 참조 BedDefense `fcacb38a2e9bdf4266f2558bf2697462d9606a1b` (읽기 전용), dev 135. 새 코드·릴리스 없이 시작했다.
