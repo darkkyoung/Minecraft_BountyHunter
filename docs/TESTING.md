@@ -30,3 +30,10 @@ CI의 합성 프로필 및 서버 smoke는 실제 사용자 PC, 장시간 생존
 - Phase 1 Windows 안전성·롤백 및 첫 공개 EXE의 새 JAR 업데이트 검증을 그대로 사용한다.
 
 **Phase 2 배포 결과:** [main CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48956247301), [실제 클라이언트](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48956247301/job/150574821797), [HUD 제출 화면](screens/phase2-bounty-submission.png), [캡처 묶음](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48956247301/artifacts/16609073141), [최초 EXE → 공개 alpha.3 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48956247301/job/150575841419). 실제 독립 클라이언트 두 대, 장시간 사용자 PC 플레이, 여러 보스바와 타 모드 동시 표시, 서버 재시작 영속성은 검증되지 않았다.
+
+## Phase 3 검증
+
+- Core 단위 시험에서 순위 `1,1,3`, 종료 후 제출 거부, 서로 다른 경기 ID, 모든 단계의 파일 왕복, 손상·비호환 파일 보존을 검사한다.
+- 전용 서버 GameTest는 모의 참가자 2명의 개인 인벤토리·수량·점수·우승 결과와 종료 후 제출을 검사한다.
+- 실제 Fabric 클라이언트 1개로 비관리자 권한, 참가·시작, 우클릭, 재접속, 같은 월드의 정상 서버 중지/재실행, 종료, 재경기, 완료된 경기 복원과 손상 데이터 보존을 검사한다. 격리된 CI 테스트 월드와 로컬 전용 서버를 사용하며 실제 플레이어 2대 또는 사용자 PC 검증을 의미하지 않는다.
+- 동일 Minecraft 26.3에서 첫 EXE의 공개 업데이트 경로를 유지한다. 정상 저장과 강제 종료의 차이는 [경기 운영 문서](MATCH_OPERATIONS.md)를 참고한다.

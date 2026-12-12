@@ -21,6 +21,11 @@ public final class BountyClient implements ClientModInitializer {
 
     @Override public void onInitializeClient() {
         ClientPlayNetworking.registerGlobalReceiver(Snapshot.TYPE, (packet, context) -> {
+            if (!packet.active()) {
+                clearBoard();
+                return;
+            }
+            if (snapshot == null || !snapshot.matchId().equals(packet.matchId())) clearBoard();
             snapshot = packet;
             if (packet.submittedSlot() >= 0) flash = 25;
         });
@@ -34,8 +39,12 @@ public final class BountyClient implements ClientModInitializer {
     }
 
     private static void reset() {
-        snapshot = null;
+        clearBoard();
         consumedPress = false;
+    }
+
+    private static void clearBoard() {
+        snapshot = null;
         flash = 0;
         insufficient = 0;
     }
@@ -64,7 +73,7 @@ public final class BountyClient implements ClientModInitializer {
             insufficient = 25;
         } else {
             insufficient = 0;
-            ClientPlayNetworking.send(new Submit(slot, target.generation(), offHand));
+            ClientPlayNetworking.send(new Submit(snapshot.matchId(), slot, target.generation(), offHand));
         }
         return true;
     }

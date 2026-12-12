@@ -56,21 +56,25 @@ final class BoardTest {
     }
 
     @Test void sessionKeepsBoardsIndependentAndReplaysCannotPayTwice() {
-        var states = new SessionBoards(CATALOG, new Random(7));
+        var id = UUID.randomUUID();
+        var states = new SessionBoards(CATALOG, new Random(7), MatchState.waiting(id));
         var a = UUID.randomUUID();
         var b = UUID.randomUUID();
-        var first = states.join(a);
-        var second = states.join(b);
+        assertTrue(states.register(a, "PlayerA"));
+        assertTrue(states.register(b, "PlayerB"));
+        assertTrue(states.start());
+        var first = states.current(a);
+        var second = states.current(b);
         var deducted = new AtomicInteger();
         var req = request(first, 1);
-        assertFalse(states.submit(UUID.randomUUID(), req, 0, deducted::addAndGet));
-        assertTrue(states.submit(a, req, 50, deducted::addAndGet));
+        assertFalse(states.submit(UUID.randomUUID(), id, req, 0, deducted::addAndGet));
+        assertTrue(states.submit(a, id, req, 50, deducted::addAndGet));
         var paid = states.current(a);
-        assertFalse(states.submit(a, request(paid, 0), 51, deducted::addAndGet));
-        assertFalse(states.submit(a, req, 100, deducted::addAndGet));
+        assertFalse(states.submit(a, id, request(paid, 0), 51, deducted::addAndGet));
+        assertFalse(states.submit(a, id, req, 100, deducted::addAndGet));
         assertEquals(req.heldCount(), deducted.get());
         assertSame(second, states.current(b));
-        assertSame(paid, states.join(a));
+        assertSame(paid, states.current(a));
         assertFalse(paid.equals(first));
     }
 

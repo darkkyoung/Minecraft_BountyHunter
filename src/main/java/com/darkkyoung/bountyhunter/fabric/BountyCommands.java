@@ -1,0 +1,129 @@
+package com.darkkyoung.bountyhunter.fabric;
+
+import com.darkkyoung.bountyhunter.BountyHunter;
+import com.darkkyoung.bountyhunter.core.MatchState;
+import com.darkkyoung.bountyhunter.core.MatchState.Stage;
+import com.darkkyoung.bountyhunter.core.SessionBoards;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import java.util.stream.Collectors;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
+
+final class BountyCommands {
+    private static final int PAGE = 10;
+    private BountyCommands() {}
+
+    static void register() {
+        CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) ->
+            dispatcher.register(Commands.literal("bountyhunter")
+                .then(Commands.literal("version").executes(ctx -> ok(ctx.getSource(), BountyHunter.bootReport())))
+                .then(Commands.literal("join").executes(ctx -> join(ctx.getSource())))
+                .then(Commands.literal("status").executes(ctx -> status(ctx.getSource())))
+                .then(Commands.literal("rank").executes(ctx -> rank(ctx.getSource(), 1))
+                    .then(Commands.argument("page", IntegerArgumentType.integer(1, MatchState.MAX_PLAYERS / PAGE))
+                        .executes(ctx -> rank(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "page")))))
+                .then(Commands.literal("start").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                    .executes(ctx -> change(ctx.getSource(), Stage.RUNNING)))
+                .then(Commands.literal("end").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                    .executes(ctx -> change(ctx.getSource(), Stage.FINISHED)))
+                .then(Commands.literal("reset").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                    .executes(ctx -> change(ctx.getSource(), Stage.WAITING)))));
+    }
+
+    private static int join(CommandSourceStack source) throws CommandSyntaxException {
+        var session = BountyServer.session(source.getServer());
+        if (session == null) return unavailable(source);
+        var player = source.getPlayerOrException();
+        if (session.snapshot().stage() != Stage.WAITING) return fail(source, "참가는 경기 시작 전에만 등록할 수 있습니다.");
+        if (session.snapshot().participants().containsKey(player.getUUID()))
+            return ok(source, "이미 참가 등록되었습니다.");
+        if (!BountyServer.survival(player) || !BountyServer.canPlay(player))
+            return fail(source, "호환되는 바운티 헌터 모드를 설치하고 생존 모드로 참가하세요.");
+        if (!session.register(player.getUUID(), player.getGameProfile().name()))
+            return fail(source, "참가자를 추가할 수 없습니다.");
+        return ok(source, "참가 등록 완료. 관리자가 경기를 시작할 때까지 기다리세요.");
+    }
+
+    private static int status(CommandSourceStack source) {
+        var session = BountyServer.session(source.getServer());
+        if (session == null) return unavailable(source);
+        var state = session.snapshot();
+        String phase = switch (state.stage()) {
+            case WAITING -> "대기";
+            case RUNNING -> "진행 중";
+            case FINISHED -> "종료";
+        };
+        var player = source.getPlayer();
+        var registration = player == null ? "" : state.participants().containsKey(player.getUUID()) ? " · 참가 등록됨" : " · 미등록";
+        return ok(source, "바운티 헌터 · " + phase + " · 참가 " + state.participants().size() + "명" + registration
+                + (state.stage() == Stage.FINISHED ? " · " + outcome(state) : ""));
+    }
+
+    private static int rank(CommandSourceStack source, int page) {
+        var session = BountyServer.session(source.getServer());
+        if (session == null) return unavailable(source);
+        var state = session.snapshot();
+        if (state.stage() == Stage.WAITING) return fail(source, "경기가 시작되면 순위를 볼 수 있습니다.");
+        var standings = state.standings();
+        int offset = (page - 1) * PAGE;
+        if (offset >= standings.size()) return fail(source, "해당 순위 페이지가 없습니다.");
+        ok(source, "바운티 헌터 순위 (" + page + "/" + ((standings.size() + PAGE - 1) / PAGE) + ")");
+        standings.stream().skip(offset).limit(PAGE).forEach(s ->
+                ok(source, s.rank() + "위 · " + s.name() + " · " + s.score() + " G"));
+        return 1;
+    }
+
+    private static int change(CommandSourceStack source, Stage goal) {
+        var server = source.getServer();
+        SessionBoards session = BountyServer.session(server);
+        if (session == null) return unavailable(source);
+        String message;
+        switch (goal) {
+            case RUNNING -> {
+                if (!session.start()) return fail(source, "대기 상태에 등록된 참가자가 있어야 시작할 수 있습니다.");
+                message = "경기 시작 · " + session.snapshot().participants().size() + "명";
+            }
+            case FINISHED -> {
+                if (!session.finish()) return fail(source, "진행 중인 경기가 없습니다.");
+                message = "경기 종료 · " + outcome(session.snapshot()) + " · /bountyhunter rank";
+            }
+            case WAITING -> {
+                if (!session.reset()) return fail(source, "종료된 경기만 새 대기실로 바꿀 수 있습니다.");
+                message = "새 대기실 · /bountyhunter join으로 다시 등록하세요.";
+            }
+            default -> throw new IllegalStateException();
+        }
+        BountyServer.syncAll(server);
+        // Confirm through Brigadier and announce once; console is not in the player list.
+        source.sendSuccess(() -> Component.literal("[바운티 헌터] " + message), false);
+        var issuer = source.getPlayer();
+        server.getPlayerList().getPlayers().stream().filter(p -> p != issuer)
+                .forEach(p -> p.sendSystemMessage(Component.literal("[바운티 헌터] " + message)));
+        return 1;
+    }
+
+    private static String outcome(MatchState state) {
+        var winners = state.winners();
+        if (winners.isEmpty()) return "결과 없음";
+        String names = winners.stream().limit(10).map(MatchState.Standing::name).collect(Collectors.joining(", "));
+        if (winners.size() > 10) names += " 외 " + (winners.size() - 10) + "명";
+        return (winners.size() == 1 ? "우승 " : "공동 1위 ") + names + " (" + winners.getFirst().score() + " G)";
+    }
+
+    private static int unavailable(CommandSourceStack source) {
+        return fail(source, "이 월드의 경기 데이터를 사용할 수 없습니다. 서버 로그를 확인하세요.");
+    }
+
+    private static int ok(CommandSourceStack source, String message) {
+        source.sendSuccess(() -> Component.literal(message), false);
+        return 1;
+    }
+
+    private static int fail(CommandSourceStack source, String message) {
+        source.sendFailure(Component.literal(message));
+        return 0;
+    }
+}

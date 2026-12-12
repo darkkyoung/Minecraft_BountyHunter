@@ -3,7 +3,7 @@
   "id": "bountyhunter",
   "version": "${version}",
   "name": "Bounty Hunter",
-  "description": "바운티 헌터 현상금 테스트 개발 빌드 — /bountyhunter version",
+  "description": "바운티 헌터 경기 운영 개발 빌드 — /bountyhunter version",
   "authors": [
     "darkkyoung"
   ],
