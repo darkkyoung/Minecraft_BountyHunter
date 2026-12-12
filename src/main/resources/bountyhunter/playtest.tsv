@@ -1,0 +1,9 @@
+# Phase 2 only. item_id tier quantity reward weight
+minecraft:dirt F 4 10 3
+minecraft:cobblestone F 4 10 3
+minecraft:oak_log F 2 12 3
+minecraft:birch_log F 2 12 3
+minecraft:sand F 4 10 2
+minecraft:stick F 4 10 3
+minecraft:coal E 2 24 2
+minecraft:iron_ingot E 1 30 1

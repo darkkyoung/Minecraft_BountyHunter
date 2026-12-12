@@ -1,6 +1,6 @@
 # 검증 계획
 
-Phase 1은 모드 빌드·서버/클라이언트 부트, Windows와 공개 배포 자동 검사를 구현한다. 실제 실행 결과는 DEVLOG와 해당 SHA의 Actions를 확인한다. 아래 현상금/동시성/실플레이 항목은 후속 단계이다.
+Phase 1은 모드 빌드·서버/클라이언트 부트, Windows와 공개 배포 자동 검사를 구현한다. 실제 실행 결과는 DEVLOG와 해당 SHA의 Actions를 확인한다. Phase 2에서 아래 현상금의 자동 검증을 추가했다. 실제 통과 여부는 DEVLOG와 해당 PR/배포 SHA의 Actions를 확인한다. 경기 종료·서버 재시작 저장·실플레이는 별도 범위이다.
 
 | 영역 | 테스트 |
 | --- | --- |
@@ -20,3 +20,11 @@ CI의 합성 프로필 및 서버 smoke는 실제 사용자 PC, 장시간 생존
 [Windows PC 최소 확인 절차](../launcher/README.md). 공유 환경에서 설치 전후 `mods`의 다른 JAR, `saves`, `config`, 양쪽 프로필 JSON과 `.beddefense-existing` 백업을 비교한다. 합성 fixture는 실제 사용자의 Minecraft 폴더와 분리한다. CI의 Xvfb 클라이언트 테스트는 인증된 Windows PC 플레이가 아니다.
 
 [최초 main 실행](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/46848174695) · [Windows 실제 렌더](screens/first-boot-launcher.png). 후속 CI는 첫 EXE를 다운로드해 고정 SHA-256을 확인한 다음 첫 공개 JAR가 있는 격리 폴더를 최신 빌드로 업데이트한다.
+
+## Phase 2 검증 경계
+
+- `BoardTest`: Minecraft/Fabric 없이 Core 소스를 JDK만으로 다시 컴파일한다. 3슬롯, 독립 상태, 가중 풀 검증, 차감 위임, 오버플로와 슬롯 세대 재사용 방지를 단위 시험한다.
+- `BountyServerGameTest`: 전용 GameTest 서버에서 모의 서버 플레이어 두 명과 실제 아이템 스택을 사용한다. 실제 클라이언트 두 개의 접속 시험이 아니다.
+- `ClientBootGameTest`: 실제 Fabric 클라이언트 한 개를 루프백의 전용 시험 서버에 접속시킨다. 실제 사용 키로 제출, 비대상 눈덩이 정상 사용, 인벤토리 차감, 슬롯 유지, 재접속과 HUD 렌더링을 검사한다. 초기·제출·GUI 배율 3 캡처는 `client-boot-evidence`에 남긴다.
+- 자동 캡처 외에 사용자 PC에서 F1, 인벤토리, GUI 배율, 낮은 해상도, 점수판, 보스바와의 배치를 확인한다. 여러 모드의 HUD 동시 사용은 실플레이 QA로 남긴다.
+- Phase 1 Windows 안전성·롤백 및 첫 공개 EXE의 새 JAR 업데이트 검증을 그대로 사용한다.

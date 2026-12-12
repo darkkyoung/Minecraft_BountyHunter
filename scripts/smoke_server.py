@@ -66,7 +66,7 @@ with tempfile.TemporaryDirectory(prefix="bountyhunter-packaged-server-") as temp
                         server.stdin.write("bountyhunter version\n")
                         server.stdin.flush()
                         started = True
-                    elif started and not reported and ("바운티 헌터 " + manifest["modVersion"]) in line and "첫 실행 개발 빌드" in line:
+                    elif started and not reported and ("바운티 헌터 " + manifest["modVersion"]) in line and "개발 빌드" in line:
                         reported = True
                         server.stdin.write("stop\n")
                         server.stdin.flush()

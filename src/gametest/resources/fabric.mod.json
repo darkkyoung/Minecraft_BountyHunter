@@ -6,7 +6,8 @@
   "environment": "*",
   "entrypoints": {
     "fabric-gametest": [
-      "com.darkkyoung.bountyhunter.FirstBootGameTest"
+      "com.darkkyoung.bountyhunter.FirstBootGameTest",
+      "com.darkkyoung.bountyhunter.fabric.BountyServerGameTest"
     ],
     "fabric-client-gametest": [
       "com.darkkyoung.bountyhunter.ClientBootGameTest"

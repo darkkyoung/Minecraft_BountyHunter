@@ -2,6 +2,14 @@
 
 최신 항목을 위에 추가한다. 날짜, 목표, 실제 변경, 커밋/PR/릴리스/검증 근거, 미완료, 다음 행동을 기록한다. 기록을 사후에 지우지 않는다.
 
+## 2026-12-12 — Phase 2: 개인 현상금 루프와 Core 분리
+
+- 시작 main `61ef199a04809a23b5476612adba4c5ec2d59652`. Windows/.NET 런처 로직과 Minecraft/Fabric 의존성은 변경하지 않았다.
+- 서버 권위 3슬롯·가중 추첨·누적 점수·제출 차감, 우클릭 중복 방지, 런타임 재접속 복원, 한국어 HUD 및 승인 전 테스트용 아이템 8종을 분리했다.
+- 전용 서버 모의 참가자 둘과 전용 서버에 재접속하는 실제 클라이언트 한 개를 별도로 시험하도록 작성했다. PR/공개 배포 결과는 별도 검증 기록에서 확인한다.
+- 서버 재시작 이후 영속성, 실제 독립 클라이언트 2대, 사용자 PC 및 정식 승리·PvP·가격 규칙은 후속 범위다.
+- 다음은 [Phase 3](work/PHASE_3.md). 신규 MC 이식은 Phase 7이며 이전 월드와 26.3 배포를 보존한다.
+
 ## 2026-12-02 — Phase 1 종료: 첫 EXE로 실제 두 공개판 사이 업데이트
 
 - [PR #2](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/2), 배포 커밋 `16888aa8f23fc589a714acb2a37dcdfa11e3d184`, [dev 5 / alpha.2](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.3-5-16888aa8f23f), [최종 main 배포 CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/46850765806).

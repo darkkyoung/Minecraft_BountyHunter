@@ -5,3 +5,12 @@
 - 모드 버전은 SemVer prerelease(예: 0.1.0-alpha.1+<MC>, 예시), 런처 버전은 별도 관리. 빌드 identity는 full commit + buildNumber + immutable release tag.
 - main은 검증한 단일 MC 계열 개발선. 다른 버전은 별도 mc/<version> 브랜치 및 독립 CI/실기기 검증.
 - PR은 CI만 수행하고 공개 개발 릴리스를 게시하지 않는다. main의 통과한 빌드만 공개 dev prerelease로 게시. stable은 별도 사용자 승인.
+
+## 새 Minecraft 버전 지원 계획
+
+- Phase 2는 26.3을 유지한다. 순수 Java `core`는 슬롯·가중 추첨·보상·제출 전이만 담당한다. Fabric 레지스트리, 실제 스택 차감, 패킷 및 HUD는 바깥 계층에 둔다.
+- Phase 4에서 버전별 카탈로그와 레지스트리 차이를 검사한다. 추가 항목은 미분류로 두고 사용자 검토 전 추첨하지 않는다. 누락/이름 변경 후보는 검토해 기록하며 기존 보상 및 가중치를 자동 재책정하지 않는다.
+- Phase 5에서 각 지원 버전의 서버/클라이언트/HUD·제출·보존 회귀 시험을 설계한다.
+- Phase 7에서 정식 버전 감지, 공식 Fabric 호환 Loader/API/Loom 및 Java 확인, `mc/<version>` 이식 브랜치와 자동 시험을 구현한다. API 변경으로 빌드/시험이 실패하면 자동 공개하지 않고 이식 대상으로 기록한다. 공개 dev 채널과 사용자 설치 화면에 검증된 버전만 표시한다.
+- 현재 런처는 `Manifest.cs`의 Minecraft/Loader/API 지원 상수와 `Downloads.cs`의 릴리스 필터, `ExistingProfiles.cs`, `Installation.cs`, 패키징 스크립트에서 26.3을 고정한다. 첫 EXE는 같은 26.3 내의 모드 업데이트 기준이다. 여러 Minecraft 버전을 지원하려면 런처와 검증 정책을 별도로 확장해야 한다.
+- 새 버전 설치는 별도 프로필·게임 폴더를 사용한다. 기존 프로필, JAR, 배포 자산, 월드는 보존하며 자동 월드 변환은 하지 않는다.
