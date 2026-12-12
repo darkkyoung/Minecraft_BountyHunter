@@ -20,7 +20,7 @@ permissions:
 
 concurrency:
   group: bountyhunter-dev-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   mod-package:
@@ -99,13 +99,16 @@ jobs:
       - name: Install software graphics drivers
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers mesa-utils xvfb
+          sudo apt-get install -y libgl1-mesa-dri libglx-mesa0 libegl-mesa0 mesa-vulkan-drivers mesa-utils xvfb
       - name: Client join and version command with virtual display
         timeout-minutes: 5
         run: xvfb-run -a -s '-screen 0 1920x1080x24 +extension GLX -noreset' sh -c 'glxinfo -B && exec gradle runClientGameTest --no-daemon --stacktrace'
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
           SDL_VIDEO_DRIVER: x11
+          # 26.4 skips CPU Vulkan devices unless explicitly allowed. The CI runner uses lavapipe.
+          JAVA_TOOL_OPTIONS: '-Drenderpearl.vulkan.allowcpudevice=true'
+          SDL_VIDEO_X11_FORCE_EGL: '1'
       - name: Client screenshots and logs
         if: always()
         uses: actions/upload-artifact@v4
