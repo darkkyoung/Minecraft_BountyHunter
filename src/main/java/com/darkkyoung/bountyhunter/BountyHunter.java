@@ -1,5 +1,6 @@
 package com.darkkyoung.bountyhunter;
 
+import com.darkkyoung.bountyhunter.fabric.BountyServer;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.loader.api.FabricLoader;
@@ -19,11 +20,12 @@ public final class BountyHunter implements ModInitializer {
 
     static String bootReport() {
         return "바운티 헌터 " + version() + " · Minecraft " + loadedVersion("minecraft")
-                + " · Fabric Loader " + loadedVersion("fabricloader") + " · 첫 실행 개발 빌드";
+                + " · Fabric Loader " + loadedVersion("fabricloader") + " · 현상금 테스트 개발 빌드";
     }
 
     @Override public void onInitialize() {
-        LoggerFactory.getLogger("bountyhunter").info("Bounty Hunter {} initialized (first boot)", version());
+        LoggerFactory.getLogger("bountyhunter").info("Bounty Hunter {} initialized (Phase 2 bounty playtest)", version());
+        BountyServer.register();
         CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) ->
             dispatcher.register(Commands.literal("bountyhunter").then(Commands.literal("version").executes(ctx -> {
                 ctx.getSource().sendSuccess(() -> Component.literal(bootReport()), false);

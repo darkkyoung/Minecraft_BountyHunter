@@ -1,0 +1,6 @@
+{
+  "required": true,
+  "package": "com.darkkyoung.bountyhunter.mixin",
+  "client": ["MinecraftUseMixin", "ToastManagerAccess"],
+  "injectors": { "defaultRequire": 1 }
+}

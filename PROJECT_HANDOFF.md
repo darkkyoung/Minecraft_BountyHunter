@@ -1,6 +1,6 @@
 # 프로젝트 인수인계
 
-기준일: 2026-12-02
+기준일: 2026-12-12
 Canonical: https://github.com/darkkyoung/Minecraft_BountyHunter
 기준 브랜치: main (작업 시작 시 원격 HEAD 재확인)
 참고: https://github.com/darkkyoung/Minecraft_BedDefense, main 조사 기준 fcacb38a2e9bdf4266f2558bf2697462d9606a1b (읽기 전용).
@@ -11,7 +11,11 @@ Phase 1 구현: `bountyhunter` 첫 부트 JAR와 한국어 명령, 전용 WPF �
 
 최초 공개 검증: [PR #1](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/1), main `d7332e3`, [dev 2](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.3-2-d7332e3a768b), [CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/46848174695). 이 최초 EXE는 후속 빌드의 호환성 기준이다. 설치 상태 구분 및 해시는 `launcher/bootstrap.json`과 개발일지를 참고한다.
 
-**Phase 1 완료:** 배포 커밋 `16888aa8f23fc589a714acb2a37dcdfa11e3d184`, [PR #2](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/2), [dev 5](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.3-5-16888aa8f23f), [최종 CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/46850765806). 첫 공개 EXE로 dev 2 → dev 5 실제 업데이트를 검증했다. 문서 전용 커밋 이후에도 dev 5가 이 기록의 배포 기준이다. 안정판 및 플레이 가능한 현상금 루프는 아직 없다.
+**Phase 1 완료:** 배포 커밋 `16888aa8f23fc589a714acb2a37dcdfa11e3d184`, [PR #2](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/2), [dev 5](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.3-5-16888aa8f23f), [최종 CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/46850765806). 첫 공개 EXE로 dev 2 → dev 5 실제 업데이트를 검증했다. 문서 전용 커밋 이후에도 dev 5가 이 기록의 배포 기준이다. Phase 1 배포에는 현상금 루프가 없으며 안정판은 아직 없다.
+
+## Phase 2
+
+개인 3슬롯과 서버 검증 우클릭 제출, 누적액 및 한국어 HUD를 구현한다. `core`의 상태 전이는 게임 버전에 독립적이고 Fabric 연동에만 실제 인벤토리와 네트워크를 연결한다. 점수/슬롯은 서버 프로세스 수명 동안만 유지하며, 경기 운영과 정식 카탈로그는 아직 결정되지 않았다. 검증 및 배포 상태는 DEVLOG 참조.
 
 ## 핵심 제약
 
@@ -19,4 +23,4 @@ Phase 1 구현: `bountyhunter` 첫 부트 JAR와 한국어 명령, 전용 WPF �
 
 ## 다음 작업
 
-[Phase 2 Work 지시문](work/PHASE_2.md): 서버 권위의 개인 3슬롯·제출·점수와 클라이언트 HUD. 사용자 PC 설치 절차는 [launcher/README.md](launcher/README.md). 실제 공식 런처 로그인은 CI에서 수행하지 않는다.
+[Phase 3 Work 지시문](work/PHASE_3.md): 경기 시작·종료·참가·순위·서버 저장. 사용자 PC 설치 절차는 [launcher/README.md](launcher/README.md). 실제 공식 런처 로그인은 CI에서 수행하지 않는다.
