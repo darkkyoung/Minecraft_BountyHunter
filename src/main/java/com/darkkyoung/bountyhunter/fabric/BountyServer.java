@@ -50,7 +50,10 @@ public final class BountyServer {
             if (force || !server.overworld().noSave()) save(server);
         });
         ServerLifecycleEvents.SERVER_STOPPED.register(SESSIONS::remove);
-        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> sync(server, handler.player, -1));
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+            sync(server, handler.player, -1);
+            BountyMenu.show(server, handler.player);
+        });
         ServerPlayNetworking.registerGlobalReceiver(Submit.TYPE, (packet, context) -> {
             // Fabric invokes this callback on the server thread.
             var player = context.player();

@@ -18,6 +18,13 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.impl.client.gametest.context.TestDedicatedServerContextImpl;
 import net.fabricmc.fabric.impl.client.gametest.util.DedicatedServerImplUtil;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.ClickEvent;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -35,6 +42,12 @@ public final class ClientBootGameTest implements FabricClientGameTest {
     }
 
     @Override public void runTest(ClientGameTestContext context) {
+        // Fabric fires game-message callbacks on the client thread. Inspect the
+        // actual received components, including their Vanilla click bindings.
+        List<Component> chat = new ArrayList<>();
+        ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
+            if (!overlay) chat.add(message);
+        });
         var properties = new Properties();
         properties.setProperty("server-ip", "127.0.0.1");
         properties.setProperty("gamemode", "survival");
@@ -45,14 +58,22 @@ public final class ClientBootGameTest implements FabricClientGameTest {
             try (var connection = server.connect()) {
                 connection.waitForChunksRender();
                 context.waitFor(client -> client.player != null && available(client.player.connection, "join"), 200);
+                context.waitFor(client -> action(chat, "/bountyhunter join") != null, 120);
+                context.getInput().pressKey(options -> options.keyChat);
+                context.waitForScreen(ChatScreen.class);
+                context.takeScreenshot("bountyhunter-welcome-chat");
                 context.runOnClient(client -> {
                     var connectionCommands = client.player.connection;
                     check(available(connectionCommands, "version"), "Version command unavailable");
                     check(!available(connectionCommands, "start") && !available(connectionCommands, "end")
                             && !available(connectionCommands, "reset"), "Admin commands leaked to non-OP");
                     check(BountyClient.snapshot() == null, "No HUD before start");
+                    check(chat.stream().anyMatch(line -> line.getString().equals("◆ 바운티 헌터")), "Welcome title missing");
+                    check(action(chat, "/bountyhunter start") == null && action(chat, "/bountyhunter host start") == null,
+                            "Non-admin received a start button");
                     client.player.connection.sendCommand("bountyhunter version");
-                    client.player.connection.sendCommand("bountyhunter join");
+                    MenuClick.perform(action(chat, "/bountyhunter join"), client);
+                    client.gui.setScreen(null);
                 });
                 server.waitFor(s -> MatchProbeGameTest.snapshot(s).participants().size() == 1, 120);
                 server.runCommand("bountyhunter start");
@@ -224,6 +245,52 @@ public final class ClientBootGameTest implements FabricClientGameTest {
             check(Arrays.equals(damaged, Files.readAllBytes(matchFile)), "Corrupt match file was overwritten");
         } catch (IOException e) {
             throw new UncheckedIOException(e);
+        }
+        testLocalHost(context, chat);
+    }
+
+    private static void testLocalHost(ClientGameTestContext context, List<Component> chat) {
+        context.runOnClient(client -> chat.clear());
+        try (var world = context.worldBuilder().adjustSettings(settings -> settings.setAllowCommands(false)).create()) {
+            world.getConnection().waitForChunksRender();
+            context.waitFor(client -> action(chat, "/bountyhunter join") != null, 160);
+            context.runOnClient(client -> MenuClick.perform(action(chat, "/bountyhunter join"), client));
+            context.waitFor(client -> action(chat, "/bountyhunter host start") != null, 120);
+            context.runOnClient(client -> {
+                check(!available(client.player.connection, "start"), "Cheats should still be disabled");
+                MenuClick.perform(action(chat, "/bountyhunter host start"), client);
+            });
+            context.waitFor(client -> BountyClient.snapshot() != null, 160);
+            context.waitFor(client -> action(chat, "/bountyhunter host end") != null, 120);
+            context.runOnClient(client -> MenuClick.perform(action(chat, "/bountyhunter host end"), client));
+            context.waitFor(client -> action(chat, "/bountyhunter host reset") != null, 120);
+            context.runOnClient(client -> {
+                check(action(chat, "/bountyhunter rank") != null, "Rank button missing after finishing");
+                MenuClick.perform(action(chat, "/bountyhunter host reset"), client);
+                chat.clear();
+                client.player.connection.sendCommand("bountyhunter");
+            });
+            context.waitFor(client -> action(chat, "/bountyhunter join") != null && BountyClient.snapshot() == null, 120);
+        }
+    }
+
+    private static ClickEvent.RunCommand action(List<Component> messages, String command) {
+        for (var message : messages) {
+            var found = message.visitUnbounded((style, text) -> {
+                if (style.getClickEvent() instanceof ClickEvent.RunCommand click && click.command().equals(command))
+                    return java.util.Optional.of(click);
+                return java.util.Optional.<ClickEvent.RunCommand>empty();
+            }, net.minecraft.network.chat.Style.EMPTY);
+            if (found.isPresent()) return found.get();
+        }
+        return null;
+    }
+
+    private static final class MenuClick extends Screen {
+        private MenuClick() { super(Component.empty()); }
+        static void perform(ClickEvent.RunCommand action, Minecraft client) {
+            check(action != null, "Missing click handler");
+            defaultHandleGameClickEvent(action, client, null);
         }
     }
 

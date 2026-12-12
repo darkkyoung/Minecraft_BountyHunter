@@ -252,10 +252,17 @@ jobs:
           if (Test-Path $root) { throw 'Fixture directory must start empty' }
           $mc = (Get-Content release/manifest.json -Raw | ConvertFrom-Json).minecraftVersion
           if ($mc -ne '26.3') {
-            # The first supported release for this target has no older public JAR.
-            dotnet run --project launcher/BountyHunter.Tests -c Release -- --prepare-public-fixture release $root
-            if ($LASTEXITCODE -ne 0) { throw 'Older same-version fixture failed' }
-            $p = Start-Process ./public-download/BountyHunter-Setup.exe -ArgumentList @('--verify-public-upgrade', $tag) -PassThru
+            # Prove an already downloaded multi-version EXE upgrades its actual prior 26.4 JAR.
+            $modern = Get-Content launcher/bootstrap-26.4.json -Raw | ConvertFrom-Json
+            gh release download $modern.tag --repo $env:GITHUB_REPOSITORY -p BountyHunter-Setup.exe -p manifest.json -D prior-modern
+            if ($LASTEXITCODE -ne 0) { throw 'First public 26.4 assets unavailable' }
+            foreach ($name in @('BountyHunter-Setup.exe','manifest.json')) {
+              $sha = (Get-FileHash "prior-modern/$name" -Algorithm SHA256).Hash.ToLowerInvariant()
+              if ($sha -cne $modern.sha256.$name) { throw "First public 26.4 $name digest mismatch" }
+            }
+            dotnet run --project launcher/BountyHunter.Tests -c Release -- --prepare-public-fixture release $root 'prior-modern/manifest.json'
+            if ($LASTEXITCODE -ne 0) { throw 'Prior public same-version fixture failed' }
+            $p = Start-Process ./prior-modern/BountyHunter-Setup.exe -ArgumentList @('--verify-public-upgrade', $tag) -PassThru
             if (-not $p.WaitForExit(150000)) { $p.Kill(); throw 'Public same-version WPF upgrade timed out' }
             if ($p.ExitCode -ne 0) { Get-Content launcher-smoke.txt; throw 'Public same-version WPF upgrade failed' }
             Get-Content public-upgrade.txt
