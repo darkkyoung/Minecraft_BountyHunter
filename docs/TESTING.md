@@ -26,7 +26,7 @@ CI의 합성 프로필 및 서버 smoke는 실제 사용자 PC, 장시간 생존
 - `BoardTest`: Minecraft/Fabric 없이 Core 소스를 JDK만으로 다시 컴파일한다. 3슬롯, 독립 상태, 가중 풀 검증, 차감 위임, 오버플로와 슬롯 세대 재사용 방지를 단위 시험한다.
 - `BountyServerGameTest`: 전용 GameTest 서버에서 모의 서버 플레이어 두 명과 실제 아이템 스택을 사용한다. 실제 클라이언트 두 개의 접속 시험이 아니다.
 - `ClientBootGameTest`: 실제 Fabric 클라이언트 한 개를 루프백의 전용 시험 서버에 접속시킨다. 실제 사용 키로 제출, 비대상 눈덩이 정상 사용, 인벤토리 차감, 슬롯 유지, 재접속과 HUD 렌더링을 검사한다. 초기·제출·GUI 배율 3·사이드바 캡처는 `client-boot-evidence`에 남긴다.
-- 초기 CI에서 로그인 토스트와 HUD가 겹치는 것을 확인해, 토스트·F3·Tab·메뉴 동안 HUD를 숨기고 사이드바 점수판이 표시되면 왼쪽으로 옮긴다. 사용자 PC에서 낮은 해상도와 여러 보스바의 배치도 확인한다. 여러 모드의 HUD 동시 사용은 실플레이 QA로 남긴다.
+- Phase 2에서는 로그인 토스트와 겹칠 때 HUD를 숨겼다. 26.4 UI 개선 이후에는 상단 중앙에 목록을 유지하고, 토스트와 자리만 겹치면 목록을 잠시 아래로 옮긴다. F3·Tab·메뉴의 기존 숨김 동작은 유지한다. 여러 모드의 HUD 동시 사용은 실플레이 QA로 남긴다.
 - Phase 1 Windows 안전성·롤백 및 첫 공개 EXE의 새 JAR 업데이트 검증을 그대로 사용한다.
 
 **Phase 2 배포 결과:** [main CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48956247301), [실제 클라이언트](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48956247301/job/150574821797), [HUD 제출 화면](screens/phase2-bounty-submission.png), [캡처 묶음](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48956247301/artifacts/16609073141), [최초 EXE → 공개 alpha.3 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48956247301/job/150575841419). 실제 독립 클라이언트 두 대, 장시간 사용자 PC 플레이, 여러 보스바와 타 모드 동시 표시, 서버 재시작 영속성은 검증되지 않았다.
@@ -52,3 +52,7 @@ CI의 합성 프로필 및 서버 smoke는 실제 사용자 PC, 장시간 생존
 클라이언트 GameTest가 서버에서 실제 받은 채팅 버튼의 클릭 이벤트로 참가한다. 치트 비활성 싱글플레이의 시작·종료·초기화, 전용 서버 일반 참가자의 운영 버튼 비표시, 메뉴 재호출을 확인한다.
 
 - [main CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48971107187)의 [실제 클라이언트](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48971107187/job/150621904428)에서 대기 메뉴의 채팅 화면을 촬영했다. 실제 받은 클릭 이벤트로 참가하고, 치트가 꺼진 싱글플레이에서 월드 소유자가 시작·종료·새 대기실을 실행했다. [공개 EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48971107187/job/150622846570)로 기존 dev 18의 26.4 JAR를 갱신했고 최초 26.3 EXE의 기존 업데이트도 재확인했다. 사용자 PC는 별도다.
+
+## 상단 중앙 현상금 HUD
+
+- 실제 클라이언트의 스크린샷에서 현상금 목록 중심 좌표, 바닐라 보스 체력바 두 개의 위치·순서·간격, 보드 활성 전 기본 위치를 검사한다. 실제 서버 명령으로 새 조합법 알림을 띄운 상태에서 세 요소가 같은 화면에 남는지도 확인한다. GUI 배율 3과 사이드바 점수판도 별도로 확인한다.

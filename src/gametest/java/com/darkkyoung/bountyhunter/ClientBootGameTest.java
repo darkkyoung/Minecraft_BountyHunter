@@ -25,7 +25,9 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.ClickEvent;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.client.gui.components.toasts.SystemToast;
+import net.minecraft.client.gui.components.toasts.RecipeToast;
+import net.minecraft.client.gui.components.toasts.Toast;
+import java.awt.image.BufferedImage;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -76,23 +78,38 @@ public final class ClientBootGameTest implements FabricClientGameTest {
                     client.gui.setScreen(null);
                 });
                 server.waitFor(s -> MatchProbeGameTest.snapshot(s).participants().size() == 1, 120);
+                addBossBar(server, "primary", "red");
+                addBossBar(server, "secondary", "purple");
+                context.waitTicks(5);
+                var vanilla = capture(context, "bountyhunter-vanilla-boss-bars");
+                int vanillaFirst = stripe(vanilla, 0xEC3500, 96, false).y();
+                int vanillaSecond = stripe(vanilla, 0x7B00EC, 96, false).y();
+                double guiScale = context.computeOnClient(client -> client.getWindow().getGuiScale());
+                check(Math.abs(vanillaFirst / guiScale - 13) <= 2 && vanillaSecond > vanillaFirst,
+                        "Inactive game moved or reordered vanilla boss bars");
                 server.runCommand("bountyhunter start");
                 context.waitFor(client -> BountyClient.snapshot() != null, 200);
                 initial = context.computeOnClient(client -> BountyClient.snapshot());
                 check(initial.slots().size() == 3 && initial.score() == 0, "Initial HUD state");
                 context.waitTicks(10);
-                // Login and tutorial notifications own the upper-right corner while visible.
                 context.runOnClient(client -> client.gui.toastManager().clear());
                 context.waitTicks(3);
-                assertHudRendered(context, "bountyhunter-phase2-initial");
-                context.runOnClient(client -> SystemToast.add(client.gui.toastManager(),
-                        SystemToast.SystemToastId.PERIODIC_NOTIFICATION,
-                        Component.literal("Vanilla toast"), Component.literal("Bounty HUD must yield")));
-                context.waitFor(client -> !((ToastManagerAccess) client.gui.toastManager())
-                        .bountyhunter$occupiedSlots().isEmpty(), 100);
-                context.waitTicks(4);
-                check(!hasHudStripe(context, "bountyhunter-phase2-toast", true), "HUD overlaps a vanilla toast");
+                assertBoardAboveBars(context, "bountyhunter-centered-boss-bars", vanillaFirst, vanillaSecond);
+                server.runCommand("recipe give @a minecraft:oak_planks");
+                context.waitFor(client -> client.gui.toastManager().getToast(RecipeToast.class, Toast.NO_TOKEN) != null
+                        && !((ToastManagerAccess) client.gui.toastManager()).bountyhunter$occupiedSlots().isEmpty(), 100);
+                context.waitTicks(15);
+                // Keep exact sprite-color sampling independent of the translucent
+                // chat history in this small test viewport.
+                context.runOnClient(client -> client.gui.hud.getChat().clearMessages(false));
+                var withRecipe = assertBoardAboveBars(context, "bountyhunter-recipe-and-boss-bars", vanillaFirst, vanillaSecond);
+                check(stripe(withRecipe, 0xDEDEDE, 68, true).y() < 40 * guiScale,
+                        "Recipe toast is missing at the top right while the board is shown");
                 context.runOnClient(client -> client.gui.toastManager().clear());
+                context.waitTicks(4);
+                assertBoardAboveBars(context, "bountyhunter-after-recipe", vanillaFirst, vanillaSecond);
+                server.runCommand("bossbar remove bountyhunter:primary");
+                server.runCommand("bossbar remove bountyhunter:secondary");
 
                 // Non-target vanilla use must still emit its normal packet and consume the snowball.
                 server.runOnServer(s -> {
@@ -141,7 +158,7 @@ public final class ClientBootGameTest implements FabricClientGameTest {
                 context.waitFor(client -> client.level.getScoreboard()
                         .getDisplayObjective(net.minecraft.world.scores.DisplaySlot.SIDEBAR) != null, 100);
                 context.waitTicks(3);
-                assertHudRendered(context, "bountyhunter-phase2-sidebar", false);
+                assertHudRendered(context, "bountyhunter-centered-sidebar");
             }
             context.waitFor(client -> BountyClient.snapshot() == null, 100);
             try (var connection = server.connect()) {
@@ -298,33 +315,58 @@ public final class ClientBootGameTest implements FabricClientGameTest {
         return new TestDedicatedServerContextImpl(context, DedicatedServerImplUtil.start(context, properties));
     }
 
-    private static void assertHudRendered(ClientGameTestContext context, String name) {
-        assertHudRendered(context, name, true);
+    private static void addBossBar(net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext server,
+                                   String id, String color) {
+        String path = "bountyhunter:" + id;
+        server.runCommand("bossbar add " + path + " \"" + id + " boss\"");
+        server.runCommand("bossbar set " + path + " color " + color);
+        server.runCommand("bossbar set " + path + " value 100");
+        server.runCommand("bossbar set " + path + " players @a");
     }
 
-    private static void assertHudRendered(ClientGameTestContext context, String name, boolean right) {
-        check(hasHudStripe(context, name, right), "Rendered bounty title stripe missing: " + name);
-    }
+    private record Stripe(int from, int to, int y) {}
 
-    private static boolean hasHudStripe(ClientGameTestContext context, String name, boolean right) {
-        // The title bar is a solid opaque gold stripe. Require a contiguous run, not
-        // just the existence of a screenshot or a HUD data object.
+    private static BufferedImage capture(ClientGameTestContext context, String name) {
         try {
-            var image = ImageIO.read(context.takeScreenshot(name).toFile());
-            for (int y = 0; y < Math.min(140, image.getHeight() / 3); y++) {
-                int run = 0;
-                int start = right ? image.getWidth() / 2 : 0;
-                int end = right ? image.getWidth() : image.getWidth() / 2;
-                for (int x = start; x < end; x++) {
-                    if ((image.getRGB(x, y) & 0xFFFFFF) == 0xF1CD76) {
-                        if (++run >= 64) return true;
-                    } else run = 0;
-                }
-            }
-            return false;
+            return ImageIO.read(context.takeScreenshot(name).toFile());
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+    }
+
+    private static Stripe stripe(BufferedImage image, int color, int minimum, boolean rightHalf) {
+        int start = rightHalf ? image.getWidth() / 2 : 0;
+        int width = image.getWidth();
+        for (int y = 0; y < 2 * image.getHeight() / 3; y++) {
+            for (int x = start; x < width; x++) {
+                if ((image.getRGB(x, y) & 0xFFFFFF) != color) continue;
+                int from = x;
+                while (x + 1 < width && (image.getRGB(x + 1, y) & 0xFFFFFF) == color) x++;
+                if (x - from + 1 >= minimum) return new Stripe(from, x, y);
+            }
+        }
+        throw new AssertionError("Missing GUI stripe rgb=" + Integer.toHexString(color));
+    }
+
+    private static Stripe assertCentered(BufferedImage image) {
+        var board = stripe(image, 0xF1CD76, 110, false);
+        check(Math.abs(board.from() + board.to() - image.getWidth()) <= 5, "Bounty panel is not centered");
+        return board;
+    }
+
+    private static void assertHudRendered(ClientGameTestContext context, String name) {
+        assertCentered(capture(context, name));
+    }
+
+    private static BufferedImage assertBoardAboveBars(ClientGameTestContext context, String name, int vanillaFirst, int vanillaSecond) {
+        var image = capture(context, name);
+        var board = assertCentered(image);
+        double scale = context.computeOnClient(client -> client.getWindow().getGuiScale());
+        int first = stripe(image, 0xEC3500, 96, false).y();
+        int second = stripe(image, 0x7B00EC, 96, false).y();
+        check(first > board.y() + 46 * scale, "First boss bar overlaps the bounty panel");
+        check(second - first == vanillaSecond - vanillaFirst, "Second boss bar lost its vanilla spacing");
+        return image;
     }
 
     private static void check(boolean ok, String description) {

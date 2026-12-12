@@ -66,3 +66,7 @@
 접속 시 채팅 안내 및 참가·상태·순위 버튼을 추가한다. 운영 권한과 경기 단계에 따라 시작·종료·새 대기실 버튼을 제공한다. 26.4 첫 공개 EXE와 JAR를 이후 업데이트 검증의 기준으로 고정한다.
 
 - [PR #7](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/7), 배포 SHA `01c8060fc97a151eac748b1663c2597d78e0403f`, [26.4 dev prerelease](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-20-01c8060fc97a), [main CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48971107187). [실제 클라이언트](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48971107187/job/150621904428)에서 접속 메뉴와 클릭 이벤트, 치트 비활성 싱글플레이의 경기 운영을 확인했다. [공개 Windows 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48971107187/job/150622846570)에서 기존 공개 26.4 EXE를 그대로 사용해 기존 공개 26.4 JAR를 갱신했다.
+
+## 상단 중앙 HUD와 보스바
+
+사용자 플레이 피드백에 따라 상단 중앙에 현상금 3슬롯을 가로로 배치했다. 제작법 토스트와 겹치면 보드가 잠시 아래로 이동하며, 바닐라 보스 체력바는 보드 아래에서 기존 순서와 간격을 유지한다.
