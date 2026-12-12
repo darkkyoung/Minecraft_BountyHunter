@@ -86,6 +86,10 @@ public final class ClientBootGameTest implements FabricClientGameTest {
                 context.runOnClient(client -> client.gui.toastManager().clear());
                 assertHudRendered(context, "bountyhunter-phase2-submission");
 
+                // 854x480 caps the effective GUI scale at two; resize the actual window first.
+                context.runOnClient(client -> client.getWindow().setWindowed(1280, 800));
+                context.waitFor(client -> client.getWindow().getWidth() >= 1200
+                        && client.getWindow().getHeight() >= 720, 100);
                 context.runOnClient(client -> client.options.guiScale().set(3));
                 context.waitFor(client -> client.getWindow().getGuiScale() == 3, 100);
                 context.waitTicks(3);
