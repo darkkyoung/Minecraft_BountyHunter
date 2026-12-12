@@ -1,6 +1,7 @@
 package com.darkkyoung.bountyhunter.client;
 
 import com.darkkyoung.bountyhunter.core.Board;
+import com.darkkyoung.bountyhunter.mixin.ToastManagerAccess;
 import java.util.Locale;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -8,6 +9,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.scores.DisplaySlot;
 
 final class BountyHud {
     private static final int GOLD = 0xFFF1CD76;
@@ -22,14 +24,27 @@ final class BountyHud {
     static void render(GuiGraphicsExtractor graphics, DeltaTracker time) {
         var mc = Minecraft.getInstance();
         var snapshot = BountyClient.snapshot();
-        if (snapshot == null || mc.player == null || mc.gui.screen() != null || mc.gui.hud.isHidden()) return;
+        if (snapshot == null || mc.player == null || mc.level == null
+                || mc.gui.screen() != null || mc.gui.hud.isHidden()
+                || mc.getDebugOverlay().showDebugScreen() || mc.options.keyPlayerList.isDown()
+                || !((ToastManagerAccess) mc.gui.toastManager()).bountyhunter$occupiedSlots().isEmpty()) return;
         int screenWidth = mc.getWindow().getGuiScaledWidth();
         int screenHeight = mc.getWindow().getGuiScaledHeight();
         // When the screen is especially narrow, keep clear of the center boss-bar layer.
         int y = screenWidth < 420 ? 24 : 8;
-        int x = Math.max(4, screenWidth - WIDTH - 8);
+        var scoreboard = mc.level.getScoreboard();
+        var sidebar = scoreboard.getDisplayObjective(DisplaySlot.SIDEBAR);
+        var team = scoreboard.getPlayersTeam(mc.player.getScoreboardName());
+        if (team != null) {
+            var display = team.getColor().map(net.minecraft.world.scores.TeamColor::displaySlot).orElse(null);
+            if (display != null && scoreboard.getDisplayObjective(display) != null)
+                sidebar = scoreboard.getDisplayObjective(display);
+        }
+        // A populated sidebar may rise into the right-hand HUD; move to the free corner.
+        boolean sidebarActive = sidebar != null && !scoreboard.listPlayerScores(sidebar).isEmpty();
+        int x = sidebarActive ? 8 : Math.max(4, screenWidth - WIDTH - 8);
         int right = Math.min(x + WIDTH, screenWidth - 4);
-        if (right - x < 104 || screenHeight < y + 104) return;
+        if (right - x < 104 || screenHeight < y + 108) return;
 
         var font = mc.font;
         graphics.fill(x, y, right, y + 97, 0xDE181910);
