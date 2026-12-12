@@ -2,10 +2,7 @@ package com.darkkyoung.bountyhunter;
 
 import com.darkkyoung.bountyhunter.fabric.BountyServer;
 import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.commands.Commands;
-import net.minecraft.network.chat.Component;
 import org.slf4j.LoggerFactory;
 
 public final class BountyHunter implements ModInitializer {
@@ -18,18 +15,13 @@ public final class BountyHunter implements ModInitializer {
                 .getMetadata().getVersion().getFriendlyString();
     }
 
-    static String bootReport() {
+    public static String bootReport() {
         return "바운티 헌터 " + version() + " · Minecraft " + loadedVersion("minecraft")
-                + " · Fabric Loader " + loadedVersion("fabricloader") + " · 현상금 테스트 개발 빌드";
+                + " · Fabric Loader " + loadedVersion("fabricloader") + " · 경기 운영 개발 빌드";
     }
 
     @Override public void onInitialize() {
-        LoggerFactory.getLogger("bountyhunter").info("Bounty Hunter {} initialized (Phase 2 bounty playtest)", version());
+        LoggerFactory.getLogger("bountyhunter").info("Bounty Hunter {} initialized (Phase 3 match playtest)", version());
         BountyServer.register();
-        CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) ->
-            dispatcher.register(Commands.literal("bountyhunter").then(Commands.literal("version").executes(ctx -> {
-                ctx.getSource().sendSuccess(() -> Component.literal(bootReport()), false);
-                return 1;
-            }))));
     }
 }

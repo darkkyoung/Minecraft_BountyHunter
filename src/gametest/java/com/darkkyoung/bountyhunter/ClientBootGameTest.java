@@ -1,15 +1,23 @@
 package com.darkkyoung.bountyhunter;
 
 import com.darkkyoung.bountyhunter.client.BountyClient;
+import com.darkkyoung.bountyhunter.core.MatchState.Stage;
+import com.darkkyoung.bountyhunter.fabric.BountyServer;
+import com.darkkyoung.bountyhunter.fabric.MatchProbeGameTest;
 import com.darkkyoung.bountyhunter.fabric.BountyPackets;
 import com.darkkyoung.bountyhunter.mixin.ToastManagerAccess;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Properties;
 import javax.imageio.ImageIO;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.impl.client.gametest.context.TestDedicatedServerContextImpl;
+import net.fabricmc.fabric.impl.client.gametest.util.DedicatedServerImplUtil;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -25,18 +33,27 @@ public final class ClientBootGameTest implements FabricClientGameTest {
         var properties = new Properties();
         properties.setProperty("server-ip", "127.0.0.1");
         properties.setProperty("gamemode", "survival");
+        properties.setProperty("level-name", "phase3-bounty-verification");
+        BountyPackets.Snapshot initial;
+        BountyPackets.Snapshot completed;
         try (var server = context.worldBuilder().createServer(properties)) {
-            BountyPackets.Snapshot initial;
-            BountyPackets.Snapshot completed;
             try (var connection = server.connect()) {
                 connection.waitForChunksRender();
-                context.waitFor(client -> BountyClient.snapshot() != null, 200);
+                context.waitFor(client -> client.player != null && client.player.connection.getCommands().findNode(
+                        List.of("bountyhunter", "join")) != null, 200);
                 context.runOnClient(client -> {
-                    if (client.player == null || client.player.connection.getCommands().findNode(
-                            List.of("bountyhunter", "version")) == null)
-                        throw new AssertionError("Version command not synchronized to the joined client");
+                    var commands = client.player.connection.getCommands();
+                    check(commands.findNode(List.of("bountyhunter", "version")) != null, "Version command unavailable");
+                    check(commands.findNode(List.of("bountyhunter", "start")) == null
+                            && commands.findNode(List.of("bountyhunter", "end")) == null
+                            && commands.findNode(List.of("bountyhunter", "reset")) == null, "Admin commands leaked to non-OP");
+                    check(BountyClient.snapshot() == null, "No HUD before start");
                     client.player.connection.sendCommand("bountyhunter version");
+                    client.player.connection.sendCommand("bountyhunter join");
                 });
+                server.waitFor(s -> MatchProbeGameTest.snapshot(s).participants().size() == 1, 120);
+                server.runCommand("bountyhunter start");
+                context.waitFor(client -> BountyClient.snapshot() != null, 200);
                 initial = context.computeOnClient(client -> BountyClient.snapshot());
                 check(initial.slots().size() == 3 && initial.score() == 0, "Initial HUD state");
                 context.waitTicks(10);
@@ -110,13 +127,105 @@ public final class ClientBootGameTest implements FabricClientGameTest {
                     var board = BountyClient.snapshot();
                     check(board.slots().equals(completed.slots()) && board.score() == completed.score()
                             && board.submittedSlot() == -1, "Rejoin did not restore the same board and score");
-                    ClientPlayNetworking.send(new BountyPackets.Submit(0, initial.slots().getFirst().generation(), false));
+                    ClientPlayNetworking.send(new BountyPackets.Submit(initial.matchId(), 0,
+                            initial.slots().getFirst().generation(), false));
                 });
                 context.waitTicks(10);
                 check(context.computeOnClient(client -> BountyClient.snapshot().score() == completed.score()),
                         "Stale submission paid after rejoin");
             }
+            // Deliberately omit /save-all here: normal stop must write progress itself.
         }
+
+        Path matchFile = Path.of(properties.getProperty("level-name"), BountyServer.MATCH_FILE);
+        check(Files.isRegularFile(matchFile), "Normal shutdown did not save the match");
+        // The Fabric world builder deletes the named world on every createServer call.
+        // Start the same dedicated server in this isolated test process without recreating the world.
+        try (var server = reopen(context, properties);
+             var connection = server.connect()) {
+            connection.waitForChunksRender();
+            context.waitFor(client -> BountyClient.snapshot() != null, 200);
+            context.runOnClient(client -> {
+                var restored = BountyClient.snapshot();
+                check(restored.matchId().equals(completed.matchId()) && restored.slots().equals(completed.slots())
+                        && restored.score() == completed.score(), "Normal server restart did not restore the same board");
+                check(client.player.getMainHandItem().getCount() == 2, "Vanilla inventory was not saved on stop");
+                client.player.connection.sendCommand("bountyhunter rank");
+            });
+
+            server.runCommand("bountyhunter end");
+            context.waitFor(client -> BountyClient.snapshot() == null, 100);
+            server.runOnServer(s -> {
+                var ended = MatchProbeGameTest.snapshot(s);
+                check(ended.stage() == Stage.FINISHED && ended.winners().size() == 1
+                        && ended.winners().getFirst().score() == completed.score(), "Wrong winner after restart");
+            });
+            var endedSlot = completed.slots().getFirst();
+            var endedItem = BuiltInRegistries.ITEM.getValue(Identifier.parse(endedSlot.itemId()));
+            server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst()
+                    .setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(endedItem, endedSlot.quantity())));
+            context.waitFor(client -> client.player.getMainHandItem().is(endedItem)
+                    && client.player.getMainHandItem().getCount() == endedSlot.quantity(), 100);
+            context.runOnClient(client -> ClientPlayNetworking.send(
+                    new BountyPackets.Submit(initial.matchId(), 0, endedSlot.generation(), false)));
+            context.waitTicks(8);
+            server.runOnServer(s -> {
+                check(MatchProbeGameTest.snapshot(s).winners().getFirst().score() == completed.score(), "Late packet modified result");
+                check(s.getPlayerList().getPlayers().getFirst().getMainHandItem().getCount() == endedSlot.quantity(),
+                        "Ended match consumed inventory");
+            });
+
+            server.runCommand("bountyhunter reset");
+            server.runOnServer(s -> check(MatchProbeGameTest.snapshot(s).stage() == Stage.WAITING
+                    && MatchProbeGameTest.snapshot(s).participants().isEmpty(), "Reset did not isolate the next lobby"));
+            context.runOnClient(client -> client.player.connection.sendCommand("bountyhunter join"));
+            server.waitFor(s -> MatchProbeGameTest.snapshot(s).participants().size() == 1, 100);
+            server.runCommand("bountyhunter start");
+            context.waitFor(client -> BountyClient.snapshot() != null, 100);
+            var next = context.computeOnClient(client -> BountyClient.snapshot());
+            check(!next.matchId().equals(initial.matchId()) && next.score() == 0, "New match leaked previous score or ID");
+            var nextSlot = next.slots().getFirst();
+            var nextItem = BuiltInRegistries.ITEM.getValue(Identifier.parse(nextSlot.itemId()));
+            server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst()
+                    .setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(nextItem, nextSlot.quantity())));
+            context.waitFor(client -> client.player.getMainHandItem().is(nextItem)
+                    && client.player.getMainHandItem().getCount() == nextSlot.quantity(), 100);
+            context.runOnClient(client -> ClientPlayNetworking.send(
+                    new BountyPackets.Submit(initial.matchId(), 0, nextSlot.generation(), false)));
+            context.waitTicks(8);
+            server.runOnServer(s -> check(MatchProbeGameTest.snapshot(s).standings().getFirst().score() == 0
+                    && s.getPlayerList().getPlayers().getFirst().getMainHandItem().getCount() == nextSlot.quantity(),
+                    "Prior match ID paid in the new match"));
+            server.runCommand("bountyhunter end");
+            context.waitFor(client -> BountyClient.snapshot() == null, 100);
+        }
+
+        // Verify FINISHED state survives a save separately from the running-state test.
+        try (var server = reopen(context, properties)) {
+            server.runOnServer(s -> {
+                var state = MatchProbeGameTest.snapshot(s);
+                check(state.stage() == Stage.FINISHED && state.winners().size() == 1
+                        && state.matchId() != null && !state.matchId().equals(initial.matchId()),
+                        "Finished match was not restored");
+            });
+        }
+
+        byte[] damaged = {0, 13, 26, 39};
+        try {
+            Files.write(matchFile, damaged);
+            try (var server = reopen(context, properties)) {
+                server.runOnServer(s -> check(MatchProbeGameTest.snapshot(s) == null,
+                        "Corrupt data should disable Bounty Hunter in this world"));
+                server.runCommand("save-all flush");
+            }
+            check(Arrays.equals(damaged, Files.readAllBytes(matchFile)), "Corrupt match file was overwritten");
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    private static TestDedicatedServerContextImpl reopen(ClientGameTestContext context, Properties properties) {
+        return new TestDedicatedServerContextImpl(context, DedicatedServerImplUtil.start(context, properties));
     }
 
     private static void assertHudRendered(ClientGameTestContext context, String name) {

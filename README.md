@@ -2,28 +2,29 @@
 
 마인크래프트 바닐라 야생 기반 멀티플레이어 현상금 수집 경쟁 모드.
 
-**Phase 2 — 개인 현상금 플레이테스트.** 생존 월드에 접속하면 우측 상단에 개인 현상금 3개가 표시됩니다. 해당 아이템을 충분히 모아 손에 들고 우클릭하면 현상금을 받고 그 슬롯만 교체됩니다. 별도 경기 시작/종료 및 우승 판정은 Phase 3 범위입니다.
+**Phase 3 — 수동 경기 운영 플레이테스트.** 생존 플레이어는 `/bountyhunter join`으로 등록하고, 관리자 또는 전용 서버 콘솔에서 `/bountyhunter start`를 실행합니다. 시작하면 현상금 3개가 표시됩니다. 경기 중 순위는 `/bountyhunter rank`, 경기 종료와 우승 발표는 `/bountyhunter end`입니다.
 
 [개발 Release / BountyHunter-Setup.exe](https://github.com/darkkyoung/Minecraft_BountyHunter/releases) · [Windows 설치 및 업데이트 안내](launcher/README.md) · [자동 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/workflows/launcher.yml)
 
 **검증된 Phase 1 배포:** [Windows EXE 직접 받기](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.3-5-16888aa8f23f/BountyHunter-Setup.exe) · [dev 5 / alpha.2](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.3-5-16888aa8f23f) · [처음 받은 EXE로 업데이트한 Windows 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/46850765806). EXE SHA-256: `27948209eaafa8c8b7192de587a00303b616da0ff34d45837e0a53cbf92687bd`. 게임을 실행하면 `/bountyhunter version`이 모드·Minecraft·Loader의 로드된 버전을 표시합니다.
 
-**현재 Phase 2 dev 11 / alpha.3:** [개발판](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.3-11-43b6e5f48312) · [처음 설치용 Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.3-11-43b6e5f48312/BountyHunter-Setup.exe) · [출시 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48956247301) · [실제 제출 HUD](docs/screens/phase2-bounty-submission.png). 기존 사용자는 처음 받은 EXE에서 **업데이트 조회 → 업데이트 설치**만 실행하면 됩니다.
+**이전 Phase 2 dev 11 / alpha.3:** [개발판](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.3-11-43b6e5f48312) · [처음 설치용 Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.3-11-43b6e5f48312/BountyHunter-Setup.exe) · [출시 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48956247301) · [실제 제출 HUD](docs/screens/phase2-bounty-submission.png). 기존 사용자는 처음 받은 EXE에서 **업데이트 조회 → 업데이트 설치**만 실행하면 됩니다.
 
 ## 핵심 게임 루프
 
 - 참가자마다 개인 현상금 대상(바닐라 블록/아이템) 3개를 동시에 표시합니다.
 - 요청된 대상을 확보하고 손에 든 채 우클릭하면 서버에서 제출을 검증하고 아이템을 차감하며 현상금을 지급합니다.
 - 완료한 슬롯만 즉시 랜덤 대상 하나로 교체합니다. 나머지 두 슬롯은 유지합니다.
-- 경기 종료 시 최고 누적 현상금 참가자가 우승하는 것이 정식 규칙입니다. 이번 빌드에는 경기 종료·승리 판정이 없습니다.
+- 경기 종료 시 가장 많이 누적한 참가자를 우승자로 발표합니다. 동점 공동 1위는 플레이테스트 기본값입니다.
 - 티어/가격/등장 확률은 사용자가 추후 조정할 수 있도록 코드와 분리합니다.
 
-## Phase 2 플레이테스트
+## Phase 3 플레이테스트
 
 - 생존 모드에서만 제출할 수 있습니다. 주 손이 비어 있을 때만 보조 손으로 제출할 수 있어, 주 손의 비대상 아이템은 바닐라대로 사용됩니다. 우클릭을 누르고 있는 동안 한 번만 제출하며 대상 아이템은 동시에 설치·사용되지 않습니다. 수량이 부족하면 HUD에 안내합니다.
 - 테스트용 아이템 8종만 등장합니다. 티어·수량·보상·가중치는 정식 밸런스가 아닙니다.
-- 같은 서버가 계속 실행되는 동안 점수와 슬롯을 유지합니다. 전용 서버를 종료하거나 싱글플레이 월드에서 나가면 초기화됩니다.
-- 친구와 테스트할 때 서버와 클라이언트 모두 동일한 Phase 2 dev JAR를 설치합니다. 현재 개발 배포 상태는 [Releases](https://github.com/darkkyoung/Minecraft_BountyHunter/releases)와 [개발일지](DEVLOG.md)에서 확인합니다.
+- 정상 저장·종료 후 같은 월드에 다시 접속하면 슬롯과 점수, 경기 상태를 다시 불러옵니다. 강제 종료 직전 진행의 복원은 보장하지 않습니다.
+- 시작 전 참가는 필수입니다. 종료 후 관리자나 콘솔이 `/bountyhunter reset`을 실행하면 인벤토리나 월드를 지우지 않고 다음 경기의 대기 상태로 돌아갑니다.
+- 친구와 테스트할 때 서버와 클라이언트 모두 동일한 Phase 3 dev JAR를 설치합니다. 현재 개발 배포 상태는 [Releases](https://github.com/darkkyoung/Minecraft_BountyHunter/releases)와 [개발일지](DEVLOG.md)에서 확인합니다.
 
 ## 개발 및 테스트 환경
 
@@ -40,6 +41,7 @@ Minecraft Java **26.3**, Fabric Loader **0.19.5**, Fabric API **0.163.0+26.3**, 
 | [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md) | 현재 상태, 다음 작업, 인수인계 |
 | [AGENTS.md](AGENTS.md) | 개발자 및 AI 작업 규칙 |
 | [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md) | 핵심 규칙, 확정/미확정 사항 |
+| [docs/MATCH_OPERATIONS.md](docs/MATCH_OPERATIONS.md) | 경기 명령, 저장 및 복구 범위 |
 | [docs/BOUNTY_CATALOG.md](docs/BOUNTY_CATALOG.md) | 현상금 데이터 계약, 초안 |
 | [docs/LAUNCHER_PIPELINE.md](docs/LAUNCHER_PIPELINE.md) | 설치·업데이트·배포 계약 |
 | [docs/TESTING.md](docs/TESTING.md) | CI, 서버/클라이언트 및 Windows 실플레이 검증 |

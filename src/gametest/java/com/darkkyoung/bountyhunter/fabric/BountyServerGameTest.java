@@ -2,8 +2,10 @@ package com.darkkyoung.bountyhunter.fabric;
 
 import com.darkkyoung.bountyhunter.core.Board;
 import com.darkkyoung.bountyhunter.core.SessionBoards;
+import com.darkkyoung.bountyhunter.core.MatchState;
 import com.darkkyoung.bountyhunter.fabric.BountyPackets.Submit;
 import java.util.Random;
+import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -15,13 +17,16 @@ import net.minecraft.world.level.GameType;
 
 public final class BountyServerGameTest {
     @GameTest public void twoMockPlayersThreeSlotsAndServerInventory(GameTestHelper helper) {
-        var session = new SessionBoards(PlaytestCatalog.load(), new Random(41));
+        var id = UUID.randomUUID();
+        var session = new SessionBoards(PlaytestCatalog.load(), new Random(41), MatchState.waiting(id));
         var a = helper.makeMockServerPlayerInLevel();
         var b = helper.makeMockServerPlayerInLevel();
         a.setGameMode(GameType.SURVIVAL);
         b.setGameMode(GameType.SURVIVAL);
-        var first = session.join(a.getUUID());
-        var second = session.join(b.getUUID());
+        helper.assertTrue(session.register(a.getUUID(), "PlayerA") && session.register(b.getUUID(), "PlayerB")
+                && session.start(), "Two registered players must be able to start");
+        var first = session.current(a.getUUID());
+        var second = session.current(b.getUUID());
         helper.assertTrue(!a.getUUID().equals(b.getUUID()) && first.slots().size() == 3
                 && second.slots().size() == 3, "Separate three-slot boards required");
         int tick = 40;
@@ -29,13 +34,13 @@ public final class BountyServerGameTest {
             var before = session.current(a.getUUID());
             var target = before.slots().get(slot);
             var item = BuiltInRegistries.ITEM.getValue(Identifier.parse(target.entry().itemId()));
-            var packet = new Submit(slot, target.generation(), false);
+            var packet = new Submit(id, slot, target.generation(), false);
             a.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SNOWBALL, 8));
             helper.assertTrue(!BountyServer.submit(session, a, packet, tick)
                     && a.getMainHandItem().getCount() == 8, "Wrong held item must not change inventory");
             a.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item, target.entry().quantity() + 2));
             a.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(item, target.entry().quantity() + 2));
-            helper.assertTrue(!BountyServer.submit(session, a, new Submit(slot, target.generation(), true), tick),
+            helper.assertTrue(!BountyServer.submit(session, a, new Submit(id, slot, target.generation(), true), tick),
                     "Off-hand request cannot bypass priority for a matching main hand");
             helper.assertTrue(BountyServer.submit(session, a, packet, tick), "Valid request should submit");
             var after = session.current(a.getUUID());
@@ -55,14 +60,20 @@ public final class BountyServerGameTest {
         var item = BuiltInRegistries.ITEM.getValue(Identifier.parse(target.entry().itemId()));
         a.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         a.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(item, target.entry().quantity()));
-        var offhand = new Submit(0, target.generation(), true);
+        var offhand = new Submit(id, 0, target.generation(), true);
         a.setGameMode(GameType.CREATIVE);
         helper.assertTrue(!BountyServer.submit(session, a, offhand, tick), "Creative cannot submit");
         a.setGameMode(GameType.SURVIVAL);
         helper.assertTrue(BountyServer.submit(session, a, offhand, tick) && a.getOffhandItem().isEmpty(),
                 "Off hand works without a matching main hand");
-        helper.assertTrue(session.current(b.getUUID()) == second
-                && session.join(a.getUUID()) == session.current(a.getUUID()), "Other player and rejoin retained");
+        helper.assertTrue(session.current(b.getUUID()) == second, "Other player stayed unchanged");
+        helper.assertTrue(session.finish() && session.snapshot().winners().getFirst().player().equals(a.getUUID()),
+                "Highest scoring player wins");
+        var ended = session.current(a.getUUID()).slots().getFirst();
+        var endedItem = BuiltInRegistries.ITEM.getValue(Identifier.parse(ended.entry().itemId()));
+        a.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(endedItem, ended.entry().quantity()));
+        helper.assertTrue(!BountyServer.submit(session, a, new Submit(id, 0, ended.generation(), false), tick + 20)
+                && a.getMainHandItem().getCount() == ended.entry().quantity(), "After finish, score and inventory are frozen");
         helper.succeed();
     }
 }

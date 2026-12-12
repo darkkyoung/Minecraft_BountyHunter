@@ -17,10 +17,14 @@ Phase 1 구현: `bountyhunter` 첫 부트 JAR와 한국어 명령, 전용 WPF �
 
 개인 3슬롯과 서버 검증 우클릭 제출, 누적액 및 한국어 HUD를 구현한다. `core`의 상태 전이는 게임 버전에 독립적이고 Fabric 연동에만 실제 인벤토리와 네트워크를 연결한다. 점수/슬롯은 서버 프로세스 수명 동안만 유지하며, 경기 운영과 정식 카탈로그는 아직 결정되지 않았다. [dev 11 / alpha.3](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.3-11-43b6e5f48312)에 공개했다. [main CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48956247301)와 [첫 EXE 업데이트](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48956247301/job/150575841419)가 통과했다. 검증 증거는 [개발일지](DEVLOG.md), 제출 HUD는 [실제 화면](docs/screens/phase2-bounty-submission.png) 참조.
 
+## Phase 3
+
+같은 Minecraft 26.3에서 수동 대기·진행·종료와 참가 등록, 순위·우승 결과를 관리한다. 정상 종료 후 진행과 결과를 월드에서 복원하고 손상된 파일은 보존한 채 경기 기능만 비활성화한다. [경기 운영과 저장](docs/MATCH_OPERATIONS.md).
+
 ## 핵심 제약
 
 기존 Fabric 프로필을 사용한 안전한 모드 설치/업데이트, Bounty Hunter와 BedDefense 격리, main 검증된 개발 릴리스만 설치. 3개 개인 슬롯과 완료 슬롯만 교체는 고정. 나머지 게임 밸런스는 사용자 승인 대기.
 
 ## 다음 작업
 
-[Phase 3 Work 지시문](work/PHASE_3.md): 경기 시작·종료·참가·순위·서버 저장. 사용자 PC 설치 절차는 [launcher/README.md](launcher/README.md). 실제 공식 런처 로그인은 CI에서 수행하지 않는다.
+[Phase 4 Work 지시문](work/PHASE_4.md): 26.3 카탈로그 검토와 사용자 승인 밸런스. 사용자 PC 설치 절차는 [launcher/README.md](launcher/README.md). 실제 공식 런처 로그인은 CI에서 수행하지 않는다.

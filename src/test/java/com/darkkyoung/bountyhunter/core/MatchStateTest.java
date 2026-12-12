@@ -1,0 +1,119 @@
+package com.darkkyoung.bountyhunter.core;
+
+import com.darkkyoung.bountyhunter.core.MatchState.Stage;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Random;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import static org.junit.jupiter.api.Assertions.*;
+
+final class MatchStateTest {
+    @TempDir Path folder;
+    private static final UUID A = UUID.fromString("00000000-0000-0000-0000-000000000001");
+    private static final UUID B = UUID.fromString("00000000-0000-0000-0000-000000000002");
+    private static final UUID C = UUID.fromString("00000000-0000-0000-0000-000000000003");
+
+    private static Catalog catalog(int reward) {
+        return new Catalog(List.of(
+                new Catalog.Entry("minecraft:dirt", "F", 2, reward, 1),
+                new Catalog.Entry("minecraft:sand", "F", 2, reward, 1),
+                new Catalog.Entry("minecraft:stick", "F", 2, reward, 1),
+                new Catalog.Entry("minecraft:coal", "F", 2, reward, 1)));
+    }
+
+    private static SessionBoards create(Catalog catalog) {
+        return new SessionBoards(catalog, new Random(15), MatchState.waiting(UUID.randomUUID()));
+    }
+
+    private static Board.Submission held(Board b) {
+        var slot = b.slots().getFirst();
+        return new Board.Submission(slot.entry().itemId(), slot.entry().quantity(), 0, slot.generation());
+    }
+
+    @Test void transitionsTiesRanksAndNewMatchRejectsRequestsFromOldMatch() {
+        var match = create(catalog(10));
+        var oldId = match.snapshot().matchId();
+        assertFalse(match.start());
+        assertFalse(match.finish());
+        assertFalse(match.reset());
+        assertTrue(match.register(B, "Beta"));
+        assertTrue(match.register(A, "Alpha"));
+        assertFalse(match.register(A, "Repeat"));
+        assertTrue(match.register(C, "Charlie"));
+        assertTrue(match.start());
+        assertFalse(match.start());
+        assertFalse(match.register(UUID.randomUUID(), "Late"));
+        assertFalse(match.reset());
+        AtomicInteger deducted = new AtomicInteger();
+        assertTrue(match.submit(A, oldId, held(match.current(A)), 1, deducted::addAndGet));
+        assertTrue(match.submit(B, oldId, held(match.current(B)), 1, deducted::addAndGet));
+        assertEquals(List.of(1, 1, 3), match.snapshot().standings().stream().map(MatchState.Standing::rank).toList());
+        assertTrue(match.snapshot().winners().isEmpty());
+        assertTrue(match.finish());
+        assertEquals(List.of(A, B), match.snapshot().winners().stream().map(MatchState.Standing::player).toList());
+        assertFalse(match.submit(C, oldId, held(match.current(C)), 99, deducted::addAndGet));
+        assertFalse(match.finish());
+        assertEquals(4, deducted.get());
+        assertTrue(match.reset());
+        assertNotEquals(oldId, match.snapshot().matchId());
+        assertTrue(match.snapshot().participants().isEmpty());
+        assertTrue(match.register(A, "Alpha"));
+        assertTrue(match.start());
+        assertEquals(0, match.current(A).score());
+        assertFalse(match.submit(A, oldId, held(match.current(A)), 100, deducted::addAndGet));
+        assertEquals(4, deducted.get());
+    }
+
+    @Test void savesAllStagesAndKeepsSlotsScoreGenerationAndRosterAcrossReload() throws IOException {
+        var catalog = catalog(10);
+        var file = folder.resolve("match.dat");
+        var store = new MatchStore(file, catalog);
+        assertEquals(Stage.WAITING, store.load().stage());
+        assertFalse(Files.exists(file));
+        var match = create(catalog);
+        match.register(A, "Alpha");
+        match.register(B, "Beta");
+        store.write(match.snapshot());
+        assertEquals(match.snapshot(), store.load());
+        match.start();
+        var id = match.snapshot().matchId();
+        var oldRequest = held(match.current(A));
+        assertTrue(match.submit(A, id, oldRequest, 20, n -> {}));
+        store.write(match.snapshot());
+        var restored = new SessionBoards(catalog, new Random(22), new MatchStore(file, catalog).load());
+        assertEquals(match.snapshot(), restored.snapshot());
+        assertEquals(10, restored.current(A).score());
+        assertFalse(restored.submit(A, id, oldRequest, 0, n -> fail("Replayed submission consumed an item")));
+        assertTrue(restored.finish());
+        store.write(restored.snapshot());
+        assertEquals(restored.snapshot(), store.load());
+        assertEquals(A, store.load().winners().getFirst().player());
+        assertEquals(Stage.WAITING, new MatchStore(folder.resolve("different-world.dat"), catalog).load().stage());
+    }
+
+    @Test void corruptAndIncompatibleDataAreRejectedWithoutOverwritingFiles() throws IOException {
+        var catalog = catalog(10);
+        var file = folder.resolve("match.dat");
+        var store = new MatchStore(file, catalog);
+        var match = create(catalog);
+        match.register(A, "Alpha");
+        match.start();
+        store.write(match.snapshot());
+        byte[] valid = Files.readAllBytes(file);
+        assertThrows(IOException.class, () -> new MatchStore(file, catalog(11)).load());
+        assertArrayEquals(valid, Files.readAllBytes(file));
+        var corrupt = valid.clone();
+        corrupt[20] ^= 1;
+        Files.write(file, corrupt);
+        assertThrows(IOException.class, store::load);
+        assertArrayEquals(corrupt, Files.readAllBytes(file));
+        Files.write(file, new byte[]{1, 2});
+        assertThrows(IOException.class, store::load);
+        assertArrayEquals(new byte[]{1, 2}, Files.readAllBytes(file));
+    }
+}

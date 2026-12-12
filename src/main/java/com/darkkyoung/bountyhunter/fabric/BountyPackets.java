@@ -3,6 +3,7 @@ package com.darkkyoung.bountyhunter.fabric;
 import com.darkkyoung.bountyhunter.core.Board;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -17,25 +18,31 @@ public final class BountyPackets {
         PayloadTypeRegistry.clientboundPlay().register(Snapshot.TYPE, Snapshot.CODEC);
     }
 
-    public record Submit(int slot, long generation, boolean offHand) implements CustomPacketPayload {
-        public static final Type<Submit> TYPE = new Type<>(Identifier.fromNamespaceAndPath("bountyhunter", "submit_v1"));
+    public record Submit(UUID matchId, int slot, long generation, boolean offHand) implements CustomPacketPayload {
+        public static final Type<Submit> TYPE = new Type<>(Identifier.fromNamespaceAndPath("bountyhunter", "submit_v2"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Submit> CODEC = StreamCodec.of(
                 (buf, packet) -> {
+                    buf.writeUUID(packet.matchId());
                     buf.writeByte(packet.slot());
                     buf.writeVarLong(packet.generation());
                     buf.writeBoolean(packet.offHand());
-                }, buf -> new Submit(buf.readUnsignedByte(), buf.readVarLong(), buf.readBoolean()));
+                }, buf -> new Submit(buf.readUUID(), buf.readUnsignedByte(), buf.readVarLong(), buf.readBoolean()));
         @Override public Type<Submit> type() { return TYPE; }
     }
 
     public record View(String itemId, String koreanName, String tier, int quantity, long reward, long generation) {}
 
-    public record Snapshot(List<View> slots, long score, int submittedSlot)
+    public record Snapshot(UUID matchId, List<View> slots, long score, int submittedSlot)
             implements CustomPacketPayload {
         public Snapshot { slots = List.copyOf(slots); }
-        public static final Type<Snapshot> TYPE = new Type<>(Identifier.fromNamespaceAndPath("bountyhunter", "board_v1"));
+        public static Snapshot inactive() { return new Snapshot(null, List.of(), 0, -1); }
+        public boolean active() { return matchId != null; }
+        public static final Type<Snapshot> TYPE = new Type<>(Identifier.fromNamespaceAndPath("bountyhunter", "board_v2"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Snapshot> CODEC = StreamCodec.of(
                 (buf, packet) -> {
+                    buf.writeBoolean(packet.active());
+                    if (!packet.active()) return;
+                    buf.writeUUID(packet.matchId());
                     for (View view : packet.slots()) {
                         buf.writeUtf(view.itemId(), 96);
                         buf.writeUtf(view.koreanName(), 32);
@@ -47,11 +54,13 @@ public final class BountyPackets {
                     buf.writeVarLong(packet.score());
                     buf.writeByte(packet.submittedSlot());
                 }, buf -> {
+                    if (!buf.readBoolean()) return Snapshot.inactive();
+                    UUID matchId = buf.readUUID();
                     var slots = new ArrayList<View>(Board.SLOT_COUNT);
                     for (int i = 0; i < Board.SLOT_COUNT; i++)
                         slots.add(new View(buf.readUtf(96), buf.readUtf(32), buf.readUtf(1),
                                 buf.readVarInt(), buf.readVarLong(), buf.readVarLong()));
-                    return new Snapshot(slots, buf.readVarLong(), buf.readByte());
+                    return new Snapshot(matchId, slots, buf.readVarLong(), buf.readByte());
                 });
         @Override public Type<Snapshot> type() { return TYPE; }
 
