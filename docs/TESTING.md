@@ -44,3 +44,5 @@ CI의 합성 프로필 및 서버 smoke는 실제 사용자 PC, 장시간 생존
 
 - 로컬 .NET 안전성, 기존 설치 보존, 다른 버전 JAR 차단, 지원 버전별 dev 조회 검사 127개 통과. WPF 컴파일과 Windows 실행은 별도이며, Windows CI에서는 공개 자료와 첫 EXE의 검증 단계를 구분한다.
 - 사용자 PC에서 직접 실행하거나 개인 모드팩을 검증하지 않았다.
+- [26.4 공개 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48961745261)은 26.4 실제 클라이언트의 Vulkan 렌더링과 HUD, 전용 서버 GameTest 및 패키지 부팅, Windows WPF와 설치 안전성 검사를 통과했다.
+- [공개 Windows 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48961745261/job/150593287767)에서 26.3/26.4 자산을 나란히 설치했다. 26.4 종전 공개판이 없으므로 새 EXE의 26.4 업데이트는 동일 버전의 합성 이전 JAR→실제 공개 JAR이다. 최초 26.3 전용 EXE는 최초 실제 공개 JAR→26.3 dev 13으로 갱신했다. 반복 설치는 새 백업을 만들지 않았다.

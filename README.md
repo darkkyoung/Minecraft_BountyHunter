@@ -6,6 +6,8 @@
 
 [개발 Release / BountyHunter-Setup.exe](https://github.com/darkkyoung/Minecraft_BountyHunter/releases) · [Windows 설치 및 업데이트 안내](launcher/README.md) · [자동 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/workflows/launcher.yml)
 
+**Minecraft 26.4 개발판 / 26.3·26.4 공용 런처:** [Windows EXE 받기](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-18-399b5bac2b10/BountyHunter-Setup.exe) · [개발판](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-18-399b5bac2b10) · [검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48961745261).
+
 **검증된 Phase 1 배포:** [Windows EXE 직접 받기](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.3-5-16888aa8f23f/BountyHunter-Setup.exe) · [dev 5 / alpha.2](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.3-5-16888aa8f23f) · [처음 받은 EXE로 업데이트한 Windows 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/46850765806). EXE SHA-256: `27948209eaafa8c8b7192de587a00303b616da0ff34d45837e0a53cbf92687bd`. 게임을 실행하면 `/bountyhunter version`이 모드·Minecraft·Loader의 로드된 버전을 표시합니다.
 
 **이전 Phase 2 dev 11 / alpha.3:** [개발판](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.3-11-43b6e5f48312) · [처음 설치용 Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.3-11-43b6e5f48312/BountyHunter-Setup.exe) · [출시 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48956247301) · [실제 제출 HUD](docs/screens/phase2-bounty-submission.png). 기존 사용자는 처음 받은 EXE에서 **업데이트 조회 → 업데이트 설치**만 실행하면 됩니다.

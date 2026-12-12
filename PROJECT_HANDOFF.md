@@ -33,3 +33,4 @@ Phase 1 구현: `bountyhunter` 첫 부트 JAR와 한국어 명령, 전용 WPF �
 
 - 표준 개발 타깃은 26.4, 이전 26.3 dev 자산은 그대로 제공한다. 26.4는 다중 버전 EXE를 최초 한 번 받아 별도 게임 폴더에 설치한다.
 - 다음 개발은 [버전 정책](docs/VERSIONING.md)을 따라 26.4/26.3 레지스트리 차이, 사용자 승인 티어, 별도 멀티플레이 QA를 이어간다.
+- [26.4 배포](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-18-399b5bac2b10)에 [26.3/26.4 다중 버전 EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-18-399b5bac2b10/BountyHunter-Setup.exe)를 포함했다. [main CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48961745261)와 [공개 업데이트 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48961745261/job/150593287767)을 통과했다.

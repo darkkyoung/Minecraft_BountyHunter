@@ -57,3 +57,6 @@
 
 - 26.4용 Fabric 명령 권한 및 HUD 호출을 이식하고, 버전별 테스트 카탈로그를 분리했다. 임시 8종은 동일하다.
 - Windows 런처에서 버전별 dev 조회, 독립 프로필, 교차 설치 차단을 구현했다. 로컬 .NET 런처 검증 127개와 WPF 빌드가 통과했다.
+- [PR #6](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/6), 배포 SHA `399b5bac2b1084dadd3373fe19586b742df8480e`, [26.4 dev prerelease](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-18-399b5bac2b10), [main CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48961745261). Windows 공개 EXE SHA-256은 `adc9c69abd67d1c65597a89d7d60ea3a55185239d3a3e888beefe1985f33a923`이다.
+- 실제 Fabric 클라이언트의 HUD, 우클릭 제출, 게임 상태 복원, 전용 서버에서 패키지 부팅을 확인했다. [Windows 공개 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48961745261/job/150593287767)에서 26.3/26.4 나란히 설치, 새 EXE의 26.4 JAR 갱신, 최초 EXE의 기존 26.3 업데이트를 확인했다.
+- [26.4 아이템 ID 추가 28개](docs/REGISTRY_26_4.md)는 미분류로 기록했다. 정식 밸런스와 사용자 PC 확인은 별도다.
