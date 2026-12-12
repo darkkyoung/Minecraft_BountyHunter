@@ -50,8 +50,8 @@ public final class ClientBootGameTest implements FabricClientGameTest {
                         && client.player.getMainHandItem().getCount() == 3, 100);
                 context.getInput().pressKey(options -> options.keyUse);
                 context.waitFor(client -> client.player != null && client.player.getMainHandItem().getCount() == 2, 100);
-                server.runOnServer(s -> check(s.getPlayerList().getPlayers().getFirst().getMainHandItem().getCount() == 2,
-                        "The server must observe vanilla consumption of a non-target item"));
+                // The client predicts consumption before the dedicated server handles the packet.
+                server.waitFor(s -> s.getPlayerList().getPlayers().getFirst().getMainHandItem().getCount() == 2, 100);
                 check(context.computeOnClient(client -> BountyClient.snapshot().equals(initial)), "Non-target changed bounty state");
 
                 var assigned = initial.slots().getFirst();
@@ -72,7 +72,8 @@ public final class ClientBootGameTest implements FabricClientGameTest {
                 assertHudRendered(context, "bountyhunter-phase2-submission");
 
                 context.runOnClient(client -> client.options.guiScale().set(3));
-                context.waitTicks(6);
+                context.waitFor(client -> client.getWindow().getGuiScale() == 3, 100);
+                context.waitTicks(3);
                 assertHudRendered(context, "bountyhunter-phase2-gui-scale-3");
             }
             context.waitFor(client -> BountyClient.snapshot() == null, 100);
