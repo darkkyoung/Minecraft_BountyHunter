@@ -50,3 +50,5 @@ CI의 합성 프로필 및 서버 smoke는 실제 사용자 PC, 장시간 생존
 ## 접속 채팅 메뉴
 
 클라이언트 GameTest가 서버에서 실제 받은 채팅 버튼의 클릭 이벤트로 참가한다. 치트 비활성 싱글플레이의 시작·종료·초기화, 전용 서버 일반 참가자의 운영 버튼 비표시, 메뉴 재호출을 확인한다.
+
+- [main CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48971107187)의 [실제 클라이언트](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48971107187/job/150621904428)에서 대기 메뉴의 채팅 화면을 촬영했다. 실제 받은 클릭 이벤트로 참가하고, 치트가 꺼진 싱글플레이에서 월드 소유자가 시작·종료·새 대기실을 실행했다. [공개 EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48971107187/job/150622846570)로 기존 dev 18의 26.4 JAR를 갱신했고 최초 26.3 EXE의 기존 업데이트도 재확인했다. 사용자 PC는 별도다.
