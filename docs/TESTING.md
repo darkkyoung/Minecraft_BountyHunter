@@ -37,3 +37,5 @@ CI의 합성 프로필 및 서버 smoke는 실제 사용자 PC, 장시간 생존
 - 전용 서버 GameTest는 모의 참가자 2명의 개인 인벤토리·수량·점수·우승 결과와 종료 후 제출을 검사한다.
 - 실제 Fabric 클라이언트 1개로 비관리자 권한, 참가·시작, 우클릭, 재접속, 같은 월드의 정상 서버 중지/재실행, 종료, 재경기, 완료된 경기 복원과 손상 데이터 보존을 검사한다. 격리된 CI 테스트 월드와 로컬 전용 서버를 사용하며 실제 플레이어 2대 또는 사용자 PC 검증을 의미하지 않는다.
 - 동일 Minecraft 26.3에서 첫 EXE의 공개 업데이트 경로를 유지한다. 정상 저장과 강제 종료의 차이는 [경기 운영 문서](MATCH_OPERATIONS.md)를 참고한다.
+
+**Phase 3 배포 결과:** [main CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48958708440)에서 모드 빌드·전용 서버 GameTest·패키지 부트·[실제 Fabric 클라이언트 및 정상 재시작](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48958708440/job/150582648552)·Windows 안전성 및 [최초 공개 EXE 갱신](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48958708440/job/150583729511)을 모두 통과했다. 로컬의 세 독립 JVM에서도 동일 월드의 진행/종료 후 결과/대기 복원을 보조 검증했다. 사용자 PC·독립 클라이언트 2대·취소/강제 종료에서의 인벤토리-경기 단일 트랜잭션은 검증하거나 보장하지 않는다.

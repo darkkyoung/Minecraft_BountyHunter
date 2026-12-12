@@ -19,7 +19,7 @@ Phase 1 구현: `bountyhunter` 첫 부트 JAR와 한국어 명령, 전용 WPF �
 
 ## Phase 3
 
-같은 Minecraft 26.3에서 수동 대기·진행·종료와 참가 등록, 순위·우승 결과를 관리한다. 정상 종료 후 진행과 결과를 월드에서 복원하고 손상된 파일은 보존한 채 경기 기능만 비활성화한다. [경기 운영과 저장](docs/MATCH_OPERATIONS.md).
+같은 Minecraft 26.3에서 수동 대기·진행·종료와 참가 등록, 순위·우승 결과를 관리한다. 정상 종료 후 진행과 결과를 월드에서 복원하고 손상된 파일은 보존한 채 경기 기능만 비활성화한다. [경기 운영과 저장](docs/MATCH_OPERATIONS.md). [dev 13 / alpha.4](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.3-13-58ed5a241b19) 공개, [main CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48958708440)와 [최초 EXE 갱신](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48958708440/job/150583729511) 통과.
 
 ## 핵심 제약
 

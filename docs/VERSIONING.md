@@ -18,3 +18,5 @@
 Phase 2는 같은 Minecraft 26.3에서 [dev 11 / `0.1.0-alpha.3+26.3`](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.3-11-43b6e5f48312)으로 배포했다. [Windows 공개판 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48956247301/job/150575841419)은 최초 dev 2 EXE를 그대로 사용했다. 다른 Minecraft 버전은 추가하지 않았다.
 
 Phase 3는 Minecraft 26.3 및 런처 릴리스 매니페스트를 유지한다. 제출과 보드 동기화 채널은 경기 UUID가 포함된 v2로 바뀌므로 서버와 참가자는 같은 Phase 3 dev JAR를 사용한다. 경기 저장 파일은 크기/CRC/포맷 버전을 검증하며 v1 포맷이 카탈로그 변경 전의 경기 데이터를 임의로 변환하지 않는다.
+
+Phase 3 [dev 13 / `0.1.0-alpha.4+26.3`](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.3-13-58ed5a241b19) 공개. [최초 dev 2 EXE 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48958708440/job/150583729511)에서 새 JAR를 설치했다. 다른 Minecraft 버전, EXE 교체 자동화 및 stable은 추가하지 않았다.

@@ -6,7 +6,9 @@
 
 - 시작 main `426691bd0a52bd200ca19048fecae8e87dcb3ac2`, 이전 개발판 dev 11. 26.3, Fabric 의존성 및 Windows 런처 소스는 그대로 유지했다.
 - 사전 참가, 운영자 수동 경기 시작/종료와 결과 초기화, 순위와 승자, UUID로 격리되는 새 경기, 월드 파일 원자 교체 및 손상 데이터 보존을 구현했다. [운영 문서](docs/MATCH_OPERATIONS.md).
-- 재접속과 정상 서버 종료/다시 시작, 종료 후 제출 거부, 이전 경기 패킷 격리, 손상 시 경기 기능만 중단하는 검증을 추가했다. 실제 결과는 아래 배포 기록으로 확인한다.
+- 재접속과 정상 서버 종료/다시 시작, 종료 후 제출 거부, 이전 경기 패킷 격리, 손상 시 경기 기능만 중단하는 검증을 추가했다. 실제 클라이언트 1개의 전용 서버 접속·재접속·정상 종료 후 동일 월드 복원, 운영자 명령과 손상 파일 유지가 통과했다. 별도 로컬 검사에서도 독립 Java 프로세스 3번에 걸쳐 진행 → 종료·승자 → 새 대기 상태를 같은 월드에서 확인했다.
+- [PR #5](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/5) · [PR CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48958401014) · 배포 SHA `58ed5a241b19713314caa1587b507ce6835c3270` · [main CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48958708440) · [dev 13 / alpha.4](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.3-13-58ed5a241b19). 순수 Java Core 단위 테스트 8개, 전용 서버 GameTest, 실제 Fabric 클라이언트, Windows 안전성/복구 및 공개 자산 검증 통과.
+- [최초 공개 dev 2 EXE의 dev 13 갱신](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48958708440/job/150583729511): 기존 환경을 보존하고 같은 버전의 재설치를 무변경으로 처리했다. EXE SHA-256 `6bf3132524daf91fd3327c3e357e6f9c80ecd2fa5271f98c5c83c48d3e73c051`, JAR SHA-256 `7e141831cd26a94deb993ec7866213a91d35bac55f0e7599bfc4d181aa84dd83`. stable 미발행. 실제 사용자 PC, 독립 클라이언트 2대, 강제 종료 원자성은 검증 범위 밖이다.
 - PvP, 사망, 타이머 및 정식 동점 정책은 미확정이다. 다음은 [Phase 4](work/PHASE_4.md).
 
 ## 2026-12-12 — Phase 2: 개인 현상금 루프와 Core 분리
