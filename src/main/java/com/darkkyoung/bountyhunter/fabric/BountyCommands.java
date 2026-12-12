@@ -13,26 +13,64 @@ import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.network.chat.Component;
+import net.minecraft.ChatFormatting;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 
 final class BountyCommands {
     private static final int PAGE = 10;
     private BountyCommands() {}
 
+    private static final PermissionCheck GAME_ADMIN = new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER);
+
+    static boolean isGameAdmin(CommandSourceStack source) {
+        return Commands.<CommandSourceStack>hasPermission(GAME_ADMIN).test(source);
+    }
+
+    static boolean isLocalHost(MinecraftServer server, ServerPlayer player) {
+        var host = server.getSingleplayerProfile();
+        return player != null && !server.isDedicatedServer() && host != null && host.id().equals(player.getUUID());
+    }
+
     static void register() {
-        CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) ->
-            dispatcher.register(Commands.literal("bountyhunter")
+        CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) -> {
+            var command = Commands.literal("bountyhunter")
+                .executes(ctx -> menu(ctx.getSource()))
                 .then(Commands.literal("version").executes(ctx -> ok(ctx.getSource(), BountyHunter.bootReport())))
                 .then(Commands.literal("join").executes(ctx -> join(ctx.getSource())))
                 .then(Commands.literal("status").executes(ctx -> status(ctx.getSource())))
                 .then(Commands.literal("rank").executes(ctx -> rank(ctx.getSource(), 1))
                     .then(Commands.argument("page", IntegerArgument.integer(1, MatchState.MAX_PLAYERS / PAGE))
                         .executes(ctx -> rank(ctx.getSource(), IntegerArgument.getInteger(ctx, "page")))))
-                .then(Commands.literal("start").requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
+                .then(Commands.literal("start").requires(Commands.hasPermission(GAME_ADMIN))
                     .executes(ctx -> change(ctx.getSource(), Stage.RUNNING)))
-                .then(Commands.literal("end").requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
+                .then(Commands.literal("end").requires(Commands.hasPermission(GAME_ADMIN))
                     .executes(ctx -> change(ctx.getSource(), Stage.FINISHED)))
-                .then(Commands.literal("reset").requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
-                    .executes(ctx -> change(ctx.getSource(), Stage.WAITING)))));
+                .then(Commands.literal("reset").requires(Commands.hasPermission(GAME_ADMIN))
+                    .executes(ctx -> change(ctx.getSource(), Stage.WAITING)));
+            // Vanilla admin permission remains mandatory for the ordinary commands.
+            // Only the host of a local world can use these mod-specific actions without cheats.
+            if (environment == Commands.CommandSelection.INTEGRATED)
+                command.then(Commands.literal("host")
+                    .then(Commands.literal("start").executes(ctx -> hostChange(ctx.getSource(), Stage.RUNNING)))
+                    .then(Commands.literal("end").executes(ctx -> hostChange(ctx.getSource(), Stage.FINISHED)))
+                    .then(Commands.literal("reset").executes(ctx -> hostChange(ctx.getSource(), Stage.WAITING))));
+            dispatcher.register(command);
+        });
+    }
+
+    private static int hostChange(CommandSourceStack source, Stage goal) {
+        if (!isLocalHost(source.getServer(), source.getPlayer()))
+            return fail(source, "이 버튼은 월드를 연 플레이어만 사용할 수 있습니다.");
+        return change(source, goal);
+    }
+
+    private static int menu(CommandSourceStack source) {
+        var player = source.getPlayer();
+        if (player == null) return status(source);
+        if (BountyServer.session(source.getServer()) == null) return unavailable(source);
+        BountyMenu.show(source.getServer(), player);
+        return 1;
     }
 
     private static int join(CommandSourceStack source) throws CommandSyntaxException {
@@ -46,7 +84,9 @@ final class BountyCommands {
             return fail(source, "호환되는 바운티 헌터 모드를 설치하고 생존 모드로 참가하세요.");
         if (!session.register(player.getUUID(), player.getGameProfile().name()))
             return fail(source, "참가자를 추가할 수 없습니다.");
-        return ok(source, "참가 등록 완료. 관리자가 경기를 시작할 때까지 기다리세요.");
+        ok(source, "참가 등록 완료.");
+        BountyMenu.show(source.getServer(), player);
+        return 1;
     }
 
     private static int status(CommandSourceStack source) {
@@ -60,8 +100,11 @@ final class BountyCommands {
         };
         var player = source.getPlayer();
         var registration = player == null ? "" : state.participants().containsKey(player.getUUID()) ? " · 참가 등록됨" : " · 미등록";
-        return ok(source, "바운티 헌터 · " + phase + " · 참가 " + state.participants().size() + "명" + registration
-                + (state.stage() == Stage.FINISHED ? " · " + outcome(state) : ""));
+        var message = "바운티 헌터 · " + phase + " · 참가 " + state.participants().size() + "명" + registration
+                + (state.stage() == Stage.FINISHED ? " · " + outcome(state) : "");
+        if (player == null) return ok(source, message);
+        player.sendSystemMessage(Component.literal(message + "  ").append(menuLink()));
+        return 1;
     }
 
     private static int rank(CommandSourceStack source, int page) {
@@ -75,7 +118,12 @@ final class BountyCommands {
         ok(source, "바운티 헌터 순위 (" + page + "/" + ((standings.size() + PAGE - 1) / PAGE) + ")");
         standings.stream().skip(offset).limit(PAGE).forEach(s ->
                 ok(source, s.rank() + "위 · " + s.name() + " · " + s.score() + " G"));
+        if (source.getPlayer() != null) source.getPlayer().sendSystemMessage(menuLink());
         return 1;
+    }
+
+    private static Component menuLink() {
+        return BountyMenu.button("[메뉴]", "", ChatFormatting.GOLD, "바운티 헌터 메뉴 다시 열기");
     }
 
     private static int change(CommandSourceStack source, Stage goal) {
@@ -103,7 +151,8 @@ final class BountyCommands {
         source.sendSuccess(() -> Component.literal("[바운티 헌터] " + message), false);
         var issuer = source.getPlayer();
         server.getPlayerList().getPlayers().stream().filter(p -> p != issuer)
-                .forEach(p -> p.sendSystemMessage(Component.literal("[바운티 헌터] " + message)));
+                .forEach(p -> p.sendSystemMessage(Component.literal("[바운티 헌터] " + message + "  ").append(menuLink())));
+        if (issuer != null) BountyMenu.show(server, issuer);
         return 1;
     }
 
