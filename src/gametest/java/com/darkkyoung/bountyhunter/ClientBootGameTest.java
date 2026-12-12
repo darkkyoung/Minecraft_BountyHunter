@@ -99,6 +99,9 @@ public final class ClientBootGameTest implements FabricClientGameTest {
                 context.waitFor(client -> client.gui.toastManager().getToast(RecipeToast.class, Toast.NO_TOKEN) != null
                         && !((ToastManagerAccess) client.gui.toastManager()).bountyhunter$occupiedSlots().isEmpty(), 100);
                 context.waitTicks(15);
+                // Keep exact sprite-color sampling independent of the translucent
+                // chat history in this small test viewport.
+                context.runOnClient(client -> client.gui.hud.getChat().clearMessages(false));
                 var withRecipe = assertBoardAboveBars(context, "bountyhunter-recipe-and-boss-bars", vanillaFirst, vanillaSecond);
                 check(stripe(withRecipe, 0xDEDEDE, 68, true).y() < 40 * guiScale,
                         "Recipe toast is missing at the top right while the board is shown");
