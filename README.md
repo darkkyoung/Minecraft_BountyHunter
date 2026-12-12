@@ -10,7 +10,7 @@
 
 **이전 Phase 2 dev 11 / alpha.3:** [개발판](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.3-11-43b6e5f48312) · [처음 설치용 Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.3-11-43b6e5f48312/BountyHunter-Setup.exe) · [출시 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48956247301) · [실제 제출 HUD](docs/screens/phase2-bounty-submission.png). 기존 사용자는 처음 받은 EXE에서 **업데이트 조회 → 업데이트 설치**만 실행하면 됩니다.
 
-**현재 Phase 3 dev 13 / alpha.4:** [개발판](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.3-13-58ed5a241b19) · [처음 설치용 Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.3-13-58ed5a241b19/BountyHunter-Setup.exe) · [배포 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48958708440). 기존 사용자는 처음 받은 EXE에서 **업데이트 조회 → 업데이트 설치**를 사용하면 됩니다.
+**Minecraft 26.3 플레이테스트 dev 13 / alpha.4:** [개발판](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.3-13-58ed5a241b19) · [처음 설치용 Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.3-13-58ed5a241b19/BountyHunter-Setup.exe) · [배포 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48958708440). 기존 사용자는 처음 받은 EXE에서 **업데이트 조회 → 업데이트 설치**를 사용하면 됩니다.
 
 ## 핵심 게임 루프
 
@@ -26,11 +26,18 @@
 - 테스트용 아이템 8종만 등장합니다. 티어·수량·보상·가중치는 정식 밸런스가 아닙니다.
 - 정상 저장·종료 후 같은 월드에 다시 접속하면 슬롯과 점수, 경기 상태를 다시 불러옵니다. 강제 종료 직전 진행의 복원은 보장하지 않습니다.
 - 시작 전 참가는 필수입니다. 종료 후 관리자나 콘솔이 `/bountyhunter reset`을 실행하면 인벤토리나 월드를 지우지 않고 다음 경기의 대기 상태로 돌아갑니다.
-- 친구와 테스트할 때 서버와 클라이언트 모두 동일한 Phase 3 dev JAR를 설치합니다. 현재 개발 배포 상태는 [Releases](https://github.com/darkkyoung/Minecraft_BountyHunter/releases)와 [개발일지](DEVLOG.md)에서 확인합니다.
+- 친구와 테스트할 때 서버와 클라이언트 모두 같은 Minecraft 버전과 동일한 dev JAR를 사용합니다. 현재 개발 배포 상태는 [Releases](https://github.com/darkkyoung/Minecraft_BountyHunter/releases)와 [개발일지](DEVLOG.md)에서 확인합니다.
 
 ## 개발 및 테스트 환경
 
-Minecraft Java **26.3**, Fabric Loader **0.19.5**, Fabric API **0.163.0+26.3**, Java **25**. Windows x64용 미서명 단일 EXE입니다. 별도 .NET 설치 없이 실행합니다.
+하나의 새 Windows x64 런처에서 아래 두 Minecraft Java 버전을 선택할 수 있습니다. 기존 26.3 전용 EXE는 26.3에서 계속 동작합니다. 26.4로 플레이하려면 다중 버전 EXE를 받아야 합니다.
+
+| Minecraft | Fabric Loader | Fabric API | Java |
+| --- | --- | --- | --- |
+| 26.4 | 0.20.1 | 0.169.3+26.4 | 25 |
+| 26.3 | 0.19.5 | 0.163.0+26.3 | 25 |
+
+런처는 선택한 버전과 정확히 일치하는 dev만 조회합니다. 새 버전은 별도 게임 폴더에서 시작하고 기존 월드를 자동 변환하거나 옮기지 않습니다.
 
 게임·공식 런처 종료 → 기존 Fabric 프로필과 실제 폴더 선택 → 설치 → 공식 런처에서 해당 프로필 실행. 이후 같은 EXE에서 **업데이트 조회 → 업데이트 설치**. 기존 환경은 Bounty Hunter JAR만 관리합니다. Bed Defense가 있는 폴더는 경고하고, 다른 모드·월드·설정은 그대로 둡니다.
 

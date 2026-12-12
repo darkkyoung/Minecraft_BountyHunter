@@ -15,15 +15,15 @@ public partial class MainWindow : Window
     private bool canInstall;
     private bool loadingProfiles;
     private string? savedProfile;
-    private sealed record Preferences(string Root, int Mode, string? Profile);
+    private sealed record Preferences(string Root, int Mode, string? Profile, string? Minecraft = null);
     private bool ExistingMode => ModeBox.SelectedIndex == 0;
     private Installation SelectedInstallation() => ExistingMode
-        ? new Installation(RootBox.Text, ProfileBox.SelectedItem as FabricProfile ?? throw new IOException("기존 Fabric 26.3 프로필을 선택해 주세요. 목록이 없으면 해당 프로필을 공식 런처에서 한 번 실행하거나 독립 환경을 선택해 주세요."))
-        : new Installation(RootBox.Text);
+        ? new Installation(RootBox.Text, ProfileBox.SelectedItem as FabricProfile ?? throw new IOException("지원되는 기존 Fabric 프로필을 선택해 주세요. 목록이 없으면 해당 프로필을 공식 런처에서 한 번 실행하거나 독립 환경을 선택해 주세요."))
+        : new Installation(RootBox.Text, minecraft: VersionBox.SelectedItem as string ?? GameTargets.Latest);
     private void SavePreferences()
     {
         if (smoke) return;
-        FileTransaction.AtomicWrite(Settings, JsonSerializer.SerializeToUtf8Bytes(new Preferences(RootBox.Text, ModeBox.SelectedIndex, (ProfileBox.SelectedItem as FabricProfile)?.Identity)));
+        FileTransaction.AtomicWrite(Settings, JsonSerializer.SerializeToUtf8Bytes(new Preferences(RootBox.Text, ModeBox.SelectedIndex, (ProfileBox.SelectedItem as FabricProfile)?.Identity, VersionBox.SelectedItem as string)));
     }
     private void LoadProfiles()
     {
@@ -34,9 +34,9 @@ public partial class MainWindow : Window
             var profiles = ExistingProfiles.Discover(RootBox.Text);
             ProfileBox.ItemsSource = profiles;
             ProfileBox.SelectedItem = profiles.FirstOrDefault(p => p.Identity == identity)
-                ?? profiles.FirstOrDefault(p => p.Problem is null && p.Key != "bountyhunter-managed-26.3")
+                ?? profiles.FirstOrDefault(p => p.Problem is null && !p.Key.StartsWith("bountyhunter-managed-", StringComparison.Ordinal))
                 ?? profiles.FirstOrDefault();
-            MigrateButton.Visibility = Directory.Exists(new Installation(RootBox.Text).Instance) ? Visibility.Visible : Visibility.Collapsed;
+            MigrateButton.Visibility = GameTargets.Versions.Any(mc => Directory.Exists(new Installation(RootBox.Text, minecraft: mc).Instance)) ? Visibility.Visible : Visibility.Collapsed;
         }
         finally { loadingProfiles = false; }
     }
@@ -59,6 +59,8 @@ public partial class MainWindow : Window
     {
         this.smoke = smoke;
         InitializeComponent();
+        VersionBox.ItemsSource = GameTargets.Versions;
+        VersionBox.SelectedItem = GameTargets.Latest;
         ApplyTheme(smoke ? "Dark" : Appearance.Read(Appearance.DefaultPath));
         RootBox.Text = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), ".minecraft");
         if (!smoke)
@@ -73,7 +75,7 @@ public partial class MainWindow : Window
                     else
                     {
                         var preferences = JsonSerializer.Deserialize<Preferences>(json);
-                        if (preferences is not null) { RootBox.Text = preferences.Root; ModeBox.SelectedIndex = preferences.Mode == 1 ? 1 : 0; savedProfile = preferences.Profile; }
+                        if (preferences is not null) { RootBox.Text = preferences.Root; ModeBox.SelectedIndex = preferences.Mode == 1 ? 1 : 0; savedProfile = preferences.Profile; if (GameTargets.Supports(preferences.Minecraft)) VersionBox.SelectedItem = preferences.Minecraft; }
                     }
                 }
             }
@@ -94,14 +96,18 @@ public partial class MainWindow : Window
         System.Windows.Controls.Grid.SetColumnSpan(InstallButton, launchPrimary ? 2 : 1);
         RefreshButton.IsEnabled = BrowseButton.IsEnabled = LaunchButton.IsEnabled = ModeBox.IsEnabled = MigrateButton.IsEnabled = !value;
         ProfileBox.IsEnabled = !value && ExistingMode;
+        ProfileLabel.Visibility = ProfileBox.Visibility = ExistingMode ? Visibility.Visible : Visibility.Collapsed;
+        VersionLabel.Visibility = VersionBox.Visibility = ExistingMode ? Visibility.Collapsed : Visibility.Visible;
+        VersionBox.IsEnabled = !value && !ExistingMode;
         InstallButton.IsEnabled = !value && latest is not null && canInstall;
     }
     private void ReadLocal()
     {
         var installation = SelectedInstallation();
+        MinecraftText.Text = "MINECRAFT " + installation.Minecraft;
         InstanceText.Text = installation.Instance;
         SharedNotice.Visibility = installation.SharesBedDefense() ? Visibility.Visible : Visibility.Collapsed;
-        ProfileHint.Text = ExistingMode ? "프로필 정보는 유지합니다. 같은 게임 폴더를 공유하는 프로필에도 모드가 적용됩니다. Loader/API 누락·충돌 시 설치를 보류합니다." : "별도의 Bounty Hunter 26.3 프로필과 게임 폴더를 생성합니다.";
+        ProfileHint.Text = ExistingMode ? "프로필 정보는 유지합니다. 같은 게임 폴더를 공유하는 프로필에도 모드가 적용됩니다. Loader/API 누락·충돌 시 설치를 보류합니다." : $"별도의 Bounty Hunter {installation.Minecraft} 프로필과 게임 폴더를 생성합니다. 이전 버전 월드는 이동하지 않습니다.";
         var installed = installation.Installed();
         var manual = installed is null && installation.IsExisting && File.Exists(installation.BountyHunterTarget)
             ? ModCompatibility.Read(installation.BountyHunterTarget)[0].Version : null;
@@ -109,7 +115,7 @@ public partial class MainWindow : Window
         CurrentBuildText.Text = installed is null ? "" : $"dev.{installed.BuildNumber} · {installed.Commit[..7]}";
         var healthy = installed is not null && installation.Healthy(installed);
         InstalledText.Text = healthy ? latest is not null && latest.BuildNumber > installed!.BuildNumber ? "↑ 업데이트 가능" : "✓ 설치됨 · 파일 검증 완료" : installed is null ? "○ 미설치" : "! 설치 파일 확인 / 복구 필요";
-        FabricText.Text = ExistingMode ? "기존 Loader " + installation.ExistingProfile!.LoaderVersion + " · 호환성 검사 필요" : healthy ? "Loader 0.19.5 · API 0.163.0+26.3 · Java 25 (공식 런처 관리)" : "설치 전 · 순정 26.3 / Java 25 필요";
+        FabricText.Text = ExistingMode ? "기존 Loader " + installation.ExistingProfile!.LoaderVersion + " · 호환성 검사 필요" : healthy ? $"Loader {installation.Version.Loader} · API {installation.Version.FabricApi} · Java {installation.Version.JavaMajor} (공식 런처 관리)" : $"설치 전 · 순정 {installation.Minecraft} / Java {installation.Version.JavaMajor} 필요";
         launchPrimary = healthy && latest is not null && installed!.BuildNumber == latest.BuildNumber;
         if (launchPrimary) InstalledText.Text = "✓ 최신 버전 · 파일 검증 완료";
         InstallButton.Content = launchPrimary ? "공식 Minecraft Launcher 열기 ↗" : installed is null ? "설치" : latest is not null && latest.BuildNumber > installed.BuildNumber ? "업데이트 설치" : "설치 확인 / 복구";
@@ -118,6 +124,7 @@ public partial class MainWindow : Window
     {
         if (busy) return;
         ResetQueryPresentation();
+        MinecraftText.Text = "MINECRAFT";
         canInstall = false;
         SetBusy(true); latest = null; ErrorText.Text = ""; StatusText.Text = "최신 개발 빌드 조회 중";
         ProgressBar.IsIndeterminate = true;
@@ -131,7 +138,7 @@ public partial class MainWindow : Window
                 if (restored) StatusText.Text = "중단된 설치를 이전 버전으로 복구했습니다.";
             }
             ReadLocal();
-            latest = await new ReleaseClient(downloads).Latest();
+            latest = await new ReleaseClient(downloads).Latest(installation.Minecraft);
             LatestText.Text = latest.ModVersion; LatestBuildText.Text = $"dev.{latest.BuildNumber} · {latest.Commit[..7]}"; NotesBox.Text = latest.Notes; UpdateNotes(latest.Notes);
             ReadLocal();
             installation.ValidateExistingMinecraft();
@@ -177,7 +184,7 @@ public partial class MainWindow : Window
         try
         {
             var installation = new Installation(dialog.FolderName);
-            installation.ValidateExistingMinecraft();
+            if (!installation.ProfilePaths().Any()) throw new IOException("공식 런처의 데이터 폴더를 선택해 주세요.");
             RootBox.Text = installation.Root;
             savedProfile = null;
             loadingProfiles = true; ProfileBox.SelectedItem = null; loadingProfiles = false;
@@ -192,7 +199,7 @@ public partial class MainWindow : Window
             var installation = ExistingMode && ProfileBox.SelectedItem is null ? null : SelectedInstallation();
             if (installation is not null && File.Exists(SafePaths.Under(installation.Control, "transaction.json"))) throw new IOException("중단된 설치를 먼저 복구해 주세요. ‘업데이트 조회’를 눌러 주세요.");
             launcher = WindowsEnvironment.OpenLauncher(launcher);
-            StatusText.Text = "공식 런처에서 ‘" + (installation?.ExistingProfile?.Name ?? "Bounty Hunter 26.3") + "’ 프로필을 선택하고 플레이를 눌러 주세요.";
+            StatusText.Text = "공식 런처에서 ‘" + (installation?.ExistingProfile?.Name ?? installation?.ManagedProfileName ?? "설치한 Fabric") + "’ 프로필을 선택하고 플레이를 눌러 주세요.";
         }
         catch (Exception error) { ErrorText.Text = error.Message; }
     }
@@ -204,6 +211,7 @@ public partial class MainWindow : Window
     internal void ShowSmokeExisting(ReleaseManifest manifest, string root)
     {
         if (!ExistingMode) throw new IOException("기본 설치 방식이 기존 Fabric이 아닙니다.");
+        VersionBox.SelectedItem = manifest.MinecraftVersion;
         RootBox.Text = root; LoadProfiles();
         var installation = SelectedInstallation();
         if (!installation.IsExisting || installation.Instance != Path.GetFullPath(root)) throw new IOException("UI 프로필 선택/gameDir 해석 실패");
@@ -211,7 +219,7 @@ public partial class MainWindow : Window
         FabricText.Text = ModCompatibility.Check(installation, manifest).Summary;
         canInstall = true; SetBusy(false);
         ModeBox.SelectedIndex = 1;
-        if (SelectedInstallation().IsExisting) throw new IOException("독립 환경 옵션 전환 실패");
+        if (SelectedInstallation().IsExisting || SelectedInstallation().Minecraft != manifest.MinecraftVersion) throw new IOException("독립 환경 버전 옵션 전환 실패");
         ModeBox.SelectedIndex = 0;
         StatusText.Text = "CI: 기존 프로필 선택 / gameDir / 호환성 검사 / 독립 옵션 전환 통과";
     }
@@ -219,7 +227,8 @@ public partial class MainWindow : Window
     {
         latest = manifest; LatestText.Text = manifest.ModVersion; NotesBox.Text = manifest.Notes; UpdateNotes(manifest.Notes);
         CurrentText.Text = "미설치"; InstalledText.Text = "CI: 사용자 환경 변경 없음";
-        FabricText.Text = "Loader 0.19.5 · API 0.163.0+26.3 · Java 25 (공식 런처 관리)";
+        MinecraftText.Text = "MINECRAFT " + manifest.MinecraftVersion;
+        FabricText.Text = $"Loader {manifest.LoaderVersion} · API {manifest.FabricApiVersion} · Java {GameTargets.Get(manifest.MinecraftVersion).JavaMajor} (공식 런처 관리)";
         InstanceText.Text = "기존 Fabric 프로필의 실제 gameDir에 Bounty Hunter만 설치";
         ProfileHint.Text = "기존 Fabric에 설치 (기본 선택) · 처음 사용자 권장: 별도 Fabric 환경";
         StatusText.Text = "UI 초기화 및 배포 정보 조회 성공"; ProgressBar.Value = 100;

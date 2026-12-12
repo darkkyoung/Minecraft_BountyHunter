@@ -53,11 +53,11 @@ internal static partial class Program
                     await new Installer(publicDownloads, () => {}).Install(i, prior);
                     Check(i.Healthy(prior), "original prior public JAR installed as update baseline");
                 } else {
-                    var (old, data) = Fixture(1);
+                    var (old, data) = Fixture(1, m.MinecraftVersion);
                     if (m.BuildNumber > 1) {
                         using var fixtureDownloads = new Downloads(new FakeHttp(data));
                         await new Installer(fixtureDownloads, () => {}).Install(i, old);
-                    } else File.WriteAllBytes(i.BountyHunterTarget, Jar("bountyhunter", "0.0.1"));
+                    } else File.WriteAllBytes(i.BountyHunterTarget, Jar("bountyhunter", "0.0.1", m.MinecraftVersion));
                     Check(!i.Healthy(m), "synthetic older Bounty Hunter fixture installed");
                 }
                 return 0;
@@ -65,17 +65,29 @@ internal static partial class Program
             if (args.FirstOrDefault() == "--live-release")
             {
                 using var downloads = new Downloads();
-                var m = await new ReleaseClient(downloads).Latest();
-                Check(args.Length == 2 && m.Tag == args[1], "public discovery selected exactly this release");
+                var m = await new ReleaseClient(downloads).Latest(args[2]);
+                Check(args.Length == 3 && m.Tag == args[1], "public discovery selected exactly this release");
                 var root = Temp();
                 try
                 {
-                    var installation = CreateMinecraft(root);
+                    var installation = CreateMinecraft(root, minecraft: m.MinecraftVersion);
                     await new Installer(downloads, () => { }).Install(installation, m);
                     Check(installation.Healthy(m), "public GitHub Release downloaded and installed in isolated Windows fixture");
                     await new Installer(downloads, () => { }).Install(installation, m);
                     Check(installation.Healthy(m), "repeat live update is idempotent");
                     await ExistingBundle(installation, m, downloads);
+                    if (m.MinecraftVersion != GameTargets.Legacy)
+                    {
+                        var legacy = await new ReleaseClient(downloads).Latest(GameTargets.Legacy);
+                        WriteVanilla(root, GameTargets.Legacy);
+                        var old = new Installation(root);
+                        var world = Path.Combine(installation.Instance, "saves", "preserve");
+                        Directory.CreateDirectory(world);
+                        File.WriteAllText(Path.Combine(world, "level.dat"), "26.4 test world");
+                        var before = Snapshot(Directory.EnumerateFiles(installation.Instance, "*", SearchOption.AllDirectories));
+                        await new Installer(downloads, () => { }).Install(old, legacy);
+                        Check(old.Healthy(legacy) && installation.Healthy(m) && Same(before), "actual public versions install side by side preserving the 26.4 profile and test world");
+                    }
                     Console.WriteLine("LIVE RELEASE: " + m.Tag);
                 }
                 finally { Directory.Delete(root, true); }
@@ -83,19 +95,25 @@ internal static partial class Program
             }
             await Tests();
             await ExistingTests();
+            await TargetTests();
             Console.WriteLine($"{passed} assertions passed"); return 0;
         }
         catch (Exception e) { Console.Error.WriteLine(e); return 1; }
     }
     private static string Temp() { var p = Path.Combine(Path.GetTempPath(), "bountyhunter-tests-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(p); return p; }
-    private static Installation CreateMinecraft(string root, bool isolatedControl = true)
+    private static void WriteVanilla(string root, string minecraft)
     {
-        Directory.CreateDirectory(Path.Combine(root, "versions", "26.3"));
-        File.WriteAllText(Path.Combine(root, "versions", "26.3", "26.3.json"), """{"id":"26.3","javaVersion":{"majorVersion":25}}""");
-        File.WriteAllText(Path.Combine(root, "versions", "26.3", "26.3.jar"), "test fixture only; not Minecraft");
+        var path = Path.Combine(root, "versions", minecraft);
+        Directory.CreateDirectory(path);
+        File.WriteAllText(Path.Combine(path, minecraft + ".json"), JsonSerializer.Serialize(new { id = minecraft, javaVersion = new { majorVersion = GameTargets.Get(minecraft).JavaMajor } }));
+        File.WriteAllText(Path.Combine(path, minecraft + ".jar"), "test fixture only; not Minecraft");
+    }
+    private static Installation CreateMinecraft(string root, bool isolatedControl = true, string minecraft = GameTargets.Legacy)
+    {
+        WriteVanilla(root, minecraft);
         foreach (var p in new[] { "launcher_profiles.json", "launcher_profiles_microsoft_store.json" })
             File.WriteAllText(Path.Combine(root, p), """{"profiles":{"allblocks":{"name":"AllBlocks 26.2","gameDir":"D:\\AllBlocks","lastVersionId":"fabric-26.2"}},"selectedProfile":"allblocks","settings":{"keep":true}}""");
-        var i = new Installation(root);
+        var i = new Installation(root, minecraft: minecraft);
         if (isolatedControl) Directory.CreateDirectory(i.Control);
         return i;
     }
@@ -106,24 +124,25 @@ internal static partial class Program
         { var entry = zip.CreateEntry("fabric.mod.json"); entry.LastWriteTime = new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero); using var writer = new StreamWriter(entry.Open()); writer.Write(JsonSerializer.Serialize(new { id, version, depends = new { minecraft = mc } })); }
         return bytes.ToArray();
     }
-    private static (ReleaseManifest Manifest, Dictionary<string, byte[]> Data) Fixture(long build = 10)
+    private static (ReleaseManifest Manifest, Dictionary<string, byte[]> Data) Fixture(long build = 10, string minecraft = GameTargets.Legacy)
     {
         const string sha = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
-        var tag = $"dev-mc26.3-{build}-{sha[..12]}";
+        var target = GameTargets.Get(minecraft);
+        var tag = $"dev-mc{minecraft}-{build}-{sha[..12]}";
         var baseUrl = $"https://github.com/{ReleaseManifest.Repository}/releases/download/{tag}/";
         var map = new Dictionary<string, byte[]>();
         Payload P(string role, string name, string url, byte[] bytes, string? library = null)
         { map[url] = bytes; return new(role, name, url, bytes.Length, Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant(), library); }
-        var lib = "net/fabricmc/fabric-loader/0.19.5/fabric-loader-0.19.5.jar";
-        var profile = Encoding.UTF8.GetBytes("""{"id":"bountyhunter-fabric-0.19.5-26.3","inheritsFrom":"26.3","mainClass":"net.fabricmc.loader.impl.launch.knot.KnotClient","libraries":[{"name":"net.fabricmc:fabric-loader:0.19.5","url":"https://maven.fabricmc.net/"}]}""");
-        var version = "0.1.0-alpha." + build + "+26.3";
+        var lib = $"net/fabricmc/fabric-loader/{target.Loader}/fabric-loader-{target.Loader}.jar";
+        var profile = JsonSerializer.SerializeToUtf8Bytes(new { id = $"bountyhunter-fabric-{target.Loader}-{minecraft}", inheritsFrom = minecraft, mainClass = "net.fabricmc.loader.impl.launch.knot.KnotClient", libraries = new[] { new { name = $"net.fabricmc:fabric-loader:{target.Loader}", url = "https://maven.fabricmc.net/" } } });
+        var version = $"0.1.0-alpha.{build}+{minecraft}";
         var files = new[] {
-            P("bountyhunter", "bountyhunter-test.jar", baseUrl + "bountyhunter-test.jar", Jar("bountyhunter", version)),
-            P("fabricApi", "fabric-api-0.163.0+26.3.jar", "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.163.0+26.3/fabric-api-0.163.0+26.3.jar", Jar("fabric-api", "0.163.0+26.3")),
+            P("bountyhunter", "bountyhunter-test.jar", baseUrl + "bountyhunter-test.jar", Jar("bountyhunter", version, minecraft)),
+            P("fabricApi", $"fabric-api-{target.FabricApi}.jar", $"https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/{target.FabricApi}/fabric-api-{target.FabricApi}.jar", Jar("fabric-api", target.FabricApi, minecraft)),
             P("fabricProfile", "fabric-profile.json", baseUrl + "fabric-profile.json", profile),
-            P("library", "fabric-loader-0.19.5.jar", "https://maven.fabricmc.net/" + lib, Jar("fixture-library", "0.19.5"), lib)
+            P("library", $"fabric-loader-{target.Loader}.jar", "https://maven.fabricmc.net/" + lib, Jar("fixture-library", target.Loader), lib)
         };
-        return (new(1, "dev", "26.3", "0.19.5", "0.163.0+26.3", version, sha, build, tag, "test notes", files), map);
+        return (new(1, "dev", minecraft, target.Loader, target.FabricApi, version, sha, build, tag, "test notes", files), map);
     }
     private sealed class FakeHttp(Dictionary<string, byte[]> data) : HttpMessageHandler
     {
@@ -144,7 +163,7 @@ internal static partial class Program
         var root = Temp();
         try
         {
-            var i = CreateMinecraft(root);
+            var i = CreateMinecraft(root, minecraft: m.MinecraftVersion);
             await new Installer(downloads, () => { }).Install(i, m);
             Check(i.Healthy(m), "actual release bundle end-to-end fixture install");
             await ExistingBundle(i, m, downloads);

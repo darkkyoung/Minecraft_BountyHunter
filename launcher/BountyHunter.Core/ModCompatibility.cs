@@ -141,9 +141,9 @@ public static class ModCompatibility
         var api = all.Single(m => m.Id == "fabric-api" && !m.Nested);
         if (api.Metadata["depends"]?["minecraft"] is null) throw new IOException("Fabric API의 Minecraft 호환 정보를 확인할 수 없습니다.");
         var incomingMod = incoming is null ? new ModInfo("bountyhunter", manifest.ModVersion,
-            new JsonObject { ["depends"] = new JsonObject { ["minecraft"] = "~26.3", ["fabricloader"] = ">=" + manifest.LoaderVersion, ["java"] = ">=25", ["fabric-api"] = "*" } }, "새 Bounty Hunter", false) : Read(incoming)[0];
+            new JsonObject { ["depends"] = new JsonObject { ["minecraft"] = "~" + installation.Minecraft, ["fabricloader"] = ">=" + manifest.LoaderVersion, ["java"] = ">=25", ["fabric-api"] = "*" } }, "새 Bounty Hunter", false) : Read(incoming)[0];
         all.Add(incomingMod);
-        var versions = new Dictionary<string, string>(StringComparer.Ordinal) { ["minecraft"] = "26.3", ["java"] = "25", ["fabricloader"] = profile.LoaderVersion };
+        var versions = new Dictionary<string, string>(StringComparer.Ordinal) { ["minecraft"] = installation.Minecraft, ["java"] = installation.Version.JavaMajor.ToString(System.Globalization.CultureInfo.InvariantCulture), ["fabricloader"] = profile.LoaderVersion };
         var activeMods = new List<ModInfo>();
         foreach (var group in all.GroupBy(m => m.Id))
         {
@@ -163,7 +163,7 @@ public static class ModCompatibility
                 {
                     // Only candidates usable on this MC, Java and Loader can be active.
                     var deps = candidate.Metadata["depends"]?.AsObject();
-                    if ((deps?["minecraft"] is not null && !FabricVersions.Matches("26.3", deps["minecraft"])) ||
+                    if ((deps?["minecraft"] is not null && !FabricVersions.Matches(installation.Minecraft, deps["minecraft"])) ||
                         (deps?["java"] is not null && !FabricVersions.Matches("25", deps["java"])) ||
                         (deps?["fabricloader"] is not null && !FabricVersions.Matches(profile.LoaderVersion, deps["fabricloader"])))
                         continue;

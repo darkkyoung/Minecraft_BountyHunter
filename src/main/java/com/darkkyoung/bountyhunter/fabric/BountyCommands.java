@@ -4,12 +4,14 @@ import com.darkkyoung.bountyhunter.BountyHunter;
 import com.darkkyoung.bountyhunter.core.MatchState;
 import com.darkkyoung.bountyhunter.core.MatchState.Stage;
 import com.darkkyoung.bountyhunter.core.SessionBoards;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.stream.Collectors;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.network.chat.Component;
 
 final class BountyCommands {
@@ -23,13 +25,13 @@ final class BountyCommands {
                 .then(Commands.literal("join").executes(ctx -> join(ctx.getSource())))
                 .then(Commands.literal("status").executes(ctx -> status(ctx.getSource())))
                 .then(Commands.literal("rank").executes(ctx -> rank(ctx.getSource(), 1))
-                    .then(Commands.argument("page", IntegerArgumentType.integer(1, MatchState.MAX_PLAYERS / PAGE))
-                        .executes(ctx -> rank(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "page")))))
-                .then(Commands.literal("start").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                    .then(Commands.argument("page", IntegerArgument.integer(1, MatchState.MAX_PLAYERS / PAGE))
+                        .executes(ctx -> rank(ctx.getSource(), IntegerArgument.getInteger(ctx, "page")))))
+                .then(Commands.literal("start").requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                     .executes(ctx -> change(ctx.getSource(), Stage.RUNNING)))
-                .then(Commands.literal("end").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .then(Commands.literal("end").requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                     .executes(ctx -> change(ctx.getSource(), Stage.FINISHED)))
-                .then(Commands.literal("reset").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .then(Commands.literal("reset").requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                     .executes(ctx -> change(ctx.getSource(), Stage.WAITING)))));
     }
 

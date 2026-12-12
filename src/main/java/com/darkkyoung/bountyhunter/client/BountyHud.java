@@ -3,7 +3,6 @@ package com.darkkyoung.bountyhunter.client;
 import com.darkkyoung.bountyhunter.core.Board;
 import com.darkkyoung.bountyhunter.mixin.ToastManagerAccess;
 import java.util.Locale;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -21,7 +20,7 @@ final class BountyHud {
 
     private BountyHud() {}
 
-    static void render(GuiGraphicsExtractor graphics, DeltaTracker time) {
+    static void render(GuiGraphicsExtractor graphics) {
         var mc = Minecraft.getInstance();
         var snapshot = BountyClient.snapshot();
         if (snapshot == null || mc.player == null || mc.level == null

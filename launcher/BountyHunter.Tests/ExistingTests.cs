@@ -7,11 +7,11 @@ using BountyHunter.Core;
 
 internal static partial class Program
 {
-    private static FabricProfile AddProfile(string root, string? game, string key = "my-fabric", string loader = "0.19.5", string file = "launcher_profiles.json")
+    private static FabricProfile AddProfile(string root, string? game, string key = "my-fabric", string loader = "0.19.5", string file = "launcher_profiles.json", string minecraft = GameTargets.Legacy)
     {
         var version = "fabric-user-" + loader;
         var versionPath = Path.Combine(root, "versions", version); Directory.CreateDirectory(versionPath);
-        File.WriteAllText(Path.Combine(versionPath, version + ".json"), JsonSerializer.Serialize(new { id = version, inheritsFrom = "26.3", mainClass = "net.fabricmc.loader.impl.launch.knot.KnotClient", libraries = new[] { new { name = "net.fabricmc:fabric-loader:" + loader } } }));
+        File.WriteAllText(Path.Combine(versionPath, version + ".json"), JsonSerializer.Serialize(new { id = version, inheritsFrom = minecraft, mainClass = "net.fabricmc.loader.impl.launch.knot.KnotClient", libraries = new[] { new { name = "net.fabricmc:fabric-loader:" + loader } } }));
         var path = Path.Combine(root, file); var node = JsonNode.Parse(File.ReadAllText(path))!;
         var profile = new JsonObject { ["name"] = "내 Fabric 환경", ["lastVersionId"] = version, ["javaArgs"] = "-Xmx4G", ["icon"] = "Grass" };
         if (game is not null) profile["gameDir"] = game;
@@ -34,7 +34,7 @@ internal static partial class Program
     }
     private static Dictionary<string, string> Snapshot(IEnumerable<string> paths) => paths.ToDictionary(p => p, Downloads.Hash);
     private static bool Same(Dictionary<string, string> before) => before.All(p => File.Exists(p.Key) && Downloads.Hash(p.Key) == p.Value);
-    private static string[] AddCoexistingFiles(string game)
+    private static string[] AddCoexistingFiles(string game, string minecraft = GameTargets.Legacy)
     {
         string Write(string rel, byte[] bytes) {
             var path = Path.Combine(game, rel);
@@ -42,7 +42,7 @@ internal static partial class Program
             File.WriteAllBytes(path, bytes); return path;
         }
         return [
-            Write("mods/other-project.jar", Mod("beddefense")),
+            Write("mods/other-project.jar", Mod("beddefense", mc: minecraft)),
             Write(".beddefense-existing/installed.json", "{\"managedJar\":\"other-project.jar\"}"u8.ToArray()),
             Write(".beddefense-existing/backups/previous.bak", [2, 7, 1]),
             Write(".beddefense/installed.json", "{}"u8.ToArray()),
@@ -55,11 +55,11 @@ internal static partial class Program
     {
         var root = isolated.Root;
         var game = Path.Combine(root, "user-fabric-game"); Directory.CreateDirectory(Path.Combine(game, "mods"));
-        var profile = AddProfile(root, game, "real-bundle-user");
+        var profile = AddProfile(root, game, "real-bundle-user", manifest.LoaderVersion, minecraft: manifest.MinecraftVersion);
         var api = Path.Combine(game, "mods", "existing-api.jar");
         File.Copy(isolated.Target(manifest.Files.Single(f => f.Role == "fabricApi"), manifest), api, true);
         var before = Snapshot(Directory.EnumerateFiles(isolated.Instance, "*", SearchOption.AllDirectories)
-            .Concat(isolated.ProfilePaths()).Concat(Directory.EnumerateFiles(Path.Combine(root, "versions"), "*", SearchOption.AllDirectories)).Append(api).Concat(AddCoexistingFiles(game)));
+            .Concat(isolated.ProfilePaths()).Concat(Directory.EnumerateFiles(Path.Combine(root, "versions"), "*", SearchOption.AllDirectories)).Append(api).Concat(AddCoexistingFiles(game, manifest.MinecraftVersion)));
         var installation = new Installation(root, profile);
         await new Installer(downloads, () => { }).Install(installation, manifest);
         await new Installer(downloads, () => { }).Install(installation, manifest);
@@ -68,19 +68,19 @@ internal static partial class Program
     }
     private static void PrepareUiFixture(string bundle, string root)
     {
-        Directory.CreateDirectory(root); CreateMinecraft(root, false); AddProfile(root, null);
+        var manifest = ReleaseManifest.Parse(File.ReadAllText(Path.Combine(bundle, "manifest.json")));
+        Directory.CreateDirectory(root); CreateMinecraft(root, false, manifest.MinecraftVersion); AddProfile(root, null, loader: manifest.LoaderVersion, minecraft: manifest.MinecraftVersion);
         // Many real discovered profiles exercise scrolling and long Korean display names.
-        for (var n = 0; n < 10; n++) AddProfile(root, null, "visual-profile-" + n);
+        for (var n = 0; n < 10; n++) AddProfile(root, null, "visual-profile-" + n, manifest.LoaderVersion, minecraft: manifest.MinecraftVersion);
         var profilesFile = Path.Combine(root, "launcher_profiles.json");
         var profiles = JsonNode.Parse(File.ReadAllText(profilesFile))!;
         profiles["profiles"]!["visual-profile-9"]!["name"] = "친구들과 함께하는 아주 긴 이름의 Fabric 프로필 · 월드와 모드를 그대로 유지하는 환경";
         File.WriteAllText(profilesFile, profiles.ToJsonString());
         Directory.CreateDirectory(Path.Combine(root, "mods"));
-        var manifest = ReleaseManifest.Parse(File.ReadAllText(Path.Combine(bundle, "manifest.json")));
         var index = Array.FindIndex(manifest.Files, f => f.Role == "fabricApi");
         File.Copy(Path.Combine(bundle, "validation-cache", $"payload-{index}.bin"), Path.Combine(root, "mods", "existing-api.jar"));
-        File.WriteAllBytes(Path.Combine(root, "mods", "sodium.jar"), Mod("sodium"));
-        AddCoexistingFiles(root);
+        File.WriteAllBytes(Path.Combine(root, "mods", "sodium.jar"), Mod("sodium", mc: manifest.MinecraftVersion));
+        AddCoexistingFiles(root, manifest.MinecraftVersion);
         Check(true, "existing-profile WPF fixture prepared with Bed Defense alongside");
     }
     private static async Task ExistingTests()

@@ -20,7 +20,8 @@ final class PlaytestCatalog {
             "minecraft:sand", "minecraft:stick", "minecraft:coal", "minecraft:iron_ingot");
 
     static Catalog load() {
-        var stream = PlaytestCatalog.class.getResourceAsStream("/bountyhunter/playtest.tsv");
+        var minecraft = net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer("minecraft").orElseThrow().getMetadata().getVersion().getFriendlyString();
+        var stream = PlaytestCatalog.class.getResourceAsStream("/bountyhunter/catalog/" + minecraft + ".tsv");
         if (stream == null) throw new IllegalStateException("Missing Phase 2 bounty catalog");
         try (var reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
             var entries = new ArrayList<Catalog.Entry>();

@@ -9,9 +9,6 @@ public sealed record ReleaseManifest(int SchemaVersion, string Channel, string M
     string Tag, string Notes, Payload[] Files)
 {
     public const string Repository = "darkkyoung/Minecraft_BountyHunter";
-    public const string SupportedMinecraft = "26.3";
-    public const string SupportedLoader = "0.19.5";
-    public const string SupportedApi = "0.163.0+26.3";
     public static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { WriteIndented = true };
     public string VersionId => $"bountyhunter-fabric-{LoaderVersion}-{MinecraftVersion}";
     public string DisplayVersion => $"{ModVersion} · dev.{BuildNumber} · {Commit[..7]}";
@@ -21,10 +18,12 @@ public sealed record ReleaseManifest(int SchemaVersion, string Channel, string M
         value.Validate();
         return value;
     }
-    public void Validate(string channel = "dev", string minecraft = SupportedMinecraft)
+    public void Validate(string channel = "dev", string? minecraft = null)
     {
-        if (SchemaVersion != 1 || Channel != channel || MinecraftVersion != minecraft ||
-            minecraft != SupportedMinecraft || LoaderVersion != SupportedLoader || FabricApiVersion != SupportedApi ||
+        if (!GameTargets.Supports(MinecraftVersion)) throw new InvalidDataException("지원하지 않는 Minecraft 배포입니다.");
+        var targetVersion = GameTargets.Get(MinecraftVersion);
+        if (SchemaVersion != 1 || Channel != channel || (minecraft is not null && MinecraftVersion != minecraft) ||
+            LoaderVersion != targetVersion.Loader || FabricApiVersion != targetVersion.FabricApi ||
             BuildNumber < 1 || (Commit is null || !Regex.IsMatch(Commit, "^[0-9a-f]{40}$")) ||
             Tag != $"{Channel}-mc{MinecraftVersion}-{BuildNumber}-{Commit[..12]}" ||
             string.IsNullOrWhiteSpace(ModVersion) || ModVersion.Length > 100 || Notes is null || Notes.Length > 65536)

@@ -23,9 +23,10 @@ public partial class App : Application
             if (publicTest >= 0) { await window.VerifyPublicUpgrade(e.Args[publicTest + 1]); Shutdown(0); return; }
             using var downloads = new Downloads();
             var fixtureIndex = Array.IndexOf(e.Args, "--manifest");
+            var gameIndex = Array.IndexOf(e.Args, "--minecraft");
             ReleaseManifest manifest = fixtureIndex >= 0
                 ? ReleaseManifest.Parse(File.ReadAllText(e.Args[fixtureIndex + 1]))
-                : await new ReleaseClient(downloads).Latest();
+                : await new ReleaseClient(downloads).Latest(gameIndex >= 0 ? e.Args[gameIndex + 1] : GameTargets.Latest);
             if (acceptance)
             {
                 var rootIndex = Array.IndexOf(e.Args, "--existing-root");

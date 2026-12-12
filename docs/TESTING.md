@@ -39,3 +39,8 @@ CI의 합성 프로필 및 서버 smoke는 실제 사용자 PC, 장시간 생존
 - 동일 Minecraft 26.3에서 첫 EXE의 공개 업데이트 경로를 유지한다. 정상 저장과 강제 종료의 차이는 [경기 운영 문서](MATCH_OPERATIONS.md)를 참고한다.
 
 **Phase 3 배포 결과:** [main CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48958708440)에서 모드 빌드·전용 서버 GameTest·패키지 부트·[실제 Fabric 클라이언트 및 정상 재시작](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48958708440/job/150582648552)·Windows 안전성 및 [최초 공개 EXE 갱신](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48958708440/job/150583729511)을 모두 통과했다. 로컬의 세 독립 JVM에서도 동일 월드의 진행/종료 후 결과/대기 복원을 보조 검증했다. 사용자 PC·독립 클라이언트 2대·취소/강제 종료에서의 인벤토리-경기 단일 트랜잭션은 검증하거나 보장하지 않는다.
+
+## 버전별 런처 검증
+
+- 로컬 .NET 안전성, 기존 설치 보존, 다른 버전 JAR 차단, 지원 버전별 dev 조회 검사 127개 통과. WPF 컴파일과 Windows 실행은 별도이며, Windows CI에서는 공개 자료와 첫 EXE의 검증 단계를 구분한다.
+- 사용자 PC에서 직접 실행하거나 개인 모드팩을 검증하지 않았다.

@@ -1,0 +1,4 @@
+[
+  { "minecraft": "26.3", "loader": "0.19.5", "fabricApi": "0.163.0+26.3", "javaMajor": 25 },
+  { "minecraft": "26.4", "loader": "0.20.1", "fabricApi": "0.169.3+26.4", "javaMajor": 25 }
+]
