@@ -131,8 +131,9 @@ public sealed class Downloads : IDisposable
 public sealed class ReleaseClient(Downloads downloads)
 {
     private sealed record Candidate(long Build, string Tag, string ManifestUrl, string? Digest, HashSet<string> AssetNames);
-    public async Task<ReleaseManifest> Latest(CancellationToken ct = default)
+    public async Task<ReleaseManifest> Latest(string minecraft = GameTargets.Legacy, CancellationToken ct = default)
     {
+        GameTargets.Get(minecraft);
         var candidates = new List<Candidate>();
         for (var page = 1; page <= 10; page++)
         {
@@ -142,7 +143,7 @@ public sealed class ReleaseClient(Downloads downloads)
             {
                 if (release.GetProperty("draft").GetBoolean() || !release.GetProperty("prerelease").GetBoolean()) continue;
                 var tag = release.GetProperty("tag_name").GetString() ?? "";
-                var match = Regex.Match(tag, "^dev-mc26\\.3-([0-9]+)-[0-9a-f]{12}$");
+                var match = Regex.Match(tag, "^dev-mc" + Regex.Escape(minecraft) + "-([0-9]+)-[0-9a-f]{12}$");
                 if (!match.Success || !long.TryParse(match.Groups[1].Value, out var build)) continue;
                 var assets = release.GetProperty("assets").EnumerateArray().ToArray();
                 var names = assets.Where(a => a.GetProperty("state").GetString() == "uploaded")
@@ -159,12 +160,13 @@ public sealed class ReleaseClient(Downloads downloads)
             if (releases.Length < 100) break;
         }
         var latest = candidates.OrderByDescending(c => c.Build).FirstOrDefault()
-            ?? throw new InvalidDataException("Minecraft 26.3용 검증된 개발 배포가 아직 없습니다.");
+            ?? throw new InvalidDataException($"Minecraft {minecraft}용 검증된 개발 배포가 아직 없습니다.");
         var json = await downloads.Text(latest.ManifestUrl, ct);
         if (latest.Digest?.StartsWith("sha256:") == true &&
             !string.Equals(latest.Digest[7..], Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(json))), StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("배포 매니페스트 체크섬 오류");
         var manifest = ReleaseManifest.Parse(json);
+        manifest.Validate(minecraft: minecraft);
         if (manifest.Tag != latest.Tag || manifest.BuildNumber != latest.Build) throw new InvalidDataException("배포 태그와 매니페스트가 다릅니다.");
         if (!latest.AssetNames.Contains(manifest.Files.Single(f => f.Role == "bountyhunter").Name))
             throw new InvalidDataException("배포에 지정한 Bounty Hunter JAR이 없습니다.");

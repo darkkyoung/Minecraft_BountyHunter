@@ -60,6 +60,7 @@ public sealed class FileTransaction(Installation installation)
         j.Manifest.Validate();
         if (!Regex.IsMatch(j.Id, "^[a-f0-9]{32}$") || j.Phase is not ("prepared" or "committed") || j.Entries.Length > 110)
             throw new IOException("복구 기록 형식 오류");
+        j.Manifest.Validate(minecraft: installation.Minecraft);
         var allowed = Allowed(j.Manifest);
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var e in j.Entries)
@@ -100,7 +101,7 @@ public sealed class FileTransaction(Installation installation)
     }
     public void Apply(ReleaseManifest manifest, IReadOnlyList<FileChange> changes, Action? guard = null, Action<int>? afterWrite = null)
     {
-        manifest.Validate();
+        manifest.Validate(minecraft: installation.Minecraft);
         if (File.Exists(JournalPath)) throw new IOException("먼저 이전 설치 복구를 완료해 주세요.");
         var id = Guid.NewGuid().ToString("N");
         Directory.CreateDirectory(BackupDir(id));

@@ -8,7 +8,7 @@ public final class FirstBootGameTest {
         var dispatcher = server.getCommands().getDispatcher();
         helper.assertTrue(dispatcher.findNode(java.util.List.of("bountyhunter", "version")) != null,
                 "Common initializer did not register the version command");
-        helper.assertTrue(BountyHunter.version().endsWith("+26.3"), "Missing packaged version");
+        helper.assertTrue(BountyHunter.version().endsWith("+" + net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer("minecraft").orElseThrow().getMetadata().getVersion().getFriendlyString()), "Missing packaged version");
         server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "bountyhunter version");
         helper.succeed();
     }

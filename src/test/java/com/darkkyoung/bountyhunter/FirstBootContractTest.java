@@ -24,8 +24,8 @@ final class FirstBootContractTest {
     @Test void versionCommandReportsActuallyLoadedVersions() {
         String report = BountyHunter.bootReport();
         assertTrue(report.contains(System.getProperty("bountyhunter.expectedVersion")));
-        assertTrue(report.contains("Minecraft 26.3"));
-        assertTrue(report.contains("Fabric Loader 0.19.5"));
+        assertTrue(report.contains("Minecraft " + System.getProperty("bountyhunter.expectedMinecraft")));
+        assertTrue(report.contains("Fabric Loader " + System.getProperty("bountyhunter.expectedLoader")));
         assertTrue(report.contains("개발 빌드"));
     }
 }

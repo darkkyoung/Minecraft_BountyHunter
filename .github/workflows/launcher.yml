@@ -36,7 +36,7 @@ jobs:
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '9.7.1'
+          gradle-version: '9.8.0'
       - name: Build production JAR and run dedicated server GameTest
         run: gradle build runGameTest --no-daemon --stacktrace
       - name: Verify production jar contents and reproducibility
@@ -93,7 +93,7 @@ jobs:
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '9.7.1'
+          gradle-version: '9.8.0'
       - name: Prepare official client assets
         run: gradle downloadAssets --no-daemon
       - name: Install software graphics drivers
@@ -206,7 +206,8 @@ jobs:
           if ($LASTEXITCODE -ne 2) { throw "Tag already exists or remote tag check failed: $tag" }
           gh release view $tag --repo $env:REPO *> $null
           if ($LASTEXITCODE -eq 0) { throw "Release already exists; never overwrite immutable assets: $tag" }
-          gh release create $tag --repo $env:REPO --target $env:COMMIT --draft --prerelease --title "Bounty Hunter 26.3 dev $env:GITHUB_RUN_NUMBER" --notes-file release/release-notes.md
+          $mc = (Get-Content release/manifest.json -Raw | ConvertFrom-Json).minecraftVersion
+          gh release create $tag --repo $env:REPO --target $env:COMMIT --draft --prerelease --title "Bounty Hunter $mc dev $env:GITHUB_RUN_NUMBER" --notes-file release/release-notes.md
           if ($LASTEXITCODE -ne 0) { throw 'Draft creation failed' }
           "created=true" >> $env:GITHUB_OUTPUT
           $assets = @(Get-ChildItem release -File | Where-Object { $_.Extension -in '.jar', '.json' -or $_.Name -eq 'SHA256SUMS.txt' } | ForEach-Object FullName)
@@ -221,7 +222,8 @@ jobs:
           BOUNTYHUNTER_CI_GITHUB_TOKEN: ${{ github.token }}
         run: |
           $tag = (Get-Content release/tag.txt -Raw).Trim()
-          dotnet run --project launcher/BountyHunter.Tests -c Release -- --live-release $tag
+          $mc = (Get-Content release/manifest.json -Raw | ConvertFrom-Json).minecraftVersion
+          dotnet run --project launcher/BountyHunter.Tests -c Release -- --live-release $tag $mc
           if ($LASTEXITCODE -ne 0) { throw 'Published release validation failed' }
           $tag = (Get-Content release/tag.txt -Raw).Trim()
           $url = "https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/$tag/BountyHunter-Setup.exe"
@@ -232,7 +234,7 @@ jobs:
           Invoke-WebRequest -Uri "$url.sha256" -OutFile public-download/verification.sha256
           $sidecar = (Get-Content public-download/verification.sha256 -Raw).Trim()
           if ($actual -ne $expected -or $sidecar -cne "$($actual.ToLowerInvariant())  BountyHunter-Setup.exe") { throw 'Public EXE checksum mismatch' }
-          $p = Start-Process ./public-download/BountyHunter-Setup.exe -ArgumentList '--smoke-test' -PassThru
+          $p = Start-Process ./public-download/BountyHunter-Setup.exe -ArgumentList @('--smoke-test', '--minecraft', $mc) -PassThru
           if (-not $p.WaitForExit(120000)) { $p.Kill(); throw 'Live WPF query timed out' }
           if ($p.ExitCode -ne 0) { Get-Content launcher-smoke.txt; throw 'Live WPF query failed' }
           Get-Content launcher-smoke.txt
@@ -245,8 +247,25 @@ jobs:
           $tag = (Get-Content release/tag.txt -Raw).Trim()
           $root = Join-Path $env:RUNNER_TEMP 'bountyhunter-public-fixture'
           if (Test-Path $root) { throw 'Fixture directory must start empty' }
-          # Backward compatibility gate: exercise the original publicly shipped EXE,
-          # even after many more releases exist. Never substitute the new EXE on failure.
+          $mc = (Get-Content release/manifest.json -Raw | ConvertFrom-Json).minecraftVersion
+          if ($mc -ne '26.3') {
+            # The first supported release for this target has no older public JAR.
+            dotnet run --project launcher/BountyHunter.Tests -c Release -- --prepare-public-fixture release $root
+            if ($LASTEXITCODE -ne 0) { throw 'Older same-version fixture failed' }
+            $p = Start-Process ./public-download/BountyHunter-Setup.exe -ArgumentList @('--verify-public-upgrade', $tag) -PassThru
+            if (-not $p.WaitForExit(150000)) { $p.Kill(); throw 'Public same-version WPF upgrade timed out' }
+            if ($p.ExitCode -ne 0) { Get-Content launcher-smoke.txt; throw 'Public same-version WPF upgrade failed' }
+            Get-Content public-upgrade.txt
+            Move-Item public-upgrade.txt public-upgrade-current.txt
+            Remove-Item -LiteralPath $root -Recurse
+            # Verify the original executable against historical public 26.3 releases.
+            $tag = 'dev-mc26.3-13-58ed5a241b19'
+            gh release download $tag --repo $env:GITHUB_REPOSITORY -p manifest.json -D legacy
+            if ($LASTEXITCODE -ne 0) { throw 'Prior 26.3 release is unavailable' }
+            python launcher/scripts/prepare_legacy_verification.py
+            if ($LASTEXITCODE -ne 0) { throw 'Prior 26.3 fixture dependencies unavailable' }
+          }
+          # The original executable must continue updating 26.3 without selecting any newer Minecraft version.
           $bootstrap = Get-Content launcher/bootstrap.json -Raw | ConvertFrom-Json
           $priorTag = $bootstrap.tag
           gh release download $priorTag --repo $env:GITHUB_REPOSITORY -p BountyHunter-Setup.exe -p manifest.json -D prior
@@ -256,7 +275,8 @@ jobs:
             if ($sha -cne $bootstrap.sha256.$name) { throw "First public $name digest mismatch" }
           }
           $exe = './prior/BountyHunter-Setup.exe'
-          $prepare = @('--prepare-public-fixture', 'release', $root, 'prior/manifest.json')
+          $bundle = if ($mc -eq '26.3') { 'release' } else { 'legacy' }
+          $prepare = @('--prepare-public-fixture', $bundle, $root, 'prior/manifest.json')
           Write-Host "Using unchanged public EXE and installed mod from $priorTag to update to $tag"
           dotnet run --project launcher/BountyHunter.Tests -c Release -- @prepare
           if ($LASTEXITCODE -ne 0) { throw 'Previous installation fixture failed' }
@@ -281,3 +301,4 @@ jobs:
             launcher-smoke.txt
             launcher-smoke.png
             public-upgrade.txt
+            public-upgrade-current.txt
