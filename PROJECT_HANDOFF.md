@@ -40,3 +40,7 @@ Phase 1 구현: `bountyhunter` 첫 부트 JAR와 한국어 명령, 전용 WPF �
 `/bountyhunter`로 메뉴를 다시 연다. 싱글플레이 월드 소유자는 치트 없이 모드 경기를 운영하고 전용 서버의 관리자 권한은 유지한다. Bed Defense는 참고만 했으며 수정하지 않았다.
 
 [접속 채팅 메뉴 개발판](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-20-01c8060fc97a)과 [기존 EXE 업데이트 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48971107187/job/150622846570). 26.4 사용자에게 새 EXE가 필요하지 않다. 26.3의 이전 배포는 그대로 보존한다.
+
+## 상단 중앙 현상금 HUD
+
+진행 중 HUD가 상단 중앙에 있다. 제작법 알림은 그대로 보이며, 겹치는 화면 폭에서는 HUD만 잠시 아래로 내려간다. HUD가 표시되지 않으면 보스 체력바의 바닐라 위치를 유지한다.
