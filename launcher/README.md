@@ -1,11 +1,13 @@
-# Bounty Hunter Launcher
-Windows x64 / .NET 10 WPF 단일 EXE. 관리자 권한이나 별도 .NET 설치가 필요하지 않습니다. 미서명 개발용입니다. Minecraft 계정 인증은 공식 런처에 맡깁니다.
+# Bounty Hunter Windows 런처
 
-1. 공식 런처에서 Java 26.3을 한 번 실행하고, 호환 Fabric Loader/API가 있는 Fabric 프로필을 준비합니다. 다른 모드와 분리된 gameDir를 권장합니다.
-2. 게임과 공식 런처를 종료합니다. [dev Releases](https://github.com/darkkyoung/Minecraft_BountyHunter/releases)에서 가장 높은 빌드 번호의 **BountyHunter-Setup.exe**를 한 번 받습니다.
-3. **기존 Fabric에 설치 → 프로필 선택**. 실제 설치 폴더를 확인하고 **설치**를 누릅니다. Bed Defense와 같은 폴더이면 두 모드가 함께 로드된다는 경고가 표시됩니다. 호환성 오류는 재설치 없이 중단합니다.
-4. **공식 런처 열기** → 동일 Fabric 프로필 → 테스트 월드에서 **/bountyhunter version**. 첫 실행 버전 메시지를 확인합니다. 개인 슬롯이나 점수는 이번 빌드에 없습니다.
-5. 다음 dev 빌드가 나오면 게임·공식 런처를 종료하고 **처음 받은 동일 EXE**에서 **업데이트 조회 → 업데이트 설치**. 최신 상태에서는 공식 런처 열기가 주 작업입니다. 런처 프로그램 자체를 교체할 때만 새 EXE가 필요합니다.
-6. 독립 설치를 직접 선택하면 instances/BountyHunter_26.3 및 전용 실행 프로필을 구성합니다. 기존 Bed Defense 환경은 이관하거나 삭제하지 않습니다.
+[개발판 다운로드](https://github.com/darkkyoung/Minecraft_BountyHunter/releases)
 
-중단된 설치는 같은 프로필을 선택해 다시 조회하면 복구됩니다. 백업 및 transaction.json을 지우지 마세요. 설치 차단 시 원인에 나온 모드·버전·프로필을 확인하세요. [검증·실기기 확인](../docs/TESTING.md)
+1. 공식 Minecraft Launcher에서 사용할 **Minecraft Java 26.3 또는 26.4**를 한 번 실행한 다음 게임과 공식 런처를 종료합니다.
+2. 처음 설치하거나 26.4로 넘어갈 때는 다중 버전 **BountyHunter-Setup.exe**를 받습니다. 기존 26.3 전용 EXE는 26.3에 계속 사용할 수 있습니다.
+3. 처음 설치라면 **처음 사용자 권장 → Minecraft 버전 → 설치** 순서로 진행합니다. 런처가 선택한 버전의 전용 Fabric 프로필을 구성하고 게임 폴더를 `instances/BountyHunter_26.3` 또는 `instances/BountyHunter_26.4`로 분리합니다.
+4. 이미 준비한 Fabric 환경이 있다면 **기존 Fabric에 설치 → 프로필 선택 → 설치**를 누릅니다. 해당 프로필이 실제로 쓰는 버전과 폴더를 확인한 뒤 Bounty Hunter JAR만 관리합니다. 서로 다른 지원 버전이 같은 폴더를 공유하면 설치를 보류합니다. 기존 Fabric Loader/API는 자동 변경하지 않습니다.
+5. **공식 런처 열기 → 해당 프로필 → 테스트 월드**에서 `/bountyhunter version`으로 버전을 확인합니다. 이후 같은 EXE에서 같은 환경을 선택하고 **업데이트 조회 → 업데이트 설치**를 누릅니다.
+
+기존 Bed Defense, 이전 버전 Bounty Hunter와 그 월드·프로필은 자동으로 변경하거나 이관하지 않습니다. 중단된 설치는 같은 프로필에서 다시 조회하면 복구됩니다. 배포되지 않은 Minecraft 버전이나 스냅숏에는 설치하지 않습니다. 런처 EXE 자체의 자동 교체는 제공하지 않습니다.
+
+[버전 지원 정책](../docs/VERSIONING.md) · [검증 및 실기기 확인](../docs/TESTING.md)

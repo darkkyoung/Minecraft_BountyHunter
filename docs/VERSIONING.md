@@ -12,7 +12,7 @@
 - Phase 4에서 버전별 카탈로그와 레지스트리 차이를 검사한다. 추가 항목은 미분류로 두고 사용자 검토 전 추첨하지 않는다. 누락/이름 변경 후보는 검토해 기록하며 기존 보상 및 가중치를 자동 재책정하지 않는다.
 - Phase 5에서 각 지원 버전의 서버/클라이언트/HUD·제출·보존 회귀 시험을 설계한다.
 - Phase 7에서 정식 버전 감지, 공식 Fabric 호환 Loader/API/Loom 및 Java 확인, `mc/<version>` 이식 브랜치와 자동 시험을 구현한다. API 변경으로 빌드/시험이 실패하면 자동 공개하지 않고 이식 대상으로 기록한다. 공개 dev 채널과 사용자 설치 화면에 검증된 버전만 표시한다.
-- 현재 런처는 `Manifest.cs`의 Minecraft/Loader/API 지원 상수와 `Downloads.cs`의 릴리스 필터, `ExistingProfiles.cs`, `Installation.cs`, 패키징 스크립트에서 26.3을 고정한다. 첫 EXE는 같은 26.3 내의 모드 업데이트 기준이다. 여러 Minecraft 버전을 지원하려면 런처와 검증 정책을 별도로 확장해야 한다.
+- 최초 공개 EXE는 26.3 전용이다. 다중 버전 런처의 지원 범위와 전용 Fabric 프로필 기본값은 `launcher/targets.json`에 있다. 해당 버전의 manifest와 payload를 검증하고 정확한 `dev-mc<version>-...`만 선택한다. 릴리스 매니페스트 형식은 v1을 유지한다.
 - 새 버전 설치는 별도 프로필·게임 폴더를 사용한다. 기존 프로필, JAR, 배포 자산, 월드는 보존하며 자동 월드 변환은 하지 않는다.
 
 Phase 2는 같은 Minecraft 26.3에서 [dev 11 / `0.1.0-alpha.3+26.3`](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.3-11-43b6e5f48312)으로 배포했다. [Windows 공개판 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48956247301/job/150575841419)은 최초 dev 2 EXE를 그대로 사용했다. 다른 Minecraft 버전은 추가하지 않았다.
@@ -20,3 +20,12 @@ Phase 2는 같은 Minecraft 26.3에서 [dev 11 / `0.1.0-alpha.3+26.3`](https://g
 Phase 3는 Minecraft 26.3 및 런처 릴리스 매니페스트를 유지한다. 제출과 보드 동기화 채널은 경기 UUID가 포함된 v2로 바뀌므로 서버와 참가자는 같은 Phase 3 dev JAR를 사용한다. 경기 저장 파일은 크기/CRC/포맷 버전을 검증하며 v1 포맷이 카탈로그 변경 전의 경기 데이터를 임의로 변환하지 않는다.
 
 Phase 3 [dev 13 / `0.1.0-alpha.4+26.3`](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.3-13-58ed5a241b19) 공개. [최초 dev 2 EXE 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48958708440/job/150583729511)에서 새 JAR를 설치했다. 다른 Minecraft 버전, EXE 교체 자동화 및 stable은 추가하지 않았다.
+
+## Minecraft 26.4와 버전별 런처
+
+26.4 개발선은 Java 25, Fabric Loader 0.20.1, Fabric API 0.169.3+26.4, Loom 1.19.7, Gradle 9.8.0을 사용한다. `gradle.properties`의 대상이 런처 지원 목록의 고정 조합과 일치하지 않으면 배포 준비가 중단된다. 26.3의 기존 dev 자산은 계속 그 버전에서 사용한다.
+
+- 독립 설치는 지원 버전을 선택하고 해당 버전의 공식 순정 설치를 먼저 준비한다. 기존 Fabric을 선택하면 Minecraft 버전은 버전 JSON의 상속 관계에서 읽는다.
+- 26.4는 기존 26.3과 동일한 플레이테스트 대상 8종을 써서 호환성을 먼저 확인한다. `bountyhunter/catalog/<Minecraft>.tsv`를 정확히 선택하며, 다른 버전 카탈로그로 자동 대체하지 않는다. 새 아이템은 승인 전 추첨하지 않는다.
+- 기존 월드를 자동으로 새 버전에서 열거나 변환하지 않는다. 게임과 서버의 Minecraft 버전, 모드 버전을 일치시키고 서버 업그레이드는 별도 테스트 월드에서 먼저 확인한다.
+- 향후 완전히 다른 Minecraft 버전은 호환 이식과 서버·클라이언트 검증, 지원 정책 갱신이 선행되어야 한다. 현재는 이 과정을 자동으로 시작하거나 EXE를 자동 교체하지 않는다.

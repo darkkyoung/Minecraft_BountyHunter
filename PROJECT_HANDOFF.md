@@ -28,3 +28,8 @@ Phase 1 구현: `bountyhunter` 첫 부트 JAR와 한국어 명령, 전용 WPF �
 ## 다음 작업
 
 [Phase 4 Work 지시문](work/PHASE_4.md): 26.3 카탈로그 검토와 사용자 승인 밸런스. 사용자 PC 설치 절차는 [launcher/README.md](launcher/README.md). 실제 공식 런처 로그인은 CI에서 수행하지 않는다.
+
+## Minecraft 26.4와 버전 인식 런처
+
+- 표준 개발 타깃은 26.4, 이전 26.3 dev 자산은 그대로 제공한다. 26.4는 다중 버전 EXE를 최초 한 번 받아 별도 게임 폴더에 설치한다.
+- 다음 개발은 [버전 정책](docs/VERSIONING.md)을 따라 26.4/26.3 레지스트리 차이, 사용자 승인 티어, 별도 멀티플레이 QA를 이어간다.

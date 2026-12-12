@@ -11,7 +11,6 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
-import java.util.List;
 import java.util.Properties;
 import javax.imageio.ImageIO;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -20,6 +19,7 @@ import net.fabricmc.fabric.impl.client.gametest.context.TestDedicatedServerConte
 import net.fabricmc.fabric.impl.client.gametest.util.DedicatedServerImplUtil;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.components.toasts.SystemToast;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -29,6 +29,11 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 
 public final class ClientBootGameTest implements FabricClientGameTest {
+    private static boolean available(ClientPacketListener connection, String subcommand) {
+        var result = connection.commandSuggestions().parse("bountyhunter " + subcommand, connection.getSuggestionsProvider()).parseResults();
+        return !result.getReader().canRead() && result.getContext().getCommand() != null;
+    }
+
     @Override public void runTest(ClientGameTestContext context) {
         var properties = new Properties();
         properties.setProperty("server-ip", "127.0.0.1");
@@ -39,14 +44,12 @@ public final class ClientBootGameTest implements FabricClientGameTest {
         try (var server = context.worldBuilder().createServer(properties)) {
             try (var connection = server.connect()) {
                 connection.waitForChunksRender();
-                context.waitFor(client -> client.player != null && client.player.connection.getCommands().findNode(
-                        List.of("bountyhunter", "join")) != null, 200);
+                context.waitFor(client -> client.player != null && available(client.player.connection, "join"), 200);
                 context.runOnClient(client -> {
-                    var commands = client.player.connection.getCommands();
-                    check(commands.findNode(List.of("bountyhunter", "version")) != null, "Version command unavailable");
-                    check(commands.findNode(List.of("bountyhunter", "start")) == null
-                            && commands.findNode(List.of("bountyhunter", "end")) == null
-                            && commands.findNode(List.of("bountyhunter", "reset")) == null, "Admin commands leaked to non-OP");
+                    var connectionCommands = client.player.connection;
+                    check(available(connectionCommands, "version"), "Version command unavailable");
+                    check(!available(connectionCommands, "start") && !available(connectionCommands, "end")
+                            && !available(connectionCommands, "reset"), "Admin commands leaked to non-OP");
                     check(BountyClient.snapshot() == null, "No HUD before start");
                     client.player.connection.sendCommand("bountyhunter version");
                     client.player.connection.sendCommand("bountyhunter join");
