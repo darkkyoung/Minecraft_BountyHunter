@@ -17,7 +17,7 @@ final class BountyHud {
     private static final int MUTED = 0xFFBEBDB1;
     private static final int GREEN = 0xFF99E49D;
     private static final int WIDTH = 276;
-    private static final int HEIGHT = 55;
+    private static final int HEIGHT = 46;
     private static final int TOP = 7;
     private static final int TOAST_GAP = 5;
     private static final int VANILLA_BOSS_WIDTH = 182;
@@ -73,7 +73,10 @@ final class BountyHud {
         graphics.fill(x, y, right, board.bottom(), 0xDE181910);
         graphics.fill(x, y, right, y + 1, GOLD);
         String score = fit(font, String.format(Locale.ROOT, "%,d G", snapshot.score()), width - 93);
-        graphics.text(font, "BOUNTY HUNTER", x + 5, y + 4, GOLD, true);
+        boolean insufficient = BountyClient.insufficient();
+        boolean submitted = BountyClient.flash() > 0;
+        String label = insufficient ? "제출 수량 부족" : submitted ? "제출 완료" : "BOUNTY HUNTER";
+        graphics.text(font, label, x + 5, y + 4, !insufficient && submitted ? GREEN : GOLD, true);
         graphics.text(font, score, right - 5 - font.width(score), y + 4, WHITE, true);
 
         int cardArea = width - 8;
@@ -92,10 +95,6 @@ final class BountyHud {
             graphics.text(font, fit(font, view.tier() + " · ×" + view.quantity(), textWidth), left + 21, top + 10, MUTED, true);
             graphics.text(font, fit(font, view.reward() + " G", textWidth), left + 21, top + 19, success ? GREEN : GOLD, true);
         }
-        boolean insufficient = BountyClient.insufficient();
-        String status = insufficient ? "제출 수량 부족" : BountyClient.flash() > 0 ? "제출 완료" : "";
-        if (!status.isEmpty())
-            graphics.text(font, status, x + (width - font.width(status)) / 2, y + 45, insufficient ? GOLD : GREEN, true);
     }
 
     private static String fit(Font font, String text, int width) {

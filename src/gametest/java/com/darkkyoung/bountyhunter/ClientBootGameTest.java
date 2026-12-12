@@ -334,7 +334,7 @@ public final class ClientBootGameTest implements FabricClientGameTest {
     private static Stripe stripe(BufferedImage image, int color, int minimum, boolean rightHalf) {
         int start = rightHalf ? image.getWidth() / 2 : 0;
         int width = image.getWidth();
-        for (int y = 0; y < image.getHeight() / 2; y++) {
+        for (int y = 0; y < 2 * image.getHeight() / 3; y++) {
             for (int x = start; x < width; x++) {
                 if ((image.getRGB(x, y) & 0xFFFFFF) != color) continue;
                 int from = x;
@@ -361,7 +361,7 @@ public final class ClientBootGameTest implements FabricClientGameTest {
         double scale = context.computeOnClient(client -> client.getWindow().getGuiScale());
         int first = stripe(image, 0xEC3500, 96, false).y();
         int second = stripe(image, 0x7B00EC, 96, false).y();
-        check(first > board.y() + 55 * scale, "First boss bar overlaps the bounty panel");
+        check(first > board.y() + 46 * scale, "First boss bar overlaps the bounty panel");
         check(second - first == vanillaSecond - vanillaFirst, "Second boss bar lost its vanilla spacing");
         return image;
     }
