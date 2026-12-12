@@ -14,3 +14,5 @@
 - Phase 7에서 정식 버전 감지, 공식 Fabric 호환 Loader/API/Loom 및 Java 확인, `mc/<version>` 이식 브랜치와 자동 시험을 구현한다. API 변경으로 빌드/시험이 실패하면 자동 공개하지 않고 이식 대상으로 기록한다. 공개 dev 채널과 사용자 설치 화면에 검증된 버전만 표시한다.
 - 현재 런처는 `Manifest.cs`의 Minecraft/Loader/API 지원 상수와 `Downloads.cs`의 릴리스 필터, `ExistingProfiles.cs`, `Installation.cs`, 패키징 스크립트에서 26.3을 고정한다. 첫 EXE는 같은 26.3 내의 모드 업데이트 기준이다. 여러 Minecraft 버전을 지원하려면 런처와 검증 정책을 별도로 확장해야 한다.
 - 새 버전 설치는 별도 프로필·게임 폴더를 사용한다. 기존 프로필, JAR, 배포 자산, 월드는 보존하며 자동 월드 변환은 하지 않는다.
+
+Phase 2는 같은 Minecraft 26.3에서 [dev 11 / `0.1.0-alpha.3+26.3`](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.3-11-43b6e5f48312)으로 배포했다. [Windows 공개판 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48956247301/job/150575841419)은 최초 dev 2 EXE를 그대로 사용했다. 다른 Minecraft 버전은 추가하지 않았다.

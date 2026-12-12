@@ -15,7 +15,7 @@ Phase 1 구현: `bountyhunter` 첫 부트 JAR와 한국어 명령, 전용 WPF �
 
 ## Phase 2
 
-개인 3슬롯과 서버 검증 우클릭 제출, 누적액 및 한국어 HUD를 구현한다. `core`의 상태 전이는 게임 버전에 독립적이고 Fabric 연동에만 실제 인벤토리와 네트워크를 연결한다. 점수/슬롯은 서버 프로세스 수명 동안만 유지하며, 경기 운영과 정식 카탈로그는 아직 결정되지 않았다. 검증 및 배포 상태는 DEVLOG 참조.
+개인 3슬롯과 서버 검증 우클릭 제출, 누적액 및 한국어 HUD를 구현한다. `core`의 상태 전이는 게임 버전에 독립적이고 Fabric 연동에만 실제 인벤토리와 네트워크를 연결한다. 점수/슬롯은 서버 프로세스 수명 동안만 유지하며, 경기 운영과 정식 카탈로그는 아직 결정되지 않았다. [dev 11 / alpha.3](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.3-11-43b6e5f48312)에 공개했다. [main CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48956247301)와 [첫 EXE 업데이트](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48956247301/job/150575841419)가 통과했다. 검증 증거는 [개발일지](DEVLOG.md), 제출 HUD는 [실제 화면](docs/screens/phase2-bounty-submission.png) 참조.
 
 ## 핵심 제약
 

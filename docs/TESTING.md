@@ -28,3 +28,5 @@ CI의 합성 프로필 및 서버 smoke는 실제 사용자 PC, 장시간 생존
 - `ClientBootGameTest`: 실제 Fabric 클라이언트 한 개를 루프백의 전용 시험 서버에 접속시킨다. 실제 사용 키로 제출, 비대상 눈덩이 정상 사용, 인벤토리 차감, 슬롯 유지, 재접속과 HUD 렌더링을 검사한다. 초기·제출·GUI 배율 3·사이드바 캡처는 `client-boot-evidence`에 남긴다.
 - 초기 CI에서 로그인 토스트와 HUD가 겹치는 것을 확인해, 토스트·F3·Tab·메뉴 동안 HUD를 숨기고 사이드바 점수판이 표시되면 왼쪽으로 옮긴다. 사용자 PC에서 낮은 해상도와 여러 보스바의 배치도 확인한다. 여러 모드의 HUD 동시 사용은 실플레이 QA로 남긴다.
 - Phase 1 Windows 안전성·롤백 및 첫 공개 EXE의 새 JAR 업데이트 검증을 그대로 사용한다.
+
+**Phase 2 배포 결과:** [main CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48956247301), [실제 클라이언트](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48956247301/job/150574821797), [HUD 제출 화면](screens/phase2-bounty-submission.png), [캡처 묶음](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48956247301/artifacts/16609073141), [최초 EXE → 공개 alpha.3 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48956247301/job/150575841419). 실제 독립 클라이언트 두 대, 장시간 사용자 PC 플레이, 여러 보스바와 타 모드 동시 표시, 서버 재시작 영속성은 검증되지 않았다.

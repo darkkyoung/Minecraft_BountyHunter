@@ -6,7 +6,10 @@
 
 - 시작 main `61ef199a04809a23b5476612adba4c5ec2d59652`. Windows/.NET 런처 로직과 Minecraft/Fabric 의존성은 변경하지 않았다.
 - 서버 권위 3슬롯·가중 추첨·누적 점수·제출 차감, 우클릭 중복 방지, 런타임 재접속 복원, 한국어 HUD 및 승인 전 테스트용 아이템 8종을 분리했다.
-- 전용 서버 모의 참가자 둘과 전용 서버에 재접속하는 실제 클라이언트 한 개를 별도로 시험하도록 작성했다. PR/공개 배포 결과는 별도 검증 기록에서 확인한다.
+- 전용 서버 모의 참가자 둘과 실제 Fabric 클라이언트 한 개의 전용 서버 접속·재접속을 구분해 통과했다. 우클릭, 비대상 눈덩이, 수량·점수, 실제 HUD 및 두 해상도, 토스트/사이드바 렌더를 검증했다.
+- [PR #4](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/4) · [PR CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48955914761) · 배포 SHA `43b6e5f48312b62e3a22a51ec62586ff34853115` · [main CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48956247301) · [dev 11 / alpha.3](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.3-11-43b6e5f48312). Core 단위 테스트 5개와 JDK 독립 컴파일, 전용 서버 GameTest 및 패키징된 서버 부트, 실제 클라이언트, Windows와 공개 배포를 통과했다.
+- [최초 EXE 재사용 및 공개 파일 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48956247301/job/150575841419): 첫 공개 dev 2 EXE로 dev 11 JAR를 설치했고 기존 환경 보존 및 동일 빌드 무변경 재설치를 확인했다. EXE SHA-256 `1a0efa9f37858048d3fe75e2e809eb6351d4f42690aea701ff37799cf6a262d6`, JAR SHA-256 `918285fa68dc71edef231833e5216d81bb9ae18f6f6900a3acb49d9755062b58`. stable 미발행.
+- [실제 제출 HUD](docs/screens/phase2-bounty-submission.png) 및 [렌더 캡처와 로그](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48956247301/artifacts/16609073141).
 - 서버 재시작 이후 영속성, 실제 독립 클라이언트 2대, 사용자 PC 및 정식 승리·PvP·가격 규칙은 후속 범위다.
 - 다음은 [Phase 3](work/PHASE_3.md). 신규 MC 이식은 Phase 7이며 이전 월드와 26.3 배포를 보존한다.
 
