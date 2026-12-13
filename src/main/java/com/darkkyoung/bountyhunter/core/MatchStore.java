@@ -27,10 +27,12 @@ public final class MatchStore {
     private static final int VERSION = 1;
     private static final int MAX_BYTES = 1024 * 1024;
     private final Path file;
+    private final Catalog catalog;
     private final Map<String, Catalog.Entry> entries = new HashMap<>();
 
     public MatchStore(Path file, Catalog catalog) {
         this.file = file;
+        this.catalog = catalog;
         catalog.entries().forEach(e -> entries.put(e.itemId(), e));
     }
 
@@ -71,7 +73,7 @@ public final class MatchStore {
         var slots = new ArrayList<Board.Slot>(Board.SLOT_COUNT);
         for (int i = 0; i < Board.SLOT_COUNT; i++) {
             var stored = new Catalog.Entry(in.readUTF(), in.readUTF(), in.readInt(), in.readLong(), in.readInt());
-            if (!stored.equals(entries.get(stored.itemId()))) throw new IOException("Match catalog mismatch");
+            if (!catalog.accepts(entries.get(stored.itemId()), stored)) throw new IOException("Match catalog mismatch");
             slots.add(new Board.Slot(stored, in.readLong()));
         }
         return new Board(slots, score);
@@ -93,7 +95,7 @@ public final class MatchStore {
                 out.writeLong(board.score());
                 for (var slot : board.slots()) {
                     var e = slot.entry();
-                    if (!e.equals(entries.get(e.itemId()))) throw new IOException("Match catalog mismatch");
+                    if (!catalog.accepts(entries.get(e.itemId()), e)) throw new IOException("Match catalog mismatch");
                     out.writeUTF(e.itemId());
                     out.writeUTF(e.tier());
                     out.writeInt(e.quantity());
