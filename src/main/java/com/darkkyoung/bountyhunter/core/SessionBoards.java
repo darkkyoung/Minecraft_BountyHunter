@@ -33,6 +33,14 @@ public final class SessionBoards {
         return true;
     }
 
+    public boolean unregister(UUID player) {
+        if (state.stage() != Stage.WAITING || !state.participants().containsKey(player)) return false;
+        var players = new HashMap<>(state.participants());
+        players.remove(player);
+        state = new MatchState(state.matchId(), Stage.WAITING, players);
+        return true;
+    }
+
     public boolean start() { return start(id -> e -> true); }
     public boolean start(Function<UUID, Predicate<Catalog.Entry>> eligibility) {
         if (state.stage() != Stage.WAITING || state.participants().isEmpty()) return false;

@@ -37,7 +37,12 @@ final class BountyCommands {
             var command = Commands.literal("bountyhunter")
                 .executes(ctx -> menu(ctx.getSource()))
                 .then(Commands.literal("version").executes(ctx -> ok(ctx.getSource(), BountyHunter.bootReport())))
+                .then(Commands.literal("setup").executes(ctx -> setup(ctx.getSource())))
                 .then(Commands.literal("join").executes(ctx -> join(ctx.getSource())))
+                .then(Commands.literal("leave").executes(ctx -> leave(ctx.getSource())))
+                .then(Commands.literal("countdown").requires(Commands.hasPermission(GAME_ADMIN))
+                    .then(Commands.argument("seconds", IntegerArgument.integer(3, 10))
+                        .executes(ctx -> countdown(ctx.getSource(), IntegerArgument.getInteger(ctx, "seconds"), false))))
                 .then(Commands.literal("status").executes(ctx -> status(ctx.getSource())))
                 .then(Commands.literal("rank").executes(ctx -> rank(ctx.getSource(), 1))
                     .then(Commands.argument("page", IntegerArgument.integer(1, MatchState.MAX_PLAYERS / PAGE))
@@ -52,6 +57,8 @@ final class BountyCommands {
             // Only the host of a local world can use these mod-specific actions without cheats.
             if (environment == Commands.CommandSelection.INTEGRATED)
                 command.then(Commands.literal("host")
+                    .then(Commands.literal("countdown").then(Commands.argument("seconds", IntegerArgument.integer(3, 10))
+                        .executes(ctx -> countdown(ctx.getSource(), IntegerArgument.getInteger(ctx, "seconds"), true))))
                     .then(Commands.literal("start").executes(ctx -> hostChange(ctx.getSource(), Stage.RUNNING)))
                     .then(Commands.literal("end").executes(ctx -> hostChange(ctx.getSource(), Stage.FINISHED)))
                     .then(Commands.literal("reset").executes(ctx -> hostChange(ctx.getSource(), Stage.WAITING))));
@@ -73,19 +80,51 @@ final class BountyCommands {
         return 1;
     }
 
+    private static int setup(CommandSourceStack source) {
+        var player = source.getPlayer();
+        var server = source.getServer();
+        var session = BountyServer.session(server);
+        if (player == null || session == null) return unavailable(source);
+        // Opening settings is an explicit participation action for the local host.
+        if (isLocalHost(server, player) && session.snapshot().stage() == Stage.WAITING
+                && !BountyServer.countingDown(server) && BountyServer.survival(player) && BountyServer.canPlay(player))
+            session.register(player.getUUID(), player.getGameProfile().name());
+        BountyMenu.setup(server, player);
+        return 1;
+    }
+
+    private static int leave(CommandSourceStack source) {
+        var server = source.getServer();
+        var session = BountyServer.session(server);
+        var player = source.getPlayer();
+        if (session == null || player == null) return unavailable(source);
+        if (BountyServer.countingDown(server) || !session.unregister(player.getUUID()))
+            return fail(source, "대기실에서만 참가를 취소할 수 있습니다.");
+        BountyMenu.setup(server, player);
+        return 1;
+    }
+
+    private static int countdown(CommandSourceStack source, int seconds, boolean host) {
+        var server = source.getServer();
+        var player = source.getPlayer();
+        if (host && !isLocalHost(server, player)) return fail(source, "월드 소유자만 설정할 수 있습니다.");
+        if (!BountyServer.setCountdownSeconds(server, seconds)) return fail(source, "대기 상태에서 3/5/10초 중 선택하세요.");
+        if (player != null) BountyMenu.setup(server, player);
+        return 1;
+    }
+
     private static int join(CommandSourceStack source) throws CommandSyntaxException {
         var session = BountyServer.session(source.getServer());
         if (session == null) return unavailable(source);
         var player = source.getPlayerOrException();
         if (BountyServer.countingDown(source.getServer()) || session.snapshot().stage() != Stage.WAITING) return fail(source, "참가는 카운트다운 전에만 등록할 수 있습니다.");
         if (session.snapshot().participants().containsKey(player.getUUID()))
-            return ok(source, "이미 참가 등록되었습니다.");
+            return setup(source);
         if (!BountyServer.survival(player) || !BountyServer.canPlay(player))
             return fail(source, "호환되는 바운티 헌터 모드를 설치하고 생존 모드로 참가하세요.");
         if (!session.register(player.getUUID(), player.getGameProfile().name()))
             return fail(source, "참가자를 추가할 수 없습니다.");
-        ok(source, "참가 등록 완료.");
-        BountyMenu.show(source.getServer(), player);
+        BountyMenu.setup(source.getServer(), player);
         return 1;
     }
 
@@ -134,14 +173,15 @@ final class BountyCommands {
         switch (goal) {
             case RUNNING -> {
                 if (!BountyServer.beginCountdown(server)) return fail(source, "대기 상태에서 모든 등록 참가자가 생존 모드로 접속해야 시작할 수 있습니다.");
-                message = "5초 후 경기 시작 · " + session.snapshot().participants().size() + "명";
+                // Countdown packet has already closed and cleared chat. Do not re-open or print a menu.
+                return 1;
             }
             case FINISHED -> {
                 if (BountyServer.cancelCountdown(server)) {
                     message = "카운트다운 취소";
                 } else {
                     if (!session.finish()) return fail(source, "진행 중인 경기가 없습니다.");
-                    message = "경기 종료 · " + outcome(session.snapshot()) + " · /bountyhunter rank";
+                    message = "게임 종료 · " + outcome(session.snapshot()) + " · /bountyhunter rank";
                 }
             }
             case WAITING -> {
