@@ -24,14 +24,16 @@ import java.util.zip.CRC32;
 /** Bounded, versioned match file with a corruption checksum and checked atomic replacement. */
 public final class MatchStore {
     private static final int MAGIC = 0x42484D53; // BHMS
-    private static final int VERSION = 1;
+    private static final int VERSION = 2;
     private static final int MAX_BYTES = 1024 * 1024;
     private final Path file;
-    private final Map<String, Catalog.Entry> entries = new HashMap<>();
+    private final Catalog catalog;
+
 
     public MatchStore(Path file, Catalog catalog) {
         this.file = file;
-        catalog.entries().forEach(e -> entries.put(e.itemId(), e));
+        this.catalog = catalog;
+
     }
 
     public MatchState load() throws IOException {
@@ -46,32 +48,38 @@ public final class MatchStore {
         if (checksum(bytes, length) != ByteBuffer.wrap(bytes, length, Integer.BYTES).getInt())
             throw new IOException("Match checksum mismatch");
         try (var in = new DataInputStream(new ByteArrayInputStream(bytes, 0, length))) {
-            if (in.readInt() != MAGIC || in.readInt() != VERSION) throw new IOException("Unknown match format");
+            if (in.readInt() != MAGIC) throw new IOException("Unknown match format");
+            int version = in.readInt();
+            if (version != 1 && version != VERSION) throw new IOException("Unknown match format");
             var id = readUuid(in);
             var stage = Stage.valueOf(in.readUTF());
+            var rules = version == 1 ? MatchRules.DEFAULT : readRules(in);
+            int remaining = version == 1 ? -1 : in.readInt();
+            var effective = catalog.withTiers(rules.tiers());
+            var entries = index(effective);
             int count = in.readInt();
             if (count < 0 || count > MatchState.MAX_PLAYERS) throw new IOException("Invalid participant count");
             var participants = new HashMap<UUID, Participant>();
             for (int i = 0; i < count; i++) {
                 var player = readUuid(in);
                 var name = in.readUTF();
-                Board board = stage == Stage.WAITING ? null : readBoard(in);
+                Board board = stage == Stage.WAITING ? null : readBoard(in,effective,entries);
                 if (participants.putIfAbsent(player, new Participant(name, board)) != null)
                     throw new IOException("Duplicate participant id");
             }
             if (in.available() != 0) throw new IOException("Unexpected match bytes");
-            return new MatchState(id, stage, participants);
+            return new MatchState(id, stage, participants,rules,remaining);
         } catch (IllegalArgumentException e) {
             throw new IOException("Invalid match fields", e);
         }
     }
 
-    private Board readBoard(DataInputStream in) throws IOException {
+    private Board readBoard(DataInputStream in,Catalog effective,Map<String,Catalog.Entry> entries) throws IOException {
         long score = in.readLong();
         var slots = new ArrayList<Board.Slot>(Board.SLOT_COUNT);
         for (int i = 0; i < Board.SLOT_COUNT; i++) {
             var stored = new Catalog.Entry(in.readUTF(), in.readUTF(), in.readInt(), in.readLong(), in.readInt());
-            if (!stored.equals(entries.get(stored.itemId()))) throw new IOException("Match catalog mismatch");
+            if (!effective.accepts(entries.get(stored.itemId()), stored)) throw new IOException("Match catalog mismatch");
             slots.add(new Board.Slot(stored, in.readLong()));
         }
         return new Board(slots, score);
@@ -84,6 +92,10 @@ public final class MatchStore {
             out.writeInt(VERSION);
             writeUuid(out, state.matchId());
             out.writeUTF(state.stage().name());
+            writeRules(out,state.rules());
+            out.writeInt(state.remainingSeconds());
+            var effective = catalog.withTiers(state.rules().tiers());
+            var entries = index(effective);
             out.writeInt(state.participants().size());
             for (var p : state.participants().entrySet().stream().sorted(Map.Entry.comparingByKey()).toList()) {
                 writeUuid(out, p.getKey());
@@ -93,7 +105,7 @@ public final class MatchStore {
                 out.writeLong(board.score());
                 for (var slot : board.slots()) {
                     var e = slot.entry();
-                    if (!e.equals(entries.get(e.itemId()))) throw new IOException("Match catalog mismatch");
+                    if (!effective.accepts(entries.get(e.itemId()), e)) throw new IOException("Match catalog mismatch");
                     out.writeUTF(e.itemId());
                     out.writeUTF(e.tier());
                     out.writeInt(e.quantity());
@@ -121,6 +133,31 @@ public final class MatchStore {
         }
     }
 
+    private static Map<String,Catalog.Entry> index(Catalog c) {
+        var result = new HashMap<String,Catalog.Entry>();
+        c.entries().forEach(e -> result.put(e.itemId(),e)); return result;
+    }
+    private static MatchRules readRules(DataInputStream in) throws IOException {
+        int minutes=in.readInt(); boolean reset=in.readBoolean(); int count=in.readInt();
+        int n=in.readInt(); if(n<0 || n>MatchState.MAX_PLAYERS) throw new IOException("Invalid team count");
+        var teams=new HashMap<UUID,Integer>();
+        for(int i=0;i<n;i++) if(teams.put(readUuid(in),in.readInt())!=null) throw new IOException("Duplicate team member");
+        int m=in.readInt(); if(m<0||m>1686) throw new IOException("Invalid tier count");
+        var tiers=new HashMap<String,String>();
+        for(int i=0;i<m;i++) if(tiers.put(in.readUTF(),in.readUTF())!=null) throw new IOException("Duplicate tier override");
+        return new MatchRules(minutes,reset,count,teams,tiers);
+    }
+    private static void writeRules(DataOutputStream out, MatchRules rules) throws IOException {
+        out.writeInt(rules.minutes()); out.writeBoolean(rules.resetTime()); out.writeInt(rules.teamCount());
+        out.writeInt(rules.teams().size());
+        for(var e:rules.teams().entrySet().stream().sorted(Map.Entry.comparingByKey()).toList()) {
+            writeUuid(out,e.getKey()); out.writeInt(e.getValue());
+        }
+        out.writeInt(rules.tiers().size());
+        for(var e:rules.tiers().entrySet().stream().sorted(Map.Entry.comparingByKey()).toList()) {
+            out.writeUTF(e.getKey()); out.writeUTF(e.getValue());
+        }
+    }
     private static int checksum(byte[] bytes, int length) {
         var crc = new CRC32();
         crc.update(bytes, 0, length);

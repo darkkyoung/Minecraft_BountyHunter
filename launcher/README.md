@@ -1,5 +1,7 @@
 # Bounty Hunter Windows 런처
 
+26.4 Alpha 10용 설치 EXE는 새 현상금 추적 배너를 표시합니다. 전용 설치를 진행하면 공식 Minecraft Launcher의 Bounty Hunter 프로필에 장부 아이콘이 표시됩니다. 기존 전용 프로필의 기본 에메랄드 아이콘은 새 EXE로 업데이트하거나 **설치 확인 / 복구**를 눌러 교체하세요. 이미 사용자가 바꾼 다른 아이콘과 기존 Fabric 프로필은 유지합니다. 기존 EXE의 게임 모드 업데이트는 가능하지만 EXE의 이미지 자체는 업데이트되지 않습니다.
+
 [개발판 다운로드](https://github.com/darkkyoung/Minecraft_BountyHunter/releases)
 
 1. 공식 Minecraft Launcher에서 사용할 **Minecraft Java 26.3 또는 26.4**를 한 번 실행한 다음 게임과 공식 런처를 종료합니다.

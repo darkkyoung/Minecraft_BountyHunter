@@ -1,0 +1,1687 @@
+# Owner-approved 26.4 tier review: id tier min max status condition (review statuses retained)
+minecraft:abandoned_camp_map	C	1	1	출제 보류	오버월드
+minecraft:acacia_boat	E	1	1	후보	해당 바이옴/목재 확보
+minecraft:acacia_button	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:acacia_chest_boat	E	1	1	후보	해당 바이옴/목재 확보
+minecraft:acacia_door	E	4	16	후보	해당 바이옴/목재 확보
+minecraft:acacia_fence	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:acacia_fence_gate	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:acacia_hanging_sign	E	4	16	후보	해당 바이옴/목재 확보
+minecraft:acacia_leaves	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:acacia_log	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:acacia_planks	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:acacia_pressure_plate	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:acacia_sapling	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:acacia_shelf	E	4	16	후보	해당 바이옴/목재 확보
+minecraft:acacia_sign	E	16	16	후보	해당 바이옴/목재 확보
+minecraft:acacia_slab	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:acacia_stairs	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:acacia_trapdoor	E	4	16	후보	해당 바이옴/목재 확보
+minecraft:acacia_wood	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:activator_rail	D	16	64	후보	오버월드
+minecraft:air	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:allay_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:allium	D	16	64	후보	오버월드
+minecraft:amethyst_block	D	16	64	후보	오버월드
+minecraft:amethyst_cluster	C	2	8	후보	오버월드
+minecraft:amethyst_shard	D	4	16	후보	오버월드
+minecraft:ancient_debris	B	1	3	후보	네더 접근/획득 경로 확인
+minecraft:andesite	E	24	64	후보	오버월드
+minecraft:andesite_slab	E	24	64	후보	오버월드
+minecraft:andesite_stairs	E	24	64	후보	오버월드
+minecraft:andesite_wall	E	24	64	후보	오버월드
+minecraft:angler_pottery_sherd	B	1	1	후보	개별 전리품 출처 확인
+minecraft:anvil	C	1	4	후보	오버월드
+minecraft:apple	E	8	24	후보	오버월드
+minecraft:archer_pottery_sherd	B	1	1	후보	개별 전리품 출처 확인
+minecraft:armadillo_scute	C	1	4	후보	오버월드
+minecraft:armadillo_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:armor_stand	E	16	16	후보	오버월드
+minecraft:arms_up_pottery_sherd	B	1	1	후보	개별 전리품 출처 확인
+minecraft:arrow	E	24	64	후보	오버월드
+minecraft:axolotl_bucket	C	1	1	후보	오버월드
+minecraft:axolotl_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:azalea	D	16	64	후보	오버월드
+minecraft:azalea_leaves	D	16	64	후보	오버월드
+minecraft:azure_bluet	D	16	64	후보	오버월드
+minecraft:baked_potato	E	24	64	후보	오버월드
+minecraft:bamboo	E	24	64	후보	오버월드
+minecraft:bamboo_block	E	24	48	후보	오버월드
+minecraft:bamboo_button	E	24	48	후보	오버월드
+minecraft:bamboo_chest_raft	E	1	1	후보	오버월드
+minecraft:bamboo_door	E	24	48	후보	오버월드
+minecraft:bamboo_fence	E	24	48	후보	오버월드
+minecraft:bamboo_fence_gate	E	24	48	후보	오버월드
+minecraft:bamboo_hanging_sign	E	16	16	후보	오버월드
+minecraft:bamboo_mosaic	E	24	48	후보	오버월드
+minecraft:bamboo_mosaic_slab	E	24	48	후보	오버월드
+minecraft:bamboo_mosaic_stairs	E	24	48	후보	오버월드
+minecraft:bamboo_planks	E	24	48	후보	오버월드
+minecraft:bamboo_pressure_plate	E	24	48	후보	오버월드
+minecraft:bamboo_raft	E	1	1	후보	오버월드
+minecraft:bamboo_shelf	E	24	48	후보	오버월드
+minecraft:bamboo_sign	E	16	16	후보	오버월드
+minecraft:bamboo_slab	E	24	48	후보	오버월드
+minecraft:bamboo_stairs	E	24	48	후보	오버월드
+minecraft:bamboo_trapdoor	E	24	48	후보	오버월드
+minecraft:barrel	F	1	4	후보	오버월드
+minecraft:barrier	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:basalt	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:bat_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:beacon	A	1	1	후보	위더 처치/보스 진행
+minecraft:bedrock	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:bee_nest	C	2	8	후보	오버월드
+minecraft:bee_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:beef	E	8	24	후보	오버월드
+minecraft:beehive	C	2	8	후보	오버월드
+minecraft:beetroot	E	24	64	후보	오버월드
+minecraft:beetroot_seeds	F	32	64	후보	오버월드
+minecraft:beetroot_soup	E	1	1	후보	오버월드
+minecraft:bell	D	1	4	후보	오버월드
+minecraft:big_dripleaf	D	16	64	후보	오버월드
+minecraft:birch_boat	F	1	1	후보	오버월드
+minecraft:birch_button	F	32	64	후보	오버월드
+minecraft:birch_chest_boat	F	1	1	후보	오버월드
+minecraft:birch_door	F	4	16	후보	오버월드
+minecraft:birch_fence	F	32	64	후보	오버월드
+minecraft:birch_fence_gate	F	32	64	후보	오버월드
+minecraft:birch_hanging_sign	F	4	16	후보	오버월드
+minecraft:birch_leaves	F	32	64	후보	오버월드
+minecraft:birch_log	F	24	48	후보	오버월드
+minecraft:birch_planks	F	32	64	후보	오버월드
+minecraft:birch_pressure_plate	F	32	64	후보	오버월드
+minecraft:birch_sapling	F	32	64	후보	오버월드
+minecraft:birch_shelf	F	4	16	후보	오버월드
+minecraft:birch_sign	F	16	16	후보	오버월드
+minecraft:birch_slab	F	32	64	후보	오버월드
+minecraft:birch_stairs	F	32	64	후보	오버월드
+minecraft:birch_trapdoor	F	4	16	후보	오버월드
+minecraft:birch_wood	F	32	64	후보	오버월드
+minecraft:black_banner	E	1	4	후보	오버월드
+minecraft:black_bed	E	1	1	후보	오버월드
+minecraft:black_bundle	E	1	1	출제 보류	오버월드
+minecraft:black_candle	D	16	48	후보	오버월드
+minecraft:black_carpet	E	16	48	후보	오버월드
+minecraft:black_concrete	D	16	48	후보	오버월드
+minecraft:black_concrete_powder	D	16	48	후보	오버월드
+minecraft:black_concrete_slab	D	16	48	후보	오버월드
+minecraft:black_concrete_stairs	D	16	48	후보	오버월드
+minecraft:black_cushion	E	1	4	후보	오버월드
+minecraft:black_dye	E	24	64	후보	오버월드
+minecraft:black_glazed_terracotta	D	16	48	후보	오버월드
+minecraft:black_harness	D	1	1	후보	오버월드
+minecraft:black_shulker_box	B	1	1	출제 보류	엔드 접근/필요 시 엔드 도시
+minecraft:black_stained_glass	E	16	48	후보	오버월드
+minecraft:black_stained_glass_pane	E	16	48	후보	오버월드
+minecraft:black_terracotta	D	16	48	후보	오버월드
+minecraft:black_wool	E	16	48	후보	오버월드
+minecraft:black_wool_slab	E	16	48	후보	오버월드
+minecraft:black_wool_stairs	E	16	48	후보	오버월드
+minecraft:blackstone	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:blackstone_slab	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:blackstone_stairs	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:blackstone_wall	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:blade_pottery_sherd	B	1	1	후보	개별 전리품 출처 확인
+minecraft:blast_furnace	D	1	4	후보	오버월드
+minecraft:blaze_powder	C	2	8	후보	네더 접근/획득 경로 확인
+minecraft:blaze_rod	C	1	4	후보	네더 접근/획득 경로 확인
+minecraft:blaze_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:blue_banner	E	1	4	후보	오버월드
+minecraft:blue_bed	E	1	1	후보	오버월드
+minecraft:blue_bundle	E	1	1	출제 보류	오버월드
+minecraft:blue_candle	D	16	48	후보	오버월드
+minecraft:blue_carpet	E	16	48	후보	오버월드
+minecraft:blue_concrete	D	16	48	후보	오버월드
+minecraft:blue_concrete_powder	D	16	48	후보	오버월드
+minecraft:blue_concrete_slab	D	16	48	후보	오버월드
+minecraft:blue_concrete_stairs	D	16	48	후보	오버월드
+minecraft:blue_cushion	E	1	4	후보	오버월드
+minecraft:blue_dye	E	24	64	후보	오버월드
+minecraft:blue_egg	E	16	16	후보	오버월드
+minecraft:blue_glazed_terracotta	D	16	48	후보	오버월드
+minecraft:blue_harness	D	1	1	후보	오버월드
+minecraft:blue_ice	C	2	8	후보	오버월드
+minecraft:blue_orchid	D	16	64	후보	오버월드
+minecraft:blue_shulker_box	B	1	1	출제 보류	엔드 접근/필요 시 엔드 도시
+minecraft:blue_stained_glass	E	16	48	후보	오버월드
+minecraft:blue_stained_glass_pane	E	16	48	후보	오버월드
+minecraft:blue_terracotta	D	16	48	후보	오버월드
+minecraft:blue_wool	E	16	48	후보	오버월드
+minecraft:blue_wool_slab	E	16	48	후보	오버월드
+minecraft:blue_wool_stairs	E	16	48	후보	오버월드
+minecraft:bogged_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:bolt_armor_trim_smithing_template	B	1	1	후보	개별 전리품 출처 확인
+minecraft:bone	E	8	24	후보	오버월드
+minecraft:bone_block	D	4	16	검토 필요	오버월드
+minecraft:bone_meal	E	24	64	후보	오버월드
+minecraft:book	E	24	64	후보	오버월드
+minecraft:bookshelf	D	1	4	후보	오버월드
+minecraft:bordure_indented_banner_pattern	D	1	1	후보	오버월드
+minecraft:bow	E	1	1	후보	오버월드
+minecraft:bowl	F	32	64	후보	오버월드
+minecraft:brain_coral	C	2	8	후보	해양/섬세한 손길 확인
+minecraft:brain_coral_block	C	2	8	후보	해양/섬세한 손길 확인
+minecraft:brain_coral_fan	C	2	8	후보	해양/섬세한 손길 확인
+minecraft:bread	E	24	64	후보	오버월드
+minecraft:breeze_rod	C	1	4	후보	시련의 회당/조건 확인
+minecraft:breeze_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:brewer_pottery_sherd	B	1	1	후보	개별 전리품 출처 확인
+minecraft:brewing_stand	C	1	4	후보	오버월드
+minecraft:brick	E	24	64	후보	오버월드
+minecraft:brick_slab	E	24	64	후보	오버월드
+minecraft:brick_stairs	E	24	64	후보	오버월드
+minecraft:brick_wall	E	24	64	후보	오버월드
+minecraft:bricks	E	24	64	후보	오버월드
+minecraft:brittle_ice	C	2	8	검토 필요	오버월드
+minecraft:brown_banner	E	1	4	후보	오버월드
+minecraft:brown_bed	E	1	1	후보	오버월드
+minecraft:brown_bundle	E	1	1	출제 보류	오버월드
+minecraft:brown_candle	D	16	48	후보	오버월드
+minecraft:brown_carpet	E	16	48	후보	오버월드
+minecraft:brown_concrete	D	16	48	후보	오버월드
+minecraft:brown_concrete_powder	D	16	48	후보	오버월드
+minecraft:brown_concrete_slab	D	16	48	후보	오버월드
+minecraft:brown_concrete_stairs	D	16	48	후보	오버월드
+minecraft:brown_cushion	E	1	4	후보	오버월드
+minecraft:brown_dye	E	16	48	후보	오버월드
+minecraft:brown_egg	E	16	16	후보	오버월드
+minecraft:brown_glazed_terracotta	D	16	48	후보	오버월드
+minecraft:brown_harness	D	1	1	후보	오버월드
+minecraft:brown_mushroom	E	24	64	후보	오버월드
+minecraft:brown_mushroom_block	D	4	16	검토 필요	오버월드
+minecraft:brown_shulker_box	B	1	1	출제 보류	엔드 접근/필요 시 엔드 도시
+minecraft:brown_stained_glass	E	16	48	후보	오버월드
+minecraft:brown_stained_glass_pane	E	16	48	후보	오버월드
+minecraft:brown_terracotta	D	16	48	후보	오버월드
+minecraft:brown_wool	E	16	48	후보	오버월드
+minecraft:brown_wool_slab	E	16	48	후보	오버월드
+minecraft:brown_wool_stairs	E	16	48	후보	오버월드
+minecraft:brush	E	1	1	후보	오버월드
+minecraft:bubble_coral	C	2	8	후보	해양/섬세한 손길 확인
+minecraft:bubble_coral_block	C	2	8	후보	해양/섬세한 손길 확인
+minecraft:bubble_coral_fan	C	2	8	후보	해양/섬세한 손길 확인
+minecraft:bucket	E	16	16	후보	오버월드
+minecraft:budding_amethyst	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:bundle	D	1	1	출제 보류	오버월드
+minecraft:buried_ancient_city_map	C	1	1	출제 보류	오버월드
+minecraft:buried_mineshaft_map	C	1	1	출제 보류	오버월드
+minecraft:buried_treasure_map	C	1	1	출제 보류	오버월드
+minecraft:buried_trial_chambers_map	C	1	1	출제 보류	오버월드
+minecraft:burn_pottery_sherd	B	1	1	후보	개별 전리품 출처 확인
+minecraft:bush	F	32	64	후보	오버월드
+minecraft:cactus	E	24	64	후보	오버월드
+minecraft:cactus_flower	D	16	64	후보	오버월드
+minecraft:cake	D	4	16	검토 필요	오버월드
+minecraft:calcite	D	16	64	후보	오버월드
+minecraft:calcite_pillar	D	16	48	후보	오버월드
+minecraft:calcite_slab	D	16	48	후보	오버월드
+minecraft:calcite_stairs	D	16	48	후보	오버월드
+minecraft:calcite_wall	D	16	48	후보	오버월드
+minecraft:calibrated_sculk_sensor	C	2	8	후보	깊은 어둠/고대 도시 확인
+minecraft:camel_husk_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:camel_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:campfire	E	24	64	후보	오버월드
+minecraft:candle	D	16	64	후보	오버월드
+minecraft:carrot	E	24	64	후보	오버월드
+minecraft:carrot_on_a_stick	D	1	1	검토 필요	오버월드
+minecraft:cartography_table	E	1	4	후보	오버월드
+minecraft:carved_pumpkin	D	4	16	검토 필요	오버월드
+minecraft:cat_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:cauldron	D	1	4	후보	오버월드
+minecraft:cave_spider_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:chain_command_block	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:chainmail_boots	D	1	1	후보	오버월드
+minecraft:chainmail_chestplate	D	1	1	후보	오버월드
+minecraft:chainmail_helmet	D	1	1	후보	오버월드
+minecraft:chainmail_leggings	D	1	1	후보	오버월드
+minecraft:charcoal	E	24	64	후보	오버월드
+minecraft:cherry_boat	E	1	1	후보	해당 바이옴/목재 확보
+minecraft:cherry_button	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:cherry_chest_boat	E	1	1	후보	해당 바이옴/목재 확보
+minecraft:cherry_door	E	4	16	후보	해당 바이옴/목재 확보
+minecraft:cherry_fence	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:cherry_fence_gate	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:cherry_hanging_sign	E	4	16	후보	해당 바이옴/목재 확보
+minecraft:cherry_leaves	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:cherry_log	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:cherry_planks	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:cherry_pressure_plate	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:cherry_sapling	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:cherry_shelf	E	4	16	후보	해당 바이옴/목재 확보
+minecraft:cherry_sign	E	16	16	후보	해당 바이옴/목재 확보
+minecraft:cherry_slab	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:cherry_stairs	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:cherry_trapdoor	E	4	16	후보	해당 바이옴/목재 확보
+minecraft:cherry_wood	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:chest	F	1	4	후보	오버월드
+minecraft:chest_minecart	E	1	1	출제 보류	오버월드
+minecraft:chicken	E	8	24	후보	오버월드
+minecraft:chicken_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:chipped_anvil	C	2	8	출제 보류	오버월드
+minecraft:chiseled_bookshelf	E	24	64	후보	오버월드
+minecraft:chiseled_cinnabar	D	8	32	검토 필요	오버월드
+minecraft:chiseled_copper	E	16	48	후보	오버월드
+minecraft:chiseled_deepslate	E	24	64	후보	오버월드
+minecraft:chiseled_nether_bricks	E	24	64	후보	오버월드
+minecraft:chiseled_packed_ice	C	2	16	후보	빙설 바이옴/섬세한 손길
+minecraft:chiseled_polished_blackstone	E	24	64	후보	오버월드
+minecraft:chiseled_quartz_block	D	16	48	후보	오버월드
+minecraft:chiseled_red_sandstone	E	24	64	후보	오버월드
+minecraft:chiseled_resin_bricks	C	2	8	후보	오버월드
+minecraft:chiseled_sandstone	E	24	64	후보	오버월드
+minecraft:chiseled_soulshale	B	1	3	검토 필요	오버월드
+minecraft:chiseled_stone_bricks	E	24	64	후보	오버월드
+minecraft:chiseled_sulfur	D	8	32	검토 필요	오버월드
+minecraft:chiseled_tuff	E	24	64	후보	오버월드
+minecraft:chiseled_tuff_bricks	E	24	64	후보	오버월드
+minecraft:chorus_flower	D	16	32	후보	엔드 접근/필요 시 엔드 도시
+minecraft:chorus_fruit	D	16	32	후보	엔드 접근/필요 시 엔드 도시
+minecraft:chorus_plant	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:cinnabar	D	8	32	검토 필요	오버월드
+minecraft:cinnabar_brick_slab	D	8	32	검토 필요	오버월드
+minecraft:cinnabar_brick_stairs	D	8	32	검토 필요	오버월드
+minecraft:cinnabar_brick_wall	D	8	32	검토 필요	오버월드
+minecraft:cinnabar_bricks	D	8	32	검토 필요	오버월드
+minecraft:cinnabar_slab	D	8	32	검토 필요	오버월드
+minecraft:cinnabar_stairs	D	8	32	검토 필요	오버월드
+minecraft:cinnabar_wall	D	8	32	검토 필요	오버월드
+minecraft:clay	E	24	64	후보	오버월드
+minecraft:clay_ball	E	24	64	후보	오버월드
+minecraft:clock	D	1	4	후보	오버월드
+minecraft:closed_eyeblossom	D	16	64	후보	오버월드
+minecraft:coal	E	24	64	후보	오버월드
+minecraft:coal_block	E	24	64	후보	오버월드
+minecraft:coal_ore	E	24	64	후보	오버월드
+minecraft:coarse_dirt	F	32	64	후보	오버월드
+minecraft:coast_armor_trim_smithing_template	B	1	1	후보	개별 전리품 출처 확인
+minecraft:cobbled_deepslate	E	24	64	후보	오버월드
+minecraft:cobbled_deepslate_slab	E	24	64	후보	오버월드
+minecraft:cobbled_deepslate_stairs	E	24	64	후보	오버월드
+minecraft:cobbled_deepslate_wall	E	24	64	후보	오버월드
+minecraft:cobblestone	F	32	64	후보	오버월드
+minecraft:cobblestone_slab	E	24	64	후보	오버월드
+minecraft:cobblestone_stairs	E	24	64	후보	오버월드
+minecraft:cobblestone_wall	E	24	64	후보	오버월드
+minecraft:cobweb	C	2	8	후보	오버월드
+minecraft:cocoa_beans	D	16	64	후보	오버월드
+minecraft:cod	E	8	24	후보	오버월드
+minecraft:cod_bucket	C	1	1	후보	오버월드
+minecraft:cod_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:command_block	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:command_block_minecart	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:comparator	D	1	4	후보	오버월드
+minecraft:compass	D	1	4	후보	오버월드
+minecraft:composter	F	1	4	후보	오버월드
+minecraft:conduit	B	1	1	후보	오버월드
+minecraft:cooked_beef	E	8	24	후보	오버월드
+minecraft:cooked_chicken	E	8	24	후보	오버월드
+minecraft:cooked_cod	E	8	24	후보	오버월드
+minecraft:cooked_mutton	E	8	24	후보	오버월드
+minecraft:cooked_porkchop	E	8	24	후보	오버월드
+minecraft:cooked_rabbit	E	8	24	후보	오버월드
+minecraft:cooked_salmon	E	8	24	후보	오버월드
+minecraft:cookie	E	24	64	후보	오버월드
+minecraft:copper_axe	E	1	1	후보	오버월드
+minecraft:copper_bars	E	16	48	후보	오버월드
+minecraft:copper_block	D	16	64	후보	오버월드
+minecraft:copper_boots	E	1	1	후보	오버월드
+minecraft:copper_bulb	D	4	16	후보	오버월드
+minecraft:copper_chain	E	16	48	후보	오버월드
+minecraft:copper_chest	D	4	16	출제 보류	오버월드
+minecraft:copper_chestplate	E	1	1	후보	오버월드
+minecraft:copper_door	E	16	48	후보	오버월드
+minecraft:copper_golem_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:copper_golem_statue	D	4	16	후보	오버월드
+minecraft:copper_grate	E	16	48	후보	오버월드
+minecraft:copper_helmet	E	1	1	후보	오버월드
+minecraft:copper_hoe	E	1	1	후보	오버월드
+minecraft:copper_horse_armor	E	1	1	검토 필요	오버월드
+minecraft:copper_ingot	E	24	64	후보	오버월드
+minecraft:copper_lantern	E	16	48	후보	오버월드
+minecraft:copper_leggings	E	1	1	후보	오버월드
+minecraft:copper_nautilus_armor	E	1	1	검토 필요	오버월드
+minecraft:copper_nugget	E	24	64	후보	오버월드
+minecraft:copper_ore	E	24	64	후보	오버월드
+minecraft:copper_pickaxe	E	1	1	후보	오버월드
+minecraft:copper_shovel	E	1	1	후보	오버월드
+minecraft:copper_spear	E	1	1	후보	오버월드
+minecraft:copper_sword	E	1	1	후보	오버월드
+minecraft:copper_torch	E	16	48	후보	오버월드
+minecraft:copper_trapdoor	E	16	48	후보	오버월드
+minecraft:cornflower	D	16	64	후보	오버월드
+minecraft:cow_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:cracked_deepslate_bricks	D	16	48	후보	오버월드
+minecraft:cracked_deepslate_tiles	D	16	48	후보	오버월드
+minecraft:cracked_nether_bricks	D	16	48	후보	오버월드
+minecraft:cracked_polished_blackstone_bricks	D	16	48	후보	오버월드
+minecraft:cracked_stone_bricks	D	16	48	후보	오버월드
+minecraft:crafter	D	1	4	후보	오버월드
+minecraft:crafting_table	F	1	4	후보	오버월드
+minecraft:creaking_heart	C	2	8	후보	오버월드
+minecraft:creaking_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:creeper_banner_pattern	B	1	3	후보	오버월드
+minecraft:creeper_head	B	1	1	후보	오버월드
+minecraft:creeper_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:crimson_button	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:crimson_door	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:crimson_fence	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:crimson_fence_gate	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:crimson_fungus	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:crimson_hanging_sign	D	16	16	후보	네더 접근/획득 경로 확인
+minecraft:crimson_hyphae	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:crimson_nylium	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:crimson_planks	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:crimson_pressure_plate	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:crimson_roots	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:crimson_shelf	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:crimson_sign	D	16	16	후보	네더 접근/획득 경로 확인
+minecraft:crimson_slab	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:crimson_stairs	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:crimson_stem	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:crimson_trapdoor	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:crossbow	D	1	1	후보	오버월드
+minecraft:crying_obsidian	C	2	8	후보	네더 접근/획득 경로 확인
+minecraft:cut_copper	E	16	48	후보	오버월드
+minecraft:cut_copper_slab	E	16	48	후보	오버월드
+minecraft:cut_copper_stairs	E	16	48	후보	오버월드
+minecraft:cut_red_sandstone	E	24	64	후보	오버월드
+minecraft:cut_red_sandstone_slab	E	24	64	후보	오버월드
+minecraft:cut_sandstone	E	24	64	후보	오버월드
+minecraft:cut_sandstone_slab	E	24	64	후보	오버월드
+minecraft:cyan_banner	E	1	4	후보	오버월드
+minecraft:cyan_bed	E	1	1	후보	오버월드
+minecraft:cyan_bundle	E	1	1	출제 보류	오버월드
+minecraft:cyan_candle	D	16	48	후보	오버월드
+minecraft:cyan_carpet	E	16	48	후보	오버월드
+minecraft:cyan_concrete	D	16	48	후보	오버월드
+minecraft:cyan_concrete_powder	D	16	48	후보	오버월드
+minecraft:cyan_concrete_slab	D	16	48	후보	오버월드
+minecraft:cyan_concrete_stairs	D	16	48	후보	오버월드
+minecraft:cyan_cushion	E	1	4	후보	오버월드
+minecraft:cyan_dye	E	16	48	후보	오버월드
+minecraft:cyan_glazed_terracotta	D	16	48	후보	오버월드
+minecraft:cyan_harness	D	1	1	후보	오버월드
+minecraft:cyan_shulker_box	B	1	1	출제 보류	엔드 접근/필요 시 엔드 도시
+minecraft:cyan_stained_glass	E	16	48	후보	오버월드
+minecraft:cyan_stained_glass_pane	E	16	48	후보	오버월드
+minecraft:cyan_terracotta	D	16	48	후보	오버월드
+minecraft:cyan_wool	E	16	48	후보	오버월드
+minecraft:cyan_wool_slab	E	16	48	후보	오버월드
+minecraft:cyan_wool_stairs	E	16	48	후보	오버월드
+minecraft:damaged_anvil	C	2	8	출제 보류	오버월드
+minecraft:dandelion	F	32	64	후보	오버월드
+minecraft:danger_pottery_sherd	B	1	1	후보	개별 전리품 출처 확인
+minecraft:dark_oak_boat	E	1	1	후보	해당 바이옴/목재 확보
+minecraft:dark_oak_button	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:dark_oak_chest_boat	E	1	1	후보	해당 바이옴/목재 확보
+minecraft:dark_oak_door	E	4	16	후보	해당 바이옴/목재 확보
+minecraft:dark_oak_fence	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:dark_oak_fence_gate	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:dark_oak_hanging_sign	E	4	16	후보	해당 바이옴/목재 확보
+minecraft:dark_oak_leaves	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:dark_oak_log	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:dark_oak_planks	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:dark_oak_pressure_plate	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:dark_oak_sapling	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:dark_oak_shelf	E	4	16	후보	해당 바이옴/목재 확보
+minecraft:dark_oak_sign	E	16	16	후보	해당 바이옴/목재 확보
+minecraft:dark_oak_slab	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:dark_oak_stairs	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:dark_oak_trapdoor	E	4	16	후보	해당 바이옴/목재 확보
+minecraft:dark_oak_wood	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:dark_prismarine	C	2	8	후보	해양/섬세한 손길 확인
+minecraft:dark_prismarine_slab	C	2	8	후보	해양/섬세한 손길 확인
+minecraft:dark_prismarine_stairs	C	2	8	후보	해양/섬세한 손길 확인
+minecraft:daylight_detector	D	16	64	후보	오버월드
+minecraft:dead_brain_coral	C	2	8	후보	해양/섬세한 손길 확인
+minecraft:dead_brain_coral_block	C	2	8	후보	해양/섬세한 손길 확인
+minecraft:dead_brain_coral_fan	C	2	8	후보	해양/섬세한 손길 확인
+minecraft:dead_bubble_coral	C	2	8	후보	해양/섬세한 손길 확인
+minecraft:dead_bubble_coral_block	C	2	8	후보	해양/섬세한 손길 확인
+minecraft:dead_bubble_coral_fan	C	2	8	후보	해양/섬세한 손길 확인
+minecraft:dead_bush	F	32	64	후보	오버월드
+minecraft:dead_fire_coral	C	2	8	후보	해양/섬세한 손길 확인
+minecraft:dead_fire_coral_block	C	2	8	후보	해양/섬세한 손길 확인
+minecraft:dead_fire_coral_fan	C	2	8	후보	해양/섬세한 손길 확인
+minecraft:dead_horn_coral	C	2	8	후보	해양/섬세한 손길 확인
+minecraft:dead_horn_coral_block	C	2	8	후보	해양/섬세한 손길 확인
+minecraft:dead_horn_coral_fan	C	2	8	후보	해양/섬세한 손길 확인
+minecraft:dead_tube_coral	C	2	8	후보	해양/섬세한 손길 확인
+minecraft:dead_tube_coral_block	C	2	8	후보	해양/섬세한 손길 확인
+minecraft:dead_tube_coral_fan	C	2	8	후보	해양/섬세한 손길 확인
+minecraft:debug_stick	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:decorated_pot	D	16	64	출제 보류	오버월드
+minecraft:deepslate	E	24	64	후보	오버월드
+minecraft:deepslate_brick_slab	E	24	64	후보	오버월드
+minecraft:deepslate_brick_stairs	E	24	64	후보	오버월드
+minecraft:deepslate_brick_wall	E	24	64	후보	오버월드
+minecraft:deepslate_bricks	E	24	64	후보	오버월드
+minecraft:deepslate_coal_ore	C	1	4	후보	섬세한 손길
+minecraft:deepslate_copper_ore	D	4	16	후보	섬세한 손길
+minecraft:deepslate_diamond_ore	C	1	4	후보	섬세한 손길
+minecraft:deepslate_emerald_ore	C	1	4	후보	섬세한 손길
+minecraft:deepslate_gold_ore	D	4	16	후보	섬세한 손길
+minecraft:deepslate_iron_ore	D	4	16	후보	섬세한 손길
+minecraft:deepslate_lapis_ore	D	4	16	후보	섬세한 손길
+minecraft:deepslate_redstone_ore	D	4	16	후보	섬세한 손길
+minecraft:deepslate_tile_slab	D	16	48	후보	오버월드
+minecraft:deepslate_tile_stairs	D	16	48	후보	오버월드
+minecraft:deepslate_tile_wall	D	16	48	후보	오버월드
+minecraft:deepslate_tiles	D	16	48	후보	오버월드
+minecraft:desert_pyramid_map	C	1	1	출제 보류	오버월드
+minecraft:desert_village_map	C	1	1	출제 보류	오버월드
+minecraft:detector_rail	D	16	64	후보	오버월드
+minecraft:diamond	C	1	4	후보	오버월드
+minecraft:diamond_axe	C	1	1	후보	오버월드
+minecraft:diamond_block	B	1	1	후보	오버월드
+minecraft:diamond_boots	C	1	1	후보	오버월드
+minecraft:diamond_chestplate	C	1	1	후보	오버월드
+minecraft:diamond_helmet	C	1	1	후보	오버월드
+minecraft:diamond_hoe	C	1	1	후보	오버월드
+minecraft:diamond_horse_armor	C	1	1	검토 필요	오버월드
+minecraft:diamond_leggings	C	1	1	후보	오버월드
+minecraft:diamond_nautilus_armor	C	1	1	검토 필요	오버월드
+minecraft:diamond_ore	C	1	4	후보	섬세한 손길
+minecraft:diamond_pickaxe	C	1	1	후보	오버월드
+minecraft:diamond_shovel	C	1	1	후보	오버월드
+minecraft:diamond_spear	C	1	1	후보	오버월드
+minecraft:diamond_sword	C	1	1	후보	오버월드
+minecraft:diorite	E	24	64	후보	오버월드
+minecraft:diorite_slab	E	24	64	후보	오버월드
+minecraft:diorite_stairs	E	24	64	후보	오버월드
+minecraft:diorite_wall	E	24	64	후보	오버월드
+minecraft:dirt	F	32	64	후보	오버월드
+minecraft:dirt_path	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:disc_fragment_5	B	1	3	후보	오버월드
+minecraft:dispenser	D	1	4	후보	오버월드
+minecraft:dolphin_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:donkey_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:dragon_breath	C	1	4	후보	엔드 접근/필요 시 엔드 도시
+minecraft:dragon_egg	A	1	1	출제 보류	엔드 보스
+minecraft:dragon_head	A	1	1	후보	엔드 접근/필요 시 엔드 도시
+minecraft:dried_ghast	C	2	8	후보	오버월드
+minecraft:dried_kelp	E	24	64	후보	오버월드
+minecraft:dried_kelp_block	E	24	64	후보	오버월드
+minecraft:dripstone_block	D	16	64	후보	오버월드
+minecraft:dropper	D	1	4	후보	오버월드
+minecraft:drowned_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:dune_armor_trim_smithing_template	B	1	1	후보	개별 전리품 출처 확인
+minecraft:echo_shard	B	1	3	후보	깊은 어둠/고대 도시 확인
+minecraft:egg	E	16	16	후보	오버월드
+minecraft:elder_guardian_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:elytra	A	1	1	후보	엔드 접근/필요 시 엔드 도시
+minecraft:emerald	D	4	16	후보	오버월드
+minecraft:emerald_block	D	1	4	후보	오버월드
+minecraft:emerald_ore	D	16	64	후보	오버월드
+minecraft:enchanted_book	C	1	1	출제 보류	오버월드
+minecraft:enchanted_golden_apple	A	1	1	후보	오버월드
+minecraft:enchanting_table	C	1	4	후보	오버월드
+minecraft:end_crystal	C	1	4	후보	오버월드
+minecraft:end_portal_frame	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:end_rod	C	2	8	후보	엔드 접근/필요 시 엔드 도시
+minecraft:end_stone	D	16	32	후보	엔드 접근/필요 시 엔드 도시
+minecraft:end_stone_brick_slab	D	16	32	후보	엔드 접근/필요 시 엔드 도시
+minecraft:end_stone_brick_stairs	D	16	32	후보	엔드 접근/필요 시 엔드 도시
+minecraft:end_stone_brick_wall	D	16	32	후보	엔드 접근/필요 시 엔드 도시
+minecraft:end_stone_bricks	D	16	32	후보	엔드 접근/필요 시 엔드 도시
+minecraft:ender_chest	C	1	4	후보	오버월드
+minecraft:ender_dragon_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:ender_eye	C	1	4	후보	오버월드
+minecraft:ender_pearl	D	16	16	후보	오버월드
+minecraft:enderman_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:endermite_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:evoker_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:experience_bottle	C	2	8	후보	오버월드
+minecraft:explorer_pottery_sherd	B	1	1	후보	개별 전리품 출처 확인
+minecraft:exposed_chiseled_copper	D	4	16	후보	오버월드
+minecraft:exposed_copper	D	4	16	후보	오버월드
+minecraft:exposed_copper_bars	D	4	16	후보	오버월드
+minecraft:exposed_copper_bulb	D	4	16	후보	오버월드
+minecraft:exposed_copper_chain	D	4	16	후보	오버월드
+minecraft:exposed_copper_chest	D	4	16	후보	오버월드
+minecraft:exposed_copper_door	D	4	16	후보	오버월드
+minecraft:exposed_copper_golem_statue	D	4	16	후보	오버월드
+minecraft:exposed_copper_grate	D	4	16	후보	오버월드
+minecraft:exposed_copper_lantern	D	4	16	후보	오버월드
+minecraft:exposed_copper_trapdoor	D	4	16	후보	오버월드
+minecraft:exposed_cut_copper	D	4	16	후보	오버월드
+minecraft:exposed_cut_copper_slab	D	4	16	후보	오버월드
+minecraft:exposed_cut_copper_stairs	D	4	16	후보	오버월드
+minecraft:exposed_lightning_rod	D	4	16	후보	오버월드
+minecraft:eye_armor_trim_smithing_template	B	1	1	후보	개별 전리품 출처 확인
+minecraft:farmland	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:feather	E	8	24	후보	오버월드
+minecraft:fermented_spider_eye	D	16	64	후보	오버월드
+minecraft:fern	F	32	64	후보	오버월드
+minecraft:field_masoned_banner_pattern	D	1	1	후보	오버월드
+minecraft:filled_map	C	1	1	출제 보류	오버월드
+minecraft:fire_charge	D	16	64	후보	오버월드
+minecraft:fire_coral	C	2	8	후보	해양/섬세한 손길 확인
+minecraft:fire_coral_block	C	2	8	후보	해양/섬세한 손길 확인
+minecraft:fire_coral_fan	C	2	8	후보	해양/섬세한 손길 확인
+minecraft:firefly_bush	D	16	64	후보	오버월드
+minecraft:firework_rocket	D	16	64	출제 보류	오버월드
+minecraft:firework_star	D	16	64	출제 보류	오버월드
+minecraft:fishing_rod	E	1	1	후보	오버월드
+minecraft:fletching_table	E	1	4	후보	오버월드
+minecraft:flint	E	24	64	후보	오버월드
+minecraft:flint_and_steel	E	1	1	후보	오버월드
+minecraft:flow_armor_trim_smithing_template	B	1	1	후보	개별 전리품 출처 확인
+minecraft:flow_banner_pattern	B	1	3	후보	시련의 회당/조건 확인
+minecraft:flow_pottery_sherd	B	1	1	후보	개별 전리품 출처 확인
+minecraft:flower_banner_pattern	D	1	1	후보	오버월드
+minecraft:flower_pot	E	24	64	후보	오버월드
+minecraft:flowering_azalea	D	16	64	후보	오버월드
+minecraft:flowering_azalea_leaves	D	16	64	후보	오버월드
+minecraft:fox_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:friend_pottery_sherd	B	1	1	후보	개별 전리품 출처 확인
+minecraft:frog_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:frogspawn	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:frostbite_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:furnace	F	1	4	후보	오버월드
+minecraft:furnace_minecart	E	1	1	후보	오버월드
+minecraft:ghast_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:ghast_tear	C	1	4	후보	네더 접근/획득 경로 확인
+minecraft:gilded_blackstone	D	4	16	검토 필요	네더 접근/획득 경로 확인
+minecraft:glass	E	24	64	후보	오버월드
+minecraft:glass_bottle	E	24	64	후보	오버월드
+minecraft:glass_pane	E	24	64	후보	오버월드
+minecraft:glistering_melon_slice	D	16	64	후보	오버월드
+minecraft:globe_banner_pattern	D	1	1	후보	오버월드
+minecraft:glow_berries	D	16	64	후보	오버월드
+minecraft:glow_ink_sac	D	4	16	후보	오버월드
+minecraft:glow_item_frame	D	16	64	후보	오버월드
+minecraft:glow_lichen	D	16	64	후보	오버월드
+minecraft:glow_squid_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:glowstone	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:glowstone_dust	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:goat_horn	C	1	1	후보	오버월드
+minecraft:goat_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:gold_block	D	1	4	후보	오버월드
+minecraft:gold_ingot	D	4	16	후보	오버월드
+minecraft:gold_nugget	D	16	64	후보	오버월드
+minecraft:gold_ore	D	4	16	후보	섬세한 손길
+minecraft:golden_apple	C	1	4	후보	오버월드
+minecraft:golden_axe	D	1	1	후보	오버월드
+minecraft:golden_boots	D	1	1	후보	오버월드
+minecraft:golden_carrot	D	16	64	후보	오버월드
+minecraft:golden_chestplate	D	1	1	후보	오버월드
+minecraft:golden_dandelion	D	4	16	검토 필요	오버월드
+minecraft:golden_helmet	D	1	1	후보	오버월드
+minecraft:golden_hoe	D	1	1	후보	오버월드
+minecraft:golden_horse_armor	D	1	1	검토 필요	오버월드
+minecraft:golden_leggings	D	1	1	후보	오버월드
+minecraft:golden_nautilus_armor	D	1	1	검토 필요	오버월드
+minecraft:golden_pickaxe	D	1	1	후보	오버월드
+minecraft:golden_shovel	D	1	1	후보	오버월드
+minecraft:golden_spear	D	1	1	후보	오버월드
+minecraft:golden_sword	D	1	1	후보	오버월드
+minecraft:granite	E	24	64	후보	오버월드
+minecraft:granite_slab	E	24	64	후보	오버월드
+minecraft:granite_stairs	E	24	64	후보	오버월드
+minecraft:granite_wall	E	24	64	후보	오버월드
+minecraft:grass_block	D	16	64	후보	오버월드
+minecraft:gravel	F	32	64	후보	오버월드
+minecraft:gray_banner	E	1	4	후보	오버월드
+minecraft:gray_bed	E	1	1	후보	오버월드
+minecraft:gray_bundle	E	1	1	출제 보류	오버월드
+minecraft:gray_candle	D	16	48	후보	오버월드
+minecraft:gray_carpet	E	16	48	후보	오버월드
+minecraft:gray_concrete	D	16	48	후보	오버월드
+minecraft:gray_concrete_powder	D	16	48	후보	오버월드
+minecraft:gray_concrete_slab	D	16	48	후보	오버월드
+minecraft:gray_concrete_stairs	D	16	48	후보	오버월드
+minecraft:gray_cushion	E	1	4	후보	오버월드
+minecraft:gray_dye	E	16	48	후보	오버월드
+minecraft:gray_glazed_terracotta	D	16	48	후보	오버월드
+minecraft:gray_harness	D	1	1	후보	오버월드
+minecraft:gray_shulker_box	B	1	1	출제 보류	엔드 접근/필요 시 엔드 도시
+minecraft:gray_stained_glass	E	16	48	후보	오버월드
+minecraft:gray_stained_glass_pane	E	16	48	후보	오버월드
+minecraft:gray_terracotta	D	16	48	후보	오버월드
+minecraft:gray_wool	E	16	48	후보	오버월드
+minecraft:gray_wool_slab	E	16	48	후보	오버월드
+minecraft:gray_wool_stairs	E	16	48	후보	오버월드
+minecraft:green_banner	E	1	4	후보	오버월드
+minecraft:green_bed	E	1	1	후보	오버월드
+minecraft:green_bundle	E	1	1	출제 보류	오버월드
+minecraft:green_candle	D	16	48	후보	오버월드
+minecraft:green_carpet	E	16	48	후보	오버월드
+minecraft:green_concrete	D	16	48	후보	오버월드
+minecraft:green_concrete_powder	D	16	48	후보	오버월드
+minecraft:green_concrete_slab	D	16	48	후보	오버월드
+minecraft:green_concrete_stairs	D	16	48	후보	오버월드
+minecraft:green_cushion	E	1	4	후보	오버월드
+minecraft:green_dye	E	16	48	후보	오버월드
+minecraft:green_glazed_terracotta	D	16	48	후보	오버월드
+minecraft:green_harness	D	1	1	후보	오버월드
+minecraft:green_shulker_box	B	1	1	출제 보류	엔드 접근/필요 시 엔드 도시
+minecraft:green_stained_glass	E	16	48	후보	오버월드
+minecraft:green_stained_glass_pane	E	16	48	후보	오버월드
+minecraft:green_terracotta	D	16	48	후보	오버월드
+minecraft:green_wool	E	16	48	후보	오버월드
+minecraft:green_wool_slab	E	16	48	후보	오버월드
+minecraft:green_wool_stairs	E	16	48	후보	오버월드
+minecraft:grindstone	E	1	4	후보	오버월드
+minecraft:guardian_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:gunpowder	D	4	16	후보	오버월드
+minecraft:guster_banner_pattern	B	1	3	후보	시련의 회당/조건 확인
+minecraft:guster_pottery_sherd	B	1	1	후보	개별 전리품 출처 확인
+minecraft:hanging_roots	D	16	64	후보	오버월드
+minecraft:happy_ghast_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:hay_block	E	24	64	후보	오버월드
+minecraft:heart_of_the_sea	B	1	1	후보	오버월드
+minecraft:heart_pottery_sherd	B	1	1	후보	개별 전리품 출처 확인
+minecraft:heartbreak_pottery_sherd	B	1	1	후보	개별 전리품 출처 확인
+minecraft:heavy_core	A	1	1	후보	시련의 회당/조건 확인
+minecraft:heavy_weighted_pressure_plate	D	4	16	검토 필요	오버월드
+minecraft:hoglin_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:honey_block	C	1	4	후보	오버월드
+minecraft:honey_bottle	C	2	8	후보	오버월드
+minecraft:honeycomb	D	4	16	후보	오버월드
+minecraft:honeycomb_block	C	2	8	후보	오버월드
+minecraft:hopper	D	1	4	후보	오버월드
+minecraft:hopper_minecart	D	1	1	출제 보류	오버월드
+minecraft:horn_coral	C	2	8	후보	해양/섬세한 손길 확인
+minecraft:horn_coral_block	C	2	8	후보	해양/섬세한 손길 확인
+minecraft:horn_coral_fan	C	2	8	후보	해양/섬세한 손길 확인
+minecraft:horse_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:host_armor_trim_smithing_template	B	1	1	후보	개별 전리품 출처 확인
+minecraft:howl_pottery_sherd	B	1	1	후보	개별 전리품 출처 확인
+minecraft:husk_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:ice	D	16	64	후보	오버월드
+minecraft:ice_ball	C	1	4	검토 필요	오버월드
+minecraft:ice_crystal	C	1	4	검토 필요	오버월드
+minecraft:icicle	D	16	64	검토 필요	오버월드
+minecraft:infested_chiseled_stone_bricks	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:infested_cobblestone	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:infested_cracked_stone_bricks	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:infested_deepslate	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:infested_mossy_stone_bricks	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:infested_stone	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:infested_stone_bricks	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:ink_sac	E	4	16	후보	오버월드
+minecraft:iron_axe	D	1	1	후보	오버월드
+minecraft:iron_bars	D	4	16	검토 필요	오버월드
+minecraft:iron_block	D	1	4	후보	오버월드
+minecraft:iron_boots	D	1	1	후보	오버월드
+minecraft:iron_chain	D	4	16	검토 필요	오버월드
+minecraft:iron_chestplate	D	1	1	후보	오버월드
+minecraft:iron_door	D	4	16	검토 필요	오버월드
+minecraft:iron_golem_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:iron_helmet	D	1	1	후보	오버월드
+minecraft:iron_hoe	D	1	1	후보	오버월드
+minecraft:iron_horse_armor	D	1	1	검토 필요	오버월드
+minecraft:iron_ingot	E	24	64	후보	오버월드
+minecraft:iron_leggings	D	1	1	후보	오버월드
+minecraft:iron_nautilus_armor	D	1	1	검토 필요	오버월드
+minecraft:iron_nugget	E	24	64	후보	오버월드
+minecraft:iron_ore	E	24	64	후보	오버월드
+minecraft:iron_pickaxe	D	1	1	후보	오버월드
+minecraft:iron_shovel	D	1	1	후보	오버월드
+minecraft:iron_spear	D	1	1	후보	오버월드
+minecraft:iron_sword	D	1	1	후보	오버월드
+minecraft:iron_trapdoor	D	4	16	검토 필요	오버월드
+minecraft:item_frame	E	24	64	후보	오버월드
+minecraft:jack_o_lantern	D	4	16	검토 필요	오버월드
+minecraft:jigsaw	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:jukebox	D	4	16	검토 필요	오버월드
+minecraft:jungle_boat	E	1	1	후보	해당 바이옴/목재 확보
+minecraft:jungle_button	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:jungle_chest_boat	E	1	1	후보	해당 바이옴/목재 확보
+minecraft:jungle_door	E	4	16	후보	해당 바이옴/목재 확보
+minecraft:jungle_fence	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:jungle_fence_gate	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:jungle_hanging_sign	E	4	16	후보	해당 바이옴/목재 확보
+minecraft:jungle_leaves	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:jungle_log	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:jungle_planks	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:jungle_pressure_plate	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:jungle_pyramid_map	E	24	48	출제 보류	해당 바이옴/목재 확보
+minecraft:jungle_sapling	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:jungle_shelf	E	4	16	후보	해당 바이옴/목재 확보
+minecraft:jungle_sign	E	16	16	후보	해당 바이옴/목재 확보
+minecraft:jungle_slab	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:jungle_stairs	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:jungle_trapdoor	E	4	16	후보	해당 바이옴/목재 확보
+minecraft:jungle_wood	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:kelp	E	24	64	후보	오버월드
+minecraft:knowledge_book	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:ladder	F	32	64	후보	오버월드
+minecraft:lantern	D	16	64	후보	오버월드
+minecraft:lapis_block	D	16	64	후보	오버월드
+minecraft:lapis_lazuli	D	16	64	후보	오버월드
+minecraft:lapis_ore	D	16	64	후보	오버월드
+minecraft:large_amethyst_bud	C	2	8	후보	오버월드
+minecraft:large_fern	F	32	64	후보	오버월드
+minecraft:lava_bucket	D	1	1	후보	오버월드
+minecraft:lead	E	24	64	후보	오버월드
+minecraft:leaf_litter	F	32	64	후보	오버월드
+minecraft:leather	E	4	16	후보	오버월드
+minecraft:leather_boots	E	1	1	후보	오버월드
+minecraft:leather_chestplate	E	1	1	후보	오버월드
+minecraft:leather_helmet	E	1	1	후보	오버월드
+minecraft:leather_horse_armor	D	1	1	검토 필요	오버월드
+minecraft:leather_leggings	E	1	1	후보	오버월드
+minecraft:lectern	D	4	16	검토 필요	오버월드
+minecraft:lever	E	24	64	후보	오버월드
+minecraft:light	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:light_blue_banner	E	1	4	후보	오버월드
+minecraft:light_blue_bed	E	1	1	후보	오버월드
+minecraft:light_blue_bundle	E	1	1	출제 보류	오버월드
+minecraft:light_blue_candle	D	16	48	후보	오버월드
+minecraft:light_blue_carpet	E	16	48	후보	오버월드
+minecraft:light_blue_concrete	D	16	48	후보	오버월드
+minecraft:light_blue_concrete_powder	D	16	48	후보	오버월드
+minecraft:light_blue_concrete_slab	D	16	48	후보	오버월드
+minecraft:light_blue_concrete_stairs	D	16	48	후보	오버월드
+minecraft:light_blue_cushion	E	1	4	후보	오버월드
+minecraft:light_blue_dye	E	16	48	후보	오버월드
+minecraft:light_blue_glazed_terracotta	D	16	48	후보	오버월드
+minecraft:light_blue_harness	D	1	1	후보	오버월드
+minecraft:light_blue_shulker_box	B	1	1	출제 보류	엔드 접근/필요 시 엔드 도시
+minecraft:light_blue_stained_glass	E	16	48	후보	오버월드
+minecraft:light_blue_stained_glass_pane	E	16	48	후보	오버월드
+minecraft:light_blue_terracotta	D	16	48	후보	오버월드
+minecraft:light_blue_wool	E	16	48	후보	오버월드
+minecraft:light_blue_wool_slab	E	16	48	후보	오버월드
+minecraft:light_blue_wool_stairs	E	16	48	후보	오버월드
+minecraft:light_gray_banner	E	1	4	후보	오버월드
+minecraft:light_gray_bed	E	1	1	후보	오버월드
+minecraft:light_gray_bundle	E	1	1	출제 보류	오버월드
+minecraft:light_gray_candle	D	16	48	후보	오버월드
+minecraft:light_gray_carpet	E	16	48	후보	오버월드
+minecraft:light_gray_concrete	D	16	48	후보	오버월드
+minecraft:light_gray_concrete_powder	D	16	48	후보	오버월드
+minecraft:light_gray_concrete_slab	D	16	48	후보	오버월드
+minecraft:light_gray_concrete_stairs	D	16	48	후보	오버월드
+minecraft:light_gray_cushion	E	1	4	후보	오버월드
+minecraft:light_gray_dye	E	16	48	후보	오버월드
+minecraft:light_gray_glazed_terracotta	D	16	48	후보	오버월드
+minecraft:light_gray_harness	D	1	1	후보	오버월드
+minecraft:light_gray_shulker_box	B	1	1	출제 보류	엔드 접근/필요 시 엔드 도시
+minecraft:light_gray_stained_glass	E	16	48	후보	오버월드
+minecraft:light_gray_stained_glass_pane	E	16	48	후보	오버월드
+minecraft:light_gray_terracotta	D	16	48	후보	오버월드
+minecraft:light_gray_wool	E	16	48	후보	오버월드
+minecraft:light_gray_wool_slab	E	16	48	후보	오버월드
+minecraft:light_gray_wool_stairs	E	16	48	후보	오버월드
+minecraft:light_weighted_pressure_plate	D	4	16	검토 필요	오버월드
+minecraft:lightning_rod	E	16	48	후보	오버월드
+minecraft:lilac	D	16	64	후보	오버월드
+minecraft:lily_of_the_valley	D	16	64	후보	오버월드
+minecraft:lily_pad	D	16	64	후보	오버월드
+minecraft:lime_banner	E	1	4	후보	오버월드
+minecraft:lime_bed	E	1	1	후보	오버월드
+minecraft:lime_bundle	E	1	1	출제 보류	오버월드
+minecraft:lime_candle	D	16	48	후보	오버월드
+minecraft:lime_carpet	E	16	48	후보	오버월드
+minecraft:lime_concrete	D	16	48	후보	오버월드
+minecraft:lime_concrete_powder	D	16	48	후보	오버월드
+minecraft:lime_concrete_slab	D	16	48	후보	오버월드
+minecraft:lime_concrete_stairs	D	16	48	후보	오버월드
+minecraft:lime_cushion	E	1	4	후보	오버월드
+minecraft:lime_dye	E	16	48	후보	오버월드
+minecraft:lime_glazed_terracotta	D	16	48	후보	오버월드
+minecraft:lime_harness	D	1	1	후보	오버월드
+minecraft:lime_shulker_box	B	1	1	출제 보류	엔드 접근/필요 시 엔드 도시
+minecraft:lime_stained_glass	E	16	48	후보	오버월드
+minecraft:lime_stained_glass_pane	E	16	48	후보	오버월드
+minecraft:lime_terracotta	D	16	48	후보	오버월드
+minecraft:lime_wool	E	16	48	후보	오버월드
+minecraft:lime_wool_slab	E	16	48	후보	오버월드
+minecraft:lime_wool_stairs	E	16	48	후보	오버월드
+minecraft:lingering_potion	C	1	1	출제 보류	오버월드
+minecraft:llama_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:lodestone	C	1	4	후보	오버월드
+minecraft:loom	E	1	4	후보	오버월드
+minecraft:mace	A	1	1	후보	시련의 회당/조건 확인
+minecraft:magenta_banner	E	1	4	후보	오버월드
+minecraft:magenta_bed	E	1	1	후보	오버월드
+minecraft:magenta_bundle	E	1	1	출제 보류	오버월드
+minecraft:magenta_candle	D	16	48	후보	오버월드
+minecraft:magenta_carpet	E	16	48	후보	오버월드
+minecraft:magenta_concrete	D	16	48	후보	오버월드
+minecraft:magenta_concrete_powder	D	16	48	후보	오버월드
+minecraft:magenta_concrete_slab	D	16	48	후보	오버월드
+minecraft:magenta_concrete_stairs	D	16	48	후보	오버월드
+minecraft:magenta_cushion	E	1	4	후보	오버월드
+minecraft:magenta_dye	E	16	48	후보	오버월드
+minecraft:magenta_glazed_terracotta	D	16	48	후보	오버월드
+minecraft:magenta_harness	D	1	1	후보	오버월드
+minecraft:magenta_shulker_box	B	1	1	출제 보류	엔드 접근/필요 시 엔드 도시
+minecraft:magenta_stained_glass	E	16	48	후보	오버월드
+minecraft:magenta_stained_glass_pane	E	16	48	후보	오버월드
+minecraft:magenta_terracotta	D	16	48	후보	오버월드
+minecraft:magenta_wool	E	16	48	후보	오버월드
+minecraft:magenta_wool_slab	E	16	48	후보	오버월드
+minecraft:magenta_wool_stairs	E	16	48	후보	오버월드
+minecraft:magma_block	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:magma_cream	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:magma_cube_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:mangrove_boat	E	1	1	후보	해당 바이옴/목재 확보
+minecraft:mangrove_button	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:mangrove_chest_boat	E	1	1	후보	해당 바이옴/목재 확보
+minecraft:mangrove_door	E	4	16	후보	해당 바이옴/목재 확보
+minecraft:mangrove_fence	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:mangrove_fence_gate	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:mangrove_hanging_sign	E	4	16	후보	해당 바이옴/목재 확보
+minecraft:mangrove_leaves	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:mangrove_log	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:mangrove_planks	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:mangrove_pressure_plate	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:mangrove_propagule	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:mangrove_roots	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:mangrove_shelf	E	4	16	후보	해당 바이옴/목재 확보
+minecraft:mangrove_sign	E	16	16	후보	해당 바이옴/목재 확보
+minecraft:mangrove_slab	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:mangrove_stairs	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:mangrove_trapdoor	E	4	16	후보	해당 바이옴/목재 확보
+minecraft:mangrove_wood	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:map	D	16	64	후보	오버월드
+minecraft:medium_amethyst_bud	C	2	8	후보	오버월드
+minecraft:melon	E	24	64	후보	오버월드
+minecraft:melon_seeds	F	32	64	후보	오버월드
+minecraft:melon_slice	E	24	64	후보	오버월드
+minecraft:milk_bucket	E	1	1	후보	오버월드
+minecraft:minecart	E	1	1	후보	오버월드
+minecraft:miner_pottery_sherd	B	1	1	후보	개별 전리품 출처 확인
+minecraft:mojang_banner_pattern	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:mooshroom_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:moss_block	D	16	64	후보	오버월드
+minecraft:moss_carpet	D	16	64	후보	오버월드
+minecraft:mossy_cobblestone	D	16	48	후보	오버월드
+minecraft:mossy_cobblestone_slab	D	16	48	후보	오버월드
+minecraft:mossy_cobblestone_stairs	D	16	48	후보	오버월드
+minecraft:mossy_cobblestone_wall	D	16	48	후보	오버월드
+minecraft:mossy_stone_brick_slab	D	16	48	후보	오버월드
+minecraft:mossy_stone_brick_stairs	D	16	48	후보	오버월드
+minecraft:mossy_stone_brick_wall	D	16	48	후보	오버월드
+minecraft:mossy_stone_bricks	D	16	48	후보	오버월드
+minecraft:mourner_pottery_sherd	B	1	1	후보	개별 전리품 출처 확인
+minecraft:mud	D	16	64	후보	오버월드
+minecraft:mud_brick_slab	D	16	48	후보	오버월드
+minecraft:mud_brick_stairs	D	16	48	후보	오버월드
+minecraft:mud_brick_wall	D	16	48	후보	오버월드
+minecraft:mud_bricks	D	16	48	후보	오버월드
+minecraft:muddy_mangrove_roots	D	16	64	후보	오버월드
+minecraft:mule_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:mushroom_stem	D	4	16	검토 필요	오버월드
+minecraft:mushroom_stew	E	1	1	후보	오버월드
+minecraft:music_disc_11	B	1	1	후보	개별 전리품 출처 확인
+minecraft:music_disc_13	B	1	1	후보	개별 전리품 출처 확인
+minecraft:music_disc_5	B	1	1	후보	개별 전리품 출처 확인
+minecraft:music_disc_blocks	B	1	1	후보	개별 전리품 출처 확인
+minecraft:music_disc_bounce	B	1	1	후보	개별 전리품 출처 확인
+minecraft:music_disc_cat	B	1	1	후보	개별 전리품 출처 확인
+minecraft:music_disc_chirp	B	1	1	후보	개별 전리품 출처 확인
+minecraft:music_disc_creator	B	1	1	후보	개별 전리품 출처 확인
+minecraft:music_disc_creator_music_box	B	1	1	후보	개별 전리품 출처 확인
+minecraft:music_disc_far	B	1	1	후보	개별 전리품 출처 확인
+minecraft:music_disc_flurry	B	1	1	검토 필요	개별 전리품 출처 확인
+minecraft:music_disc_lava_chicken	B	1	1	후보	개별 전리품 출처 확인
+minecraft:music_disc_mall	B	1	1	후보	개별 전리품 출처 확인
+minecraft:music_disc_mellohi	B	1	1	후보	개별 전리품 출처 확인
+minecraft:music_disc_otherside	B	1	1	후보	개별 전리품 출처 확인
+minecraft:music_disc_pigstep	B	1	1	후보	개별 전리품 출처 확인
+minecraft:music_disc_precipice	B	1	1	후보	개별 전리품 출처 확인
+minecraft:music_disc_relic	B	1	1	후보	개별 전리품 출처 확인
+minecraft:music_disc_stal	B	1	1	후보	개별 전리품 출처 확인
+minecraft:music_disc_strad	B	1	1	후보	개별 전리품 출처 확인
+minecraft:music_disc_tears	B	1	1	후보	개별 전리품 출처 확인
+minecraft:music_disc_wait	B	1	1	후보	개별 전리품 출처 확인
+minecraft:music_disc_ward	B	1	1	후보	개별 전리품 출처 확인
+minecraft:mutton	E	8	24	후보	오버월드
+minecraft:mycelium	C	2	8	후보	오버월드
+minecraft:name_tag	D	1	4	후보	오버월드
+minecraft:nautilus_shell	C	1	4	후보	오버월드
+minecraft:nautilus_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:nether_brick	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:nether_brick_fence	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:nether_brick_slab	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:nether_brick_stairs	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:nether_brick_wall	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:nether_bricks	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:nether_gold_ore	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:nether_quartz_ore	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:nether_sprouts	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:nether_star	A	1	1	후보	위더 처치/보스 진행
+minecraft:nether_wart	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:nether_wart_block	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:netherite_axe	A	1	1	후보	네더 접근/획득 경로 확인
+minecraft:netherite_block	A	1	1	출제 보류	네더 접근/획득 경로 확인
+minecraft:netherite_boots	A	1	1	후보	네더 접근/획득 경로 확인
+minecraft:netherite_chestplate	A	1	1	후보	네더 접근/획득 경로 확인
+minecraft:netherite_helmet	A	1	1	후보	네더 접근/획득 경로 확인
+minecraft:netherite_hoe	A	1	1	후보	네더 접근/획득 경로 확인
+minecraft:netherite_horse_armor	A	1	1	검토 필요	네더 접근/획득 경로 확인
+minecraft:netherite_ingot	A	1	1	후보	네더 접근/획득 경로 확인
+minecraft:netherite_leggings	A	1	1	후보	네더 접근/획득 경로 확인
+minecraft:netherite_nautilus_armor	A	1	1	검토 필요	네더 접근/획득 경로 확인
+minecraft:netherite_pickaxe	A	1	1	후보	네더 접근/획득 경로 확인
+minecraft:netherite_scrap	B	1	3	후보	네더 접근/획득 경로 확인
+minecraft:netherite_shovel	A	1	1	후보	네더 접근/획득 경로 확인
+minecraft:netherite_spear	A	1	1	후보	네더 접근/획득 경로 확인
+minecraft:netherite_sword	A	1	1	후보	네더 접근/획득 경로 확인
+minecraft:netherite_upgrade_smithing_template	B	1	1	후보	네더 접근/획득 경로 확인
+minecraft:netherrack	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:note_block	E	1	4	후보	오버월드
+minecraft:oak_boat	F	1	1	후보	오버월드
+minecraft:oak_button	F	32	64	후보	오버월드
+minecraft:oak_chest_boat	F	1	1	후보	오버월드
+minecraft:oak_door	F	4	16	후보	오버월드
+minecraft:oak_fence	F	32	64	후보	오버월드
+minecraft:oak_fence_gate	F	32	64	후보	오버월드
+minecraft:oak_hanging_sign	F	4	16	후보	오버월드
+minecraft:oak_leaves	F	32	64	후보	오버월드
+minecraft:oak_log	F	24	48	후보	오버월드
+minecraft:oak_planks	F	32	64	후보	오버월드
+minecraft:oak_pressure_plate	F	32	64	후보	오버월드
+minecraft:oak_sapling	F	32	64	후보	오버월드
+minecraft:oak_shelf	F	4	16	후보	오버월드
+minecraft:oak_sign	F	16	16	후보	오버월드
+minecraft:oak_slab	F	32	64	후보	오버월드
+minecraft:oak_stairs	F	32	64	후보	오버월드
+minecraft:oak_trapdoor	F	4	16	후보	오버월드
+minecraft:oak_wood	F	32	64	후보	오버월드
+minecraft:observer	D	1	4	후보	오버월드
+minecraft:obsidian	D	16	64	후보	오버월드
+minecraft:ocean_monument_map	C	1	1	출제 보류	오버월드
+minecraft:ocelot_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:ochre_froglight	D	4	16	검토 필요	오버월드
+minecraft:ominous_bottle	C	2	8	후보	오버월드
+minecraft:ominous_trial_key	B	1	3	후보	시련의 회당/조건 확인
+minecraft:open_eyeblossom	D	16	64	후보	오버월드
+minecraft:orange_banner	E	1	4	후보	오버월드
+minecraft:orange_bed	E	1	1	후보	오버월드
+minecraft:orange_bundle	E	1	1	출제 보류	오버월드
+minecraft:orange_candle	D	16	48	후보	오버월드
+minecraft:orange_carpet	E	16	48	후보	오버월드
+minecraft:orange_concrete	D	16	48	후보	오버월드
+minecraft:orange_concrete_powder	D	16	48	후보	오버월드
+minecraft:orange_concrete_slab	D	16	48	후보	오버월드
+minecraft:orange_concrete_stairs	D	16	48	후보	오버월드
+minecraft:orange_cushion	E	1	4	후보	오버월드
+minecraft:orange_dye	E	16	48	후보	오버월드
+minecraft:orange_glazed_terracotta	D	16	48	후보	오버월드
+minecraft:orange_harness	D	1	1	후보	오버월드
+minecraft:orange_poplar_leaves	D	4	16	검토 필요	오버월드
+minecraft:orange_shulker_box	B	1	1	출제 보류	엔드 접근/필요 시 엔드 도시
+minecraft:orange_stained_glass	E	16	48	후보	오버월드
+minecraft:orange_stained_glass_pane	E	16	48	후보	오버월드
+minecraft:orange_terracotta	D	16	48	후보	오버월드
+minecraft:orange_tulip	D	16	64	후보	오버월드
+minecraft:orange_wool	E	16	48	후보	오버월드
+minecraft:orange_wool_slab	E	16	48	후보	오버월드
+minecraft:orange_wool_stairs	E	16	48	후보	오버월드
+minecraft:oxeye_daisy	D	16	64	후보	오버월드
+minecraft:oxidized_chiseled_copper	D	4	16	후보	오버월드
+minecraft:oxidized_copper	D	4	16	후보	오버월드
+minecraft:oxidized_copper_bars	D	4	16	후보	오버월드
+minecraft:oxidized_copper_bulb	D	4	16	후보	오버월드
+minecraft:oxidized_copper_chain	D	4	16	후보	오버월드
+minecraft:oxidized_copper_chest	D	4	16	후보	오버월드
+minecraft:oxidized_copper_door	D	4	16	후보	오버월드
+minecraft:oxidized_copper_golem_statue	D	4	16	후보	오버월드
+minecraft:oxidized_copper_grate	D	4	16	후보	오버월드
+minecraft:oxidized_copper_lantern	D	4	16	후보	오버월드
+minecraft:oxidized_copper_trapdoor	D	4	16	후보	오버월드
+minecraft:oxidized_cut_copper	D	4	16	후보	오버월드
+minecraft:oxidized_cut_copper_slab	D	4	16	후보	오버월드
+minecraft:oxidized_cut_copper_stairs	D	4	16	후보	오버월드
+minecraft:oxidized_lightning_rod	D	4	16	후보	오버월드
+minecraft:packed_ice	D	16	64	후보	오버월드
+minecraft:packed_ice_brick_slab	C	2	16	후보	빙설 바이옴/섬세한 손길
+minecraft:packed_ice_brick_stairs	C	2	16	후보	빙설 바이옴/섬세한 손길
+minecraft:packed_ice_brick_wall	C	2	16	후보	빙설 바이옴/섬세한 손길
+minecraft:packed_ice_bricks	C	2	16	후보	빙설 바이옴/섬세한 손길
+minecraft:packed_mud	D	16	64	후보	오버월드
+minecraft:painting	E	24	64	후보	오버월드
+minecraft:pale_hanging_moss	D	4	16	검토 필요	오버월드
+minecraft:pale_moss_block	D	4	16	검토 필요	오버월드
+minecraft:pale_moss_carpet	D	4	16	검토 필요	오버월드
+minecraft:pale_oak_boat	E	1	1	후보	해당 바이옴/목재 확보
+minecraft:pale_oak_button	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:pale_oak_chest_boat	E	1	1	후보	해당 바이옴/목재 확보
+minecraft:pale_oak_door	E	4	16	후보	해당 바이옴/목재 확보
+minecraft:pale_oak_fence	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:pale_oak_fence_gate	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:pale_oak_hanging_sign	E	4	16	후보	해당 바이옴/목재 확보
+minecraft:pale_oak_leaves	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:pale_oak_log	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:pale_oak_planks	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:pale_oak_pressure_plate	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:pale_oak_sapling	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:pale_oak_shelf	E	4	16	후보	해당 바이옴/목재 확보
+minecraft:pale_oak_sign	E	16	16	후보	해당 바이옴/목재 확보
+minecraft:pale_oak_slab	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:pale_oak_stairs	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:pale_oak_trapdoor	E	4	16	후보	해당 바이옴/목재 확보
+minecraft:pale_oak_wood	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:panda_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:paper	E	24	64	후보	오버월드
+minecraft:parched_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:parrot_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:pearlescent_froglight	D	4	16	검토 필요	오버월드
+minecraft:peony	D	16	64	후보	오버월드
+minecraft:petrified_oak_slab	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:phantom_membrane	C	1	4	후보	오버월드
+minecraft:phantom_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:pig_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:piglin_banner_pattern	B	1	3	후보	네더 접근/획득 경로 확인
+minecraft:piglin_brute_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:piglin_head	B	1	1	후보	네더 접근/획득 경로 확인
+minecraft:piglin_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:pillager_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:pink_banner	E	1	4	후보	오버월드
+minecraft:pink_bed	E	1	1	후보	오버월드
+minecraft:pink_bundle	E	1	1	출제 보류	오버월드
+minecraft:pink_candle	D	16	48	후보	오버월드
+minecraft:pink_carpet	E	16	48	후보	오버월드
+minecraft:pink_concrete	D	16	48	후보	오버월드
+minecraft:pink_concrete_powder	D	16	48	후보	오버월드
+minecraft:pink_concrete_slab	D	16	48	후보	오버월드
+minecraft:pink_concrete_stairs	D	16	48	후보	오버월드
+minecraft:pink_cushion	E	1	4	후보	오버월드
+minecraft:pink_dye	E	16	48	후보	오버월드
+minecraft:pink_glazed_terracotta	D	16	48	후보	오버월드
+minecraft:pink_harness	D	1	1	후보	오버월드
+minecraft:pink_petals	D	16	64	후보	오버월드
+minecraft:pink_shulker_box	B	1	1	출제 보류	엔드 접근/필요 시 엔드 도시
+minecraft:pink_stained_glass	E	16	48	후보	오버월드
+minecraft:pink_stained_glass_pane	E	16	48	후보	오버월드
+minecraft:pink_terracotta	D	16	48	후보	오버월드
+minecraft:pink_tulip	D	16	64	후보	오버월드
+minecraft:pink_wool	E	16	48	후보	오버월드
+minecraft:pink_wool_slab	E	16	48	후보	오버월드
+minecraft:pink_wool_stairs	E	16	48	후보	오버월드
+minecraft:piston	D	1	4	후보	오버월드
+minecraft:pitcher_plant	C	2	8	후보	오버월드
+minecraft:pitcher_pod	C	2	8	후보	오버월드
+minecraft:plains_village_map	C	1	1	출제 보류	오버월드
+minecraft:player_head	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:plenty_pottery_sherd	B	1	1	후보	개별 전리품 출처 확인
+minecraft:podzol	D	16	64	후보	오버월드
+minecraft:pointed_dripstone	D	16	64	후보	오버월드
+minecraft:poisonous_potato	E	24	64	후보	오버월드
+minecraft:polar_bear_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:polished_andesite	E	24	64	후보	오버월드
+minecraft:polished_andesite_slab	E	24	64	후보	오버월드
+minecraft:polished_andesite_stairs	E	24	64	후보	오버월드
+minecraft:polished_basalt	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:polished_blackstone	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:polished_blackstone_brick_slab	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:polished_blackstone_brick_stairs	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:polished_blackstone_brick_wall	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:polished_blackstone_bricks	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:polished_blackstone_button	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:polished_blackstone_pressure_plate	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:polished_blackstone_slab	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:polished_blackstone_stairs	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:polished_blackstone_wall	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:polished_calcite	D	16	48	후보	오버월드
+minecraft:polished_calcite_brick_slab	D	16	48	후보	오버월드
+minecraft:polished_calcite_brick_stairs	D	16	48	후보	오버월드
+minecraft:polished_calcite_brick_wall	D	16	48	후보	오버월드
+minecraft:polished_calcite_bricks	D	16	48	후보	오버월드
+minecraft:polished_calcite_slab	D	16	48	후보	오버월드
+minecraft:polished_calcite_stairs	D	16	48	후보	오버월드
+minecraft:polished_calcite_wall	D	16	48	후보	오버월드
+minecraft:polished_cinnabar	D	8	32	검토 필요	오버월드
+minecraft:polished_cinnabar_slab	D	8	32	검토 필요	오버월드
+minecraft:polished_cinnabar_stairs	D	8	32	검토 필요	오버월드
+minecraft:polished_cinnabar_wall	D	8	32	검토 필요	오버월드
+minecraft:polished_deepslate	E	24	64	후보	오버월드
+minecraft:polished_deepslate_slab	E	24	64	후보	오버월드
+minecraft:polished_deepslate_stairs	E	24	64	후보	오버월드
+minecraft:polished_deepslate_wall	E	24	64	후보	오버월드
+minecraft:polished_diorite	E	24	64	후보	오버월드
+minecraft:polished_diorite_slab	E	24	64	후보	오버월드
+minecraft:polished_diorite_stairs	E	24	64	후보	오버월드
+minecraft:polished_granite	E	24	64	후보	오버월드
+minecraft:polished_granite_slab	E	24	64	후보	오버월드
+minecraft:polished_granite_stairs	E	24	64	후보	오버월드
+minecraft:polished_sulfur	D	8	32	검토 필요	오버월드
+minecraft:polished_sulfur_slab	D	8	32	검토 필요	오버월드
+minecraft:polished_sulfur_stairs	D	8	32	검토 필요	오버월드
+minecraft:polished_sulfur_wall	D	8	32	검토 필요	오버월드
+minecraft:polished_tuff	E	24	64	후보	오버월드
+minecraft:polished_tuff_slab	E	24	64	후보	오버월드
+minecraft:polished_tuff_stairs	E	24	64	후보	오버월드
+minecraft:polished_tuff_wall	E	24	64	후보	오버월드
+minecraft:poplar_boat	E	1	1	검토 필요	해당 바이옴/목재 확보
+minecraft:poplar_button	E	24	48	검토 필요	해당 바이옴/목재 확보
+minecraft:poplar_chest_boat	E	1	1	검토 필요	해당 바이옴/목재 확보
+minecraft:poplar_door	E	4	16	검토 필요	해당 바이옴/목재 확보
+minecraft:poplar_fence	E	24	48	검토 필요	해당 바이옴/목재 확보
+minecraft:poplar_fence_gate	E	24	48	검토 필요	해당 바이옴/목재 확보
+minecraft:poplar_hanging_sign	E	4	16	검토 필요	해당 바이옴/목재 확보
+minecraft:poplar_log	E	24	48	검토 필요	해당 바이옴/목재 확보
+minecraft:poplar_planks	E	24	48	검토 필요	해당 바이옴/목재 확보
+minecraft:poplar_pressure_plate	E	24	48	검토 필요	해당 바이옴/목재 확보
+minecraft:poplar_sapling	E	24	48	검토 필요	해당 바이옴/목재 확보
+minecraft:poplar_shelf	E	4	16	검토 필요	해당 바이옴/목재 확보
+minecraft:poplar_sign	E	16	16	검토 필요	해당 바이옴/목재 확보
+minecraft:poplar_slab	E	24	48	검토 필요	해당 바이옴/목재 확보
+minecraft:poplar_stairs	E	24	48	검토 필요	해당 바이옴/목재 확보
+minecraft:poplar_trapdoor	E	4	16	검토 필요	해당 바이옴/목재 확보
+minecraft:poplar_wood	E	24	48	검토 필요	해당 바이옴/목재 확보
+minecraft:popped_chorus_fruit	D	16	32	후보	엔드 접근/필요 시 엔드 도시
+minecraft:poppy	F	32	64	후보	오버월드
+minecraft:porkchop	E	8	24	후보	오버월드
+minecraft:potato	E	24	64	후보	오버월드
+minecraft:potent_sulfur	D	8	32	검토 필요	오버월드
+minecraft:potion	C	1	1	출제 보류	오버월드
+minecraft:powder_snow_bucket	C	1	1	후보	오버월드
+minecraft:powered_rail	D	16	64	후보	오버월드
+minecraft:prismarine	C	2	8	후보	해양/섬세한 손길 확인
+minecraft:prismarine_brick_slab	C	2	8	후보	해양/섬세한 손길 확인
+minecraft:prismarine_brick_stairs	C	2	8	후보	해양/섬세한 손길 확인
+minecraft:prismarine_bricks	C	2	8	후보	해양/섬세한 손길 확인
+minecraft:prismarine_crystals	C	2	8	후보	해양/섬세한 손길 확인
+minecraft:prismarine_shard	C	2	8	후보	해양/섬세한 손길 확인
+minecraft:prismarine_slab	C	2	8	후보	해양/섬세한 손길 확인
+minecraft:prismarine_stairs	C	2	8	후보	해양/섬세한 손길 확인
+minecraft:prismarine_wall	C	2	8	후보	해양/섬세한 손길 확인
+minecraft:prize_pottery_sherd	B	1	1	후보	개별 전리품 출처 확인
+minecraft:pufferfish	D	4	16	후보	오버월드
+minecraft:pufferfish_bucket	C	1	1	후보	오버월드
+minecraft:pufferfish_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:pumpkin	E	24	64	후보	오버월드
+minecraft:pumpkin_pie	E	24	64	후보	오버월드
+minecraft:pumpkin_seeds	F	32	64	후보	오버월드
+minecraft:purple_banner	E	1	4	후보	오버월드
+minecraft:purple_bed	E	1	1	후보	오버월드
+minecraft:purple_bundle	E	1	1	출제 보류	오버월드
+minecraft:purple_candle	D	16	48	후보	오버월드
+minecraft:purple_carpet	E	16	48	후보	오버월드
+minecraft:purple_concrete	D	16	48	후보	오버월드
+minecraft:purple_concrete_powder	D	16	48	후보	오버월드
+minecraft:purple_concrete_slab	D	16	48	후보	오버월드
+minecraft:purple_concrete_stairs	D	16	48	후보	오버월드
+minecraft:purple_cushion	E	1	4	후보	오버월드
+minecraft:purple_dye	E	16	48	후보	오버월드
+minecraft:purple_glazed_terracotta	D	16	48	후보	오버월드
+minecraft:purple_harness	D	1	1	후보	오버월드
+minecraft:purple_shulker_box	B	1	1	출제 보류	엔드 접근/필요 시 엔드 도시
+minecraft:purple_stained_glass	E	16	48	후보	오버월드
+minecraft:purple_stained_glass_pane	E	16	48	후보	오버월드
+minecraft:purple_terracotta	D	16	48	후보	오버월드
+minecraft:purple_wool	E	16	48	후보	오버월드
+minecraft:purple_wool_slab	E	16	48	후보	오버월드
+minecraft:purple_wool_stairs	E	16	48	후보	오버월드
+minecraft:purpur_block	D	16	32	후보	엔드 접근/필요 시 엔드 도시
+minecraft:purpur_pillar	D	16	32	후보	엔드 접근/필요 시 엔드 도시
+minecraft:purpur_slab	D	16	32	후보	엔드 접근/필요 시 엔드 도시
+minecraft:purpur_stairs	D	16	32	후보	엔드 접근/필요 시 엔드 도시
+minecraft:quartz	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:quartz_block	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:quartz_bricks	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:quartz_pillar	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:quartz_slab	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:quartz_stairs	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:rabbit	E	8	24	후보	오버월드
+minecraft:rabbit_foot	C	1	4	후보	오버월드
+minecraft:rabbit_hide	D	4	16	후보	오버월드
+minecraft:rabbit_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:rabbit_stew	E	1	1	후보	오버월드
+minecraft:rail	E	24	64	후보	오버월드
+minecraft:raiser_armor_trim_smithing_template	B	1	1	후보	개별 전리품 출처 확인
+minecraft:ravager_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:raw_copper	E	24	64	후보	오버월드
+minecraft:raw_copper_block	D	1	4	후보	오버월드
+minecraft:raw_gold	D	4	16	후보	오버월드
+minecraft:raw_gold_block	D	1	4	후보	오버월드
+minecraft:raw_iron	E	24	64	후보	오버월드
+minecraft:raw_iron_block	D	1	4	후보	오버월드
+minecraft:recovery_compass	B	1	1	후보	깊은 어둠/고대 도시 확인
+minecraft:red_banner	E	1	4	후보	오버월드
+minecraft:red_bed	E	1	1	후보	오버월드
+minecraft:red_bundle	E	1	1	출제 보류	오버월드
+minecraft:red_candle	D	16	48	후보	오버월드
+minecraft:red_carpet	E	16	48	후보	오버월드
+minecraft:red_concrete	D	16	48	후보	오버월드
+minecraft:red_concrete_powder	D	16	48	후보	오버월드
+minecraft:red_concrete_slab	D	16	48	후보	오버월드
+minecraft:red_concrete_stairs	D	16	48	후보	오버월드
+minecraft:red_cushion	E	1	4	후보	오버월드
+minecraft:red_dye	E	24	64	후보	오버월드
+minecraft:red_glazed_terracotta	D	16	48	후보	오버월드
+minecraft:red_harness	D	1	1	후보	오버월드
+minecraft:red_mushroom	E	24	64	후보	오버월드
+minecraft:red_mushroom_block	D	4	16	검토 필요	오버월드
+minecraft:red_nether_brick_slab	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:red_nether_brick_stairs	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:red_nether_brick_wall	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:red_nether_bricks	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:red_poplar_leaves	D	4	16	검토 필요	오버월드
+minecraft:red_sand	E	24	64	후보	오버월드
+minecraft:red_sandstone	E	24	64	후보	오버월드
+minecraft:red_sandstone_slab	D	4	16	검토 필요	오버월드
+minecraft:red_sandstone_stairs	D	4	16	검토 필요	오버월드
+minecraft:red_sandstone_wall	D	4	16	검토 필요	오버월드
+minecraft:red_shrub	F	32	64	후보	오버월드
+minecraft:red_shulker_box	B	1	1	출제 보류	엔드 접근/필요 시 엔드 도시
+minecraft:red_stained_glass	E	16	48	후보	오버월드
+minecraft:red_stained_glass_pane	E	16	48	후보	오버월드
+minecraft:red_terracotta	D	16	48	후보	오버월드
+minecraft:red_tulip	D	16	64	후보	오버월드
+minecraft:red_wool	E	16	48	후보	오버월드
+minecraft:red_wool_slab	E	16	48	후보	오버월드
+minecraft:red_wool_stairs	E	16	48	후보	오버월드
+minecraft:redstone	D	16	64	후보	오버월드
+minecraft:redstone_block	D	16	64	후보	오버월드
+minecraft:redstone_lamp	D	16	64	후보	오버월드
+minecraft:redstone_ore	D	16	64	후보	오버월드
+minecraft:redstone_torch	D	16	64	후보	오버월드
+minecraft:reinforced_deepslate	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:repeater	D	1	4	후보	오버월드
+minecraft:repeating_command_block	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:resin_block	C	2	8	후보	오버월드
+minecraft:resin_brick	C	2	8	후보	오버월드
+minecraft:resin_brick_slab	C	2	8	후보	오버월드
+minecraft:resin_brick_stairs	C	2	8	후보	오버월드
+minecraft:resin_brick_wall	C	2	8	후보	오버월드
+minecraft:resin_bricks	C	2	8	후보	오버월드
+minecraft:resin_clump	C	2	8	후보	오버월드
+minecraft:respawn_anchor	C	1	4	후보	오버월드
+minecraft:rib_armor_trim_smithing_template	B	1	1	후보	개별 전리품 출처 확인
+minecraft:rooted_dirt	D	16	64	후보	오버월드
+minecraft:rose_bush	D	16	64	후보	오버월드
+minecraft:rotten_flesh	E	8	24	후보	오버월드
+minecraft:saddle	D	1	1	후보	오버월드
+minecraft:salmon	E	8	24	후보	오버월드
+minecraft:salmon_bucket	C	1	1	후보	오버월드
+minecraft:salmon_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:sand	F	32	64	후보	오버월드
+minecraft:sandstone	E	24	64	후보	오버월드
+minecraft:sandstone_slab	E	24	64	후보	오버월드
+minecraft:sandstone_stairs	E	24	64	후보	오버월드
+minecraft:sandstone_wall	E	24	64	후보	오버월드
+minecraft:savanna_village_map	C	1	1	출제 보류	오버월드
+minecraft:scaffolding	D	4	16	검토 필요	오버월드
+minecraft:scrape_pottery_sherd	B	1	1	후보	개별 전리품 출처 확인
+minecraft:sculk	C	2	8	후보	깊은 어둠/고대 도시 확인
+minecraft:sculk_catalyst	C	2	8	후보	깊은 어둠/고대 도시 확인
+minecraft:sculk_sensor	C	2	8	후보	깊은 어둠/고대 도시 확인
+minecraft:sculk_shrieker	C	2	8	후보	깊은 어둠/고대 도시 확인
+minecraft:sculk_vein	C	2	8	후보	깊은 어둠/고대 도시 확인
+minecraft:sea_lantern	C	2	8	후보	해양/섬세한 손길 확인
+minecraft:sea_pickle	D	16	64	후보	오버월드
+minecraft:seagrass	D	16	64	후보	오버월드
+minecraft:sentry_armor_trim_smithing_template	B	1	1	후보	개별 전리품 출처 확인
+minecraft:shaper_armor_trim_smithing_template	B	1	1	후보	개별 전리품 출처 확인
+minecraft:sheaf_pottery_sherd	B	1	1	후보	개별 전리품 출처 확인
+minecraft:shears	E	1	1	후보	오버월드
+minecraft:sheep_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:shelf_mushroom	D	8	32	검토 필요	오버월드
+minecraft:shelter_pottery_sherd	B	1	1	후보	개별 전리품 출처 확인
+minecraft:shield	E	1	1	후보	오버월드
+minecraft:short_dry_grass	F	32	64	후보	오버월드
+minecraft:short_grass	F	32	64	후보	오버월드
+minecraft:shroomlight	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:shulker_box	D	1	1	출제 보류	엔드 접근/필요 시 엔드 도시
+minecraft:shulker_shell	B	1	3	후보	엔드 접근/필요 시 엔드 도시
+minecraft:shulker_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:silence_armor_trim_smithing_template	A	1	1	후보	개별 전리품 출처 확인
+minecraft:silverfish_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:skeleton_horse_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:skeleton_skull	B	1	1	후보	오버월드
+minecraft:skeleton_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:skull_banner_pattern	B	1	3	후보	오버월드
+minecraft:skull_pottery_sherd	B	1	1	후보	개별 전리품 출처 확인
+minecraft:slime_ball	D	4	16	후보	오버월드
+minecraft:slime_block	D	16	64	후보	오버월드
+minecraft:slime_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:small_amethyst_bud	C	2	8	후보	오버월드
+minecraft:small_dripleaf	D	16	64	후보	오버월드
+minecraft:smithing_table	E	1	4	후보	오버월드
+minecraft:smoker	E	1	4	후보	오버월드
+minecraft:smooth_basalt	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:smooth_quartz	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:smooth_quartz_slab	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:smooth_quartz_stairs	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:smooth_red_sandstone	E	24	64	후보	오버월드
+minecraft:smooth_red_sandstone_slab	E	24	64	후보	오버월드
+minecraft:smooth_red_sandstone_stairs	E	24	64	후보	오버월드
+minecraft:smooth_sandstone	E	24	64	후보	오버월드
+minecraft:smooth_sandstone_slab	E	24	64	후보	오버월드
+minecraft:smooth_sandstone_stairs	E	24	64	후보	오버월드
+minecraft:smooth_stone	E	24	64	후보	오버월드
+minecraft:smooth_stone_slab	E	24	64	후보	오버월드
+minecraft:sniffer_egg	B	1	1	후보	오버월드
+minecraft:sniffer_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:snort_pottery_sherd	B	1	1	후보	개별 전리품 출처 확인
+minecraft:snout_armor_trim_smithing_template	B	1	1	후보	개별 전리품 출처 확인
+minecraft:snow	E	24	64	후보	오버월드
+minecraft:snow_block	E	24	64	후보	오버월드
+minecraft:snow_brick_slab	E	24	64	후보	오버월드
+minecraft:snow_brick_stairs	E	24	64	후보	오버월드
+minecraft:snow_brick_wall	E	24	64	후보	오버월드
+minecraft:snow_bricks	E	24	64	후보	오버월드
+minecraft:snow_golem_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:snowball	F	16	16	후보	오버월드
+minecraft:snowy_village_map	C	1	1	출제 보류	오버월드
+minecraft:soul_campfire	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:soul_lantern	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:soul_sand	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:soul_soil	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:soul_torch	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:spawner	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:spectral_arrow	D	16	64	후보	오버월드
+minecraft:spider_eye	E	4	16	후보	오버월드
+minecraft:spider_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:spire_armor_trim_smithing_template	B	1	1	후보	개별 전리품 출처 확인
+minecraft:splash_potion	C	1	1	출제 보류	오버월드
+minecraft:sponge	B	1	3	후보	오버월드
+minecraft:spore_blossom	C	2	8	후보	오버월드
+minecraft:spruce_boat	F	1	1	후보	오버월드
+minecraft:spruce_button	F	32	64	후보	오버월드
+minecraft:spruce_chest_boat	F	1	1	후보	오버월드
+minecraft:spruce_door	F	4	16	후보	오버월드
+minecraft:spruce_fence	F	32	64	후보	오버월드
+minecraft:spruce_fence_gate	F	32	64	후보	오버월드
+minecraft:spruce_hanging_sign	F	4	16	후보	오버월드
+minecraft:spruce_leaves	F	32	64	후보	오버월드
+minecraft:spruce_log	F	24	48	후보	오버월드
+minecraft:spruce_planks	F	32	64	후보	오버월드
+minecraft:spruce_pressure_plate	F	32	64	후보	오버월드
+minecraft:spruce_sapling	F	32	64	후보	오버월드
+minecraft:spruce_shelf	F	4	16	후보	오버월드
+minecraft:spruce_sign	F	16	16	후보	오버월드
+minecraft:spruce_slab	F	32	64	후보	오버월드
+minecraft:spruce_stairs	F	32	64	후보	오버월드
+minecraft:spruce_trapdoor	F	4	16	후보	오버월드
+minecraft:spruce_wood	F	32	64	후보	오버월드
+minecraft:spyglass	D	1	1	후보	오버월드
+minecraft:squid_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:stick	F	32	64	후보	오버월드
+minecraft:sticky_piston	D	1	4	후보	오버월드
+minecraft:stone	E	32	64	후보	오버월드
+minecraft:stone_axe	F	1	1	후보	오버월드
+minecraft:stone_brick_slab	E	24	64	후보	오버월드
+minecraft:stone_brick_stairs	E	24	64	후보	오버월드
+minecraft:stone_brick_wall	E	24	64	후보	오버월드
+minecraft:stone_bricks	E	24	64	후보	오버월드
+minecraft:stone_button	F	32	64	후보	오버월드
+minecraft:stone_hoe	F	1	1	후보	오버월드
+minecraft:stone_pickaxe	F	1	1	후보	오버월드
+minecraft:stone_pressure_plate	F	32	64	후보	오버월드
+minecraft:stone_shovel	F	1	1	후보	오버월드
+minecraft:stone_slab	E	24	64	후보	오버월드
+minecraft:stone_spear	F	1	1	후보	오버월드
+minecraft:stone_stairs	E	24	64	후보	오버월드
+minecraft:stone_sword	F	1	1	후보	오버월드
+minecraft:stonecutter	E	1	4	후보	오버월드
+minecraft:straw_bed	D	1	1	검토 필요	오버월드
+minecraft:stray_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:strider_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:string	E	4	16	후보	오버월드
+minecraft:stripped_acacia_log	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:stripped_acacia_wood	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:stripped_bamboo_block	E	24	48	후보	오버월드
+minecraft:stripped_birch_log	F	32	64	후보	오버월드
+minecraft:stripped_birch_wood	F	32	64	후보	오버월드
+minecraft:stripped_cherry_log	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:stripped_cherry_wood	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:stripped_crimson_hyphae	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:stripped_crimson_stem	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:stripped_dark_oak_log	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:stripped_dark_oak_wood	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:stripped_jungle_log	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:stripped_jungle_wood	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:stripped_mangrove_log	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:stripped_mangrove_wood	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:stripped_oak_log	F	32	64	후보	오버월드
+minecraft:stripped_oak_wood	F	32	64	후보	오버월드
+minecraft:stripped_pale_oak_log	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:stripped_pale_oak_wood	E	24	48	후보	해당 바이옴/목재 확보
+minecraft:stripped_poplar_log	E	24	48	검토 필요	해당 바이옴/목재 확보
+minecraft:stripped_poplar_wood	E	24	48	검토 필요	해당 바이옴/목재 확보
+minecraft:stripped_spruce_log	F	32	64	후보	오버월드
+minecraft:stripped_spruce_wood	F	32	64	후보	오버월드
+minecraft:stripped_warped_hyphae	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:stripped_warped_stem	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:structure_block	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:structure_void	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:sugar	E	24	64	후보	오버월드
+minecraft:sugar_cane	E	24	64	후보	오버월드
+minecraft:sulfur	D	8	32	검토 필요	오버월드
+minecraft:sulfur_brick_slab	D	8	32	검토 필요	오버월드
+minecraft:sulfur_brick_stairs	D	8	32	검토 필요	오버월드
+minecraft:sulfur_brick_wall	D	8	32	검토 필요	오버월드
+minecraft:sulfur_bricks	D	8	32	검토 필요	오버월드
+minecraft:sulfur_cube_bucket	D	1	1	검토 필요	오버월드
+minecraft:sulfur_cube_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:sulfur_slab	D	8	32	검토 필요	오버월드
+minecraft:sulfur_spike	D	8	32	검토 필요	오버월드
+minecraft:sulfur_stairs	D	8	32	검토 필요	오버월드
+minecraft:sulfur_wall	D	8	32	검토 필요	오버월드
+minecraft:sunflower	D	16	64	후보	오버월드
+minecraft:suspicious_gravel	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:suspicious_sand	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:suspicious_stew	E	1	1	출제 보류	오버월드
+minecraft:swamp_hut_map	C	1	1	출제 보류	오버월드
+minecraft:sweet_berries	E	24	64	후보	오버월드
+minecraft:tadpole_bucket	C	1	1	후보	오버월드
+minecraft:tadpole_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:taiga_village_map	C	1	1	출제 보류	오버월드
+minecraft:tall_dry_grass	F	32	64	후보	오버월드
+minecraft:tall_grass	F	32	64	후보	오버월드
+minecraft:target	D	16	64	후보	오버월드
+minecraft:terracotta	D	16	64	후보	오버월드
+minecraft:test_block	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:test_instance_block	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:tide_armor_trim_smithing_template	B	1	1	후보	개별 전리품 출처 확인
+minecraft:tinted_glass	C	2	8	후보	오버월드
+minecraft:tipped_arrow	C	1	1	출제 보류	오버월드
+minecraft:tnt	D	16	64	후보	오버월드
+minecraft:tnt_minecart	D	1	1	후보	오버월드
+minecraft:torch	F	32	64	후보	오버월드
+minecraft:torchflower	C	2	8	후보	오버월드
+minecraft:torchflower_seeds	C	2	8	후보	오버월드
+minecraft:totem_of_undying	B	1	1	후보	습격/소환사
+minecraft:trader_llama_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:trapped_chest	D	4	16	검토 필요	오버월드
+minecraft:trial_key	C	1	4	후보	시련의 회당/조건 확인
+minecraft:trial_spawner	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:trident	B	1	1	후보	오버월드
+minecraft:tripwire_hook	E	24	64	후보	오버월드
+minecraft:tropical_fish	D	4	16	후보	오버월드
+minecraft:tropical_fish_bucket	C	1	1	후보	오버월드
+minecraft:tropical_fish_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:tube_coral	C	2	8	후보	해양/섬세한 손길 확인
+minecraft:tube_coral_block	C	2	8	후보	해양/섬세한 손길 확인
+minecraft:tube_coral_fan	C	2	8	후보	해양/섬세한 손길 확인
+minecraft:tuff	E	24	64	후보	오버월드
+minecraft:tuff_brick_slab	E	24	64	후보	오버월드
+minecraft:tuff_brick_stairs	E	24	64	후보	오버월드
+minecraft:tuff_brick_wall	E	24	64	후보	오버월드
+minecraft:tuff_bricks	E	24	64	후보	오버월드
+minecraft:tuff_slab	E	24	64	후보	오버월드
+minecraft:tuff_stairs	E	24	64	후보	오버월드
+minecraft:tuff_wall	E	24	64	후보	오버월드
+minecraft:turtle_egg	C	1	4	후보	오버월드
+minecraft:turtle_helmet	B	1	1	후보	오버월드
+minecraft:turtle_scute	C	1	4	후보	오버월드
+minecraft:turtle_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:twisting_vines	D	4	16	검토 필요	오버월드
+minecraft:vault	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:verdant_froglight	D	4	16	검토 필요	오버월드
+minecraft:vex_armor_trim_smithing_template	B	1	1	후보	개별 전리품 출처 확인
+minecraft:vex_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:villager_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:vindicator_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:vine	D	16	64	후보	오버월드
+minecraft:wandering_trader_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:ward_armor_trim_smithing_template	B	1	1	후보	개별 전리품 출처 확인
+minecraft:warden_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:warm_ocean_ruins_map	C	1	1	출제 보류	오버월드
+minecraft:warped_button	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:warped_door	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:warped_fence	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:warped_fence_gate	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:warped_fungus	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:warped_fungus_on_a_stick	D	1	1	후보	네더 접근/획득 경로 확인
+minecraft:warped_hanging_sign	D	16	16	후보	네더 접근/획득 경로 확인
+minecraft:warped_hyphae	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:warped_nylium	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:warped_planks	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:warped_pressure_plate	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:warped_roots	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:warped_shelf	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:warped_sign	D	16	16	후보	네더 접근/획득 경로 확인
+minecraft:warped_slab	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:warped_stairs	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:warped_stem	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:warped_trapdoor	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:warped_wart_block	D	16	48	후보	네더 접근/획득 경로 확인
+minecraft:water_bucket	E	1	1	후보	오버월드
+minecraft:waxed_chiseled_copper	D	4	16	후보	오버월드
+minecraft:waxed_copper_bars	D	4	16	후보	오버월드
+minecraft:waxed_copper_block	D	4	16	후보	오버월드
+minecraft:waxed_copper_bulb	D	4	16	후보	오버월드
+minecraft:waxed_copper_chain	D	4	16	후보	오버월드
+minecraft:waxed_copper_chest	D	4	16	후보	오버월드
+minecraft:waxed_copper_door	D	4	16	후보	오버월드
+minecraft:waxed_copper_golem_statue	D	4	16	후보	오버월드
+minecraft:waxed_copper_grate	D	4	16	후보	오버월드
+minecraft:waxed_copper_lantern	D	4	16	후보	오버월드
+minecraft:waxed_copper_trapdoor	D	4	16	후보	오버월드
+minecraft:waxed_cut_copper	D	4	16	후보	오버월드
+minecraft:waxed_cut_copper_slab	D	4	16	후보	오버월드
+minecraft:waxed_cut_copper_stairs	D	4	16	후보	오버월드
+minecraft:waxed_exposed_chiseled_copper	D	4	16	후보	오버월드
+minecraft:waxed_exposed_copper	D	4	16	후보	오버월드
+minecraft:waxed_exposed_copper_bars	D	4	16	후보	오버월드
+minecraft:waxed_exposed_copper_bulb	D	4	16	후보	오버월드
+minecraft:waxed_exposed_copper_chain	D	4	16	후보	오버월드
+minecraft:waxed_exposed_copper_chest	D	4	16	후보	오버월드
+minecraft:waxed_exposed_copper_door	D	4	16	후보	오버월드
+minecraft:waxed_exposed_copper_golem_statue	D	4	16	후보	오버월드
+minecraft:waxed_exposed_copper_grate	D	4	16	후보	오버월드
+minecraft:waxed_exposed_copper_lantern	D	4	16	후보	오버월드
+minecraft:waxed_exposed_copper_trapdoor	D	4	16	후보	오버월드
+minecraft:waxed_exposed_cut_copper	D	4	16	후보	오버월드
+minecraft:waxed_exposed_cut_copper_slab	D	4	16	후보	오버월드
+minecraft:waxed_exposed_cut_copper_stairs	D	4	16	후보	오버월드
+minecraft:waxed_exposed_lightning_rod	D	4	16	후보	오버월드
+minecraft:waxed_lightning_rod	D	4	16	후보	오버월드
+minecraft:waxed_oxidized_chiseled_copper	D	4	16	후보	오버월드
+minecraft:waxed_oxidized_copper	D	4	16	후보	오버월드
+minecraft:waxed_oxidized_copper_bars	D	4	16	후보	오버월드
+minecraft:waxed_oxidized_copper_bulb	D	4	16	후보	오버월드
+minecraft:waxed_oxidized_copper_chain	D	4	16	후보	오버월드
+minecraft:waxed_oxidized_copper_chest	D	4	16	후보	오버월드
+minecraft:waxed_oxidized_copper_door	D	4	16	후보	오버월드
+minecraft:waxed_oxidized_copper_golem_statue	D	4	16	후보	오버월드
+minecraft:waxed_oxidized_copper_grate	D	4	16	후보	오버월드
+minecraft:waxed_oxidized_copper_lantern	D	4	16	후보	오버월드
+minecraft:waxed_oxidized_copper_trapdoor	D	4	16	후보	오버월드
+minecraft:waxed_oxidized_cut_copper	D	4	16	후보	오버월드
+minecraft:waxed_oxidized_cut_copper_slab	D	4	16	후보	오버월드
+minecraft:waxed_oxidized_cut_copper_stairs	D	4	16	후보	오버월드
+minecraft:waxed_oxidized_lightning_rod	D	4	16	후보	오버월드
+minecraft:waxed_weathered_chiseled_copper	D	4	16	후보	오버월드
+minecraft:waxed_weathered_copper	D	4	16	후보	오버월드
+minecraft:waxed_weathered_copper_bars	D	4	16	후보	오버월드
+minecraft:waxed_weathered_copper_bulb	D	4	16	후보	오버월드
+minecraft:waxed_weathered_copper_chain	D	4	16	후보	오버월드
+minecraft:waxed_weathered_copper_chest	D	4	16	후보	오버월드
+minecraft:waxed_weathered_copper_door	D	4	16	후보	오버월드
+minecraft:waxed_weathered_copper_golem_statue	D	4	16	후보	오버월드
+minecraft:waxed_weathered_copper_grate	D	4	16	후보	오버월드
+minecraft:waxed_weathered_copper_lantern	D	4	16	후보	오버월드
+minecraft:waxed_weathered_copper_trapdoor	D	4	16	후보	오버월드
+minecraft:waxed_weathered_cut_copper	D	4	16	후보	오버월드
+minecraft:waxed_weathered_cut_copper_slab	D	4	16	후보	오버월드
+minecraft:waxed_weathered_cut_copper_stairs	D	4	16	후보	오버월드
+minecraft:waxed_weathered_lightning_rod	D	4	16	후보	오버월드
+minecraft:wayfinder_armor_trim_smithing_template	B	1	1	후보	개별 전리품 출처 확인
+minecraft:weathered_chiseled_copper	D	4	16	후보	오버월드
+minecraft:weathered_copper	D	4	16	후보	오버월드
+minecraft:weathered_copper_bars	D	4	16	후보	오버월드
+minecraft:weathered_copper_bulb	D	4	16	후보	오버월드
+minecraft:weathered_copper_chain	D	4	16	후보	오버월드
+minecraft:weathered_copper_chest	D	4	16	후보	오버월드
+minecraft:weathered_copper_door	D	4	16	후보	오버월드
+minecraft:weathered_copper_golem_statue	D	4	16	후보	오버월드
+minecraft:weathered_copper_grate	D	4	16	후보	오버월드
+minecraft:weathered_copper_lantern	D	4	16	후보	오버월드
+minecraft:weathered_copper_trapdoor	D	4	16	후보	오버월드
+minecraft:weathered_cut_copper	D	4	16	후보	오버월드
+minecraft:weathered_cut_copper_slab	D	4	16	후보	오버월드
+minecraft:weathered_cut_copper_stairs	D	4	16	후보	오버월드
+minecraft:weathered_lightning_rod	D	4	16	후보	오버월드
+minecraft:weeping_vines	D	4	16	검토 필요	오버월드
+minecraft:wet_sponge	B	1	3	후보	오버월드
+minecraft:wheat	E	24	64	후보	오버월드
+minecraft:wheat_seeds	F	32	64	후보	오버월드
+minecraft:white_banner	E	1	4	후보	오버월드
+minecraft:white_bed	E	1	1	후보	오버월드
+minecraft:white_bundle	E	1	1	출제 보류	오버월드
+minecraft:white_candle	D	16	48	후보	오버월드
+minecraft:white_carpet	E	16	48	후보	오버월드
+minecraft:white_concrete	D	16	48	후보	오버월드
+minecraft:white_concrete_powder	D	16	48	후보	오버월드
+minecraft:white_concrete_slab	D	16	48	후보	오버월드
+minecraft:white_concrete_stairs	D	16	48	후보	오버월드
+minecraft:white_cushion	E	1	4	후보	오버월드
+minecraft:white_dye	E	24	64	후보	오버월드
+minecraft:white_glazed_terracotta	D	16	48	후보	오버월드
+minecraft:white_harness	D	1	1	후보	오버월드
+minecraft:white_shulker_box	B	1	1	출제 보류	엔드 접근/필요 시 엔드 도시
+minecraft:white_stained_glass	E	16	48	후보	오버월드
+minecraft:white_stained_glass_pane	E	16	48	후보	오버월드
+minecraft:white_terracotta	D	16	48	후보	오버월드
+minecraft:white_tulip	D	16	64	후보	오버월드
+minecraft:white_wool	E	24	64	후보	오버월드
+minecraft:white_wool_slab	E	16	48	후보	오버월드
+minecraft:white_wool_stairs	E	16	48	후보	오버월드
+minecraft:wild_armor_trim_smithing_template	B	1	1	후보	개별 전리품 출처 확인
+minecraft:wildflowers	F	32	64	후보	오버월드
+minecraft:wind_charge	C	1	4	후보	시련의 회당/조건 확인
+minecraft:witch_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:wither_rose	C	2	8	후보	오버월드
+minecraft:wither_skeleton_skull	B	1	1	후보	오버월드
+minecraft:wither_skeleton_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:wither_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:wolf_armor	C	1	1	후보	오버월드
+minecraft:wolf_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:wooden_axe	F	1	1	후보	오버월드
+minecraft:wooden_hoe	F	1	1	후보	오버월드
+minecraft:wooden_pickaxe	F	1	1	후보	오버월드
+minecraft:wooden_shovel	F	1	1	후보	오버월드
+minecraft:wooden_spear	F	1	1	후보	오버월드
+minecraft:wooden_sword	F	1	1	후보	오버월드
+minecraft:woodland_mansion_map	C	1	1	출제 보류	오버월드
+minecraft:writable_book	D	1	1	후보	오버월드
+minecraft:written_book	C	1	1	출제 보류	오버월드
+minecraft:yellow_banner	E	1	4	후보	오버월드
+minecraft:yellow_bed	E	1	1	후보	오버월드
+minecraft:yellow_bundle	E	1	1	출제 보류	오버월드
+minecraft:yellow_candle	D	16	48	후보	오버월드
+minecraft:yellow_carpet	E	16	48	후보	오버월드
+minecraft:yellow_concrete	D	16	48	후보	오버월드
+minecraft:yellow_concrete_powder	D	16	48	후보	오버월드
+minecraft:yellow_concrete_slab	D	16	48	후보	오버월드
+minecraft:yellow_concrete_stairs	D	16	48	후보	오버월드
+minecraft:yellow_cushion	E	1	4	후보	오버월드
+minecraft:yellow_dye	E	24	64	후보	오버월드
+minecraft:yellow_glazed_terracotta	D	16	48	후보	오버월드
+minecraft:yellow_harness	D	1	1	후보	오버월드
+minecraft:yellow_poplar_leaves	D	4	16	검토 필요	오버월드
+minecraft:yellow_shulker_box	B	1	1	출제 보류	엔드 접근/필요 시 엔드 도시
+minecraft:yellow_stained_glass	E	16	48	후보	오버월드
+minecraft:yellow_stained_glass_pane	E	16	48	후보	오버월드
+minecraft:yellow_terracotta	D	16	48	후보	오버월드
+minecraft:yellow_wool	E	16	48	후보	오버월드
+minecraft:yellow_wool_slab	E	16	48	후보	오버월드
+minecraft:yellow_wool_stairs	E	16	48	후보	오버월드
+minecraft:zoglin_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:zombie_head	B	1	1	후보	오버월드
+minecraft:zombie_horse_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:zombie_nautilus_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:zombie_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:zombie_villager_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용
+minecraft:zombified_piglin_spawn_egg	제외	0	0	출제 제외	획득 불가·기술/관리자 전용

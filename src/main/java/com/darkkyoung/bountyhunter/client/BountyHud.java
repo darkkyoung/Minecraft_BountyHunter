@@ -13,6 +13,7 @@ import com.darkkyoung.bountyhunter.mixin.ToastManagerAccess;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -91,6 +92,7 @@ final class BountyHud {
         graphics.fill(x + 5, y + 3, x + 16, y + 13, 0xFFFFCB42);
         graphics.fill(x + 7, y + 5, x + 14, y + 11, 0xFFF1AA2D);
         graphics.fill(x + 6, y + 12, x + 16, y + 14, 0xFFFFECB0);
+        graphics.blitSprite(GuiPipeline.TEXTURED, Identifier.fromNamespaceAndPath("bountyhunter", "field_journal"), x + 1, y + 1, 18, 18);
         String key = BountyClient.guideKey().getTranslatedKeyMessage().getString().toUpperCase(Locale.ROOT);
         key = fit(mc.font, key, 21);
         graphics.fill(x + 4, y + 13, x + 22, y + 22, 0xF21E1D16);
@@ -123,7 +125,7 @@ final class BountyHud {
         boolean insufficient = !preview && BountyClient.insufficient();
         boolean submitted = !preview && BountyClient.flash() > 0;
         String score = String.format(Locale.ROOT, "%,d G", snapshot.score());
-        String title = fit(font, (insufficient ? "수량 부족" : "BOUNTY HUNTER") + " · " + score, width - 8);
+        String title = fit(font, (insufficient ? "수량 부족" : submitted ? "+" + BountyClient.gain() + " G" : "BOUNTY HUNTER") + " · " + score, width - 8);
         graphics.text(font, title, (width - font.width(title)) / 2, 4, GOLD, true);
         int cellWidth = width / Board.SLOT_COUNT;
         for (int i = 0; i < Board.SLOT_COUNT; i++) {
@@ -133,9 +135,14 @@ final class BountyHud {
             int color = success ? GREEN : GuideScreen.tierColor(view.tier());
             if (i > 0) graphics.fill(left, 16, left + 1, 38, palette.inset);
             InventoryFrame.slot(graphics, left + 4, 18, 18, palette, false);
+            if (success) {
+                graphics.fill(left + 4, 18, left + 22, 19, GREEN);
+                graphics.fill(left + 4, 35, left + 22, 36, GREEN);
+            }
             var item = BuiltInRegistries.ITEM.getValue(Identifier.parse(view.itemId()));
             if (item != null) graphics.item(new ItemStack(item), left + 5, 19);
-            graphics.text(font, fit(font, view.koreanName(), cellWidth - 27), left + 25, 15, WHITE, true);
+            String name = view.koreanName().isEmpty() && item != null ? new ItemStack(item).getHoverName().getString() : view.koreanName();
+            graphics.text(font, fit(font, name, cellWidth - 27), left + 25, 15, WHITE, true);
             String requirement = view.tier() + " ×" + view.quantity();
             graphics.text(font, fit(font, requirement, cellWidth - 27), left + 25, 23, color, true);
             String reward = String.format(Locale.ROOT, "%,d G", view.reward());

@@ -92,6 +92,30 @@ final class BoardTest {
                 entry("coal", 1, 1, 1), entry("sand", 1, 1, 1))));
     }
 
+    @Test void fullCatalogRandomAmountsRespectRangeAndSavedBoard(@org.junit.jupiter.api.io.TempDir Path dir) throws Exception {
+        var entries = List.of(entry("dirt", 32, 10, 100), entry("stick", 32, 10, 100),
+                entry("sand", 32, 10, 100), entry("cobblestone", 32, 10, 100));
+        var ranges = new java.util.HashMap<String, Catalog.Range>();
+        for (var e : entries) ranges.put(e.itemId(), new Catalog.Range(64, "오버월드"));
+        var catalog = new Catalog(entries, ranges);
+        var random = new Random(9);
+        var quantities = new java.util.HashSet<Integer>();
+        for (int i = 0; i < 100; i++) {
+            var b = Board.start(catalog, random);
+            for (var s : b.slots()) {
+                assertTrue(s.entry().quantity() >= 32 && s.entry().quantity() <= 64);
+                quantities.add(s.entry().quantity());
+            }
+        }
+        assertTrue(quantities.size() > 5);
+        var session = new SessionBoards(catalog, random, MatchState.waiting(UUID.randomUUID()));
+        session.register(UUID.randomUUID(), "Tester");
+        assertTrue(session.start());
+        var store = new MatchStore(dir.resolve("match.dat"), catalog);
+        store.write(session.snapshot());
+        assertEquals(session.snapshot(), store.load());
+    }
+
     @Test void coreCompilesWithJdkOnly() throws Exception {
         var compiler = javax.tools.ToolProvider.getSystemJavaCompiler();
         assertNotNull(compiler);

@@ -12,6 +12,6 @@
     <ApplicationIcon>Assets/BountyHunter.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
-  <ItemGroup><Resource Include="Assets/BountyHunter.ico" /><Resource Include="Assets/Brand.png" /><Resource Include="Assets/field-map.png" /></ItemGroup>
+  <ItemGroup><Resource Include="Assets/BountyHunter.ico" /><Resource Include="Assets/Brand.png" /><Resource Include="Assets/bounty-trail.jpg" /></ItemGroup>
   <ItemGroup><ProjectReference Include="../BountyHunter.Core/BountyHunter.Core.csproj" /></ItemGroup>
 </Project>

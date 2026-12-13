@@ -12,11 +12,13 @@ import static org.junit.jupiter.api.Assertions.*;
 final class GuidePresentationTest {
     @Test void draftContainsEveryReviewRowOnceAndDoesNotPriceTheExcludedEgg() {
         var rows = GuideCatalog.ENTRIES;
-        assertEquals(212, rows.size());
-        assertEquals(212, rows.stream().map(GuideCatalog.Entry::id).collect(Collectors.toSet()).size());
+        assertEquals(1686, rows.size());
+        assertEquals(1686, rows.stream().map(GuideCatalog.Entry::id).collect(Collectors.toSet()).size());
         assertEquals(28, rows.stream().filter(GuideCatalog.Entry::newItem).count());
-        assertEquals(Set.of("minecraft:frostbite_spawn_egg"), rows.stream().filter(e -> e.tier().equals("제외"))
-                .map(GuideCatalog.Entry::id).collect(Collectors.toSet()));
+        assertEquals(126, rows.stream().filter(e -> e.tier().equals("제외")).count());
+        assertEquals(1391, rows.stream().filter(e -> e.status().equals("후보")).count());
+        assertTrue(rows.stream().anyMatch(e -> e.id().equals("minecraft:frostbite_spawn_egg") && e.tier().equals("제외")));
+        assertTrue(rows.stream().filter(e -> e.tier().equals("A")).allMatch(e -> e.quantity() == 1 && e.maximum() == 1));
         assertEquals(9000, GuideCatalog.reward("A"));
         assertEquals(0, GuideCatalog.reward("제외"));
         assertTrue(rows.stream().allMatch(e -> e.quantity() > 0 || e.tier().equals("제외")));
@@ -33,6 +35,15 @@ final class GuidePresentationTest {
             assertTrue(box.bottom() <= 240 - HudPlacement.BOTTOM);
         }
         assertEquals(HudPlacement.DEFAULT, new HudPlacement(Double.NaN, Double.NaN, Double.POSITIVE_INFINITY));
+    }
+
+    @Test void snapsToCenterAndEdges() {
+        var draft = HudPlacement.DEFAULT;
+        var box = draft.box(427, 240);
+        assertEquals(0.5, draft.snappedAt(box.x()+3, box.y()+2, 427, 240).horizontal());
+        assertEquals(0.0, draft.snappedAt(9, 9, 427, 240).horizontal());
+        assertEquals(0.0, draft.snappedAt(9, 9, 427, 240).vertical());
+        assertEquals(1.0, draft.snappedAt(427-HudPlacement.EDGE-box.width()-3, 240-HudPlacement.BOTTOM-box.height()-3, 427, 240).horizontal());
     }
 
     @Test void preferencesPersistAtomicallyAndMalformedDataFallsBack(@TempDir Path dir) throws Exception {

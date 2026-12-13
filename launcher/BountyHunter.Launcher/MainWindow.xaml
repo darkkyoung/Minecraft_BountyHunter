@@ -15,13 +15,21 @@
     </Grid>
     <ScrollViewer x:Name="BodyScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,6,0">
       <StackPanel>
-        <Border x:Name="HeroFrame" Height="160" CornerRadius="5" BorderBrush="{DynamicResource Line}" BorderThickness="1" Margin="0,0,0,14" ClipToBounds="True" Background="#10282D">
-          <Grid RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="바운티 헌터의 의뢰 지도">
-            <Grid.Background><ImageBrush x:Name="HeroArtwork" ImageSource="Assets/field-map.png" Stretch="UniformToFill" AlignmentX="Center" AlignmentY="Center"/></Grid.Background>
-            <Border VerticalAlignment="Bottom" Padding="15,20,15,12">
-              <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#000B191E"/><GradientStop Color="#D90B191E" Offset="1"/></LinearGradientBrush></Border.Background>
-              <TextBlock Text="탐험가의 의뢰 게시판  /  첫 실행 개발 빌드" Foreground="#FFF5DE" FontWeight="SemiBold" FontSize="14"/>
-            </Border>
+        <Border x:Name="HeroFrame" Height="174" CornerRadius="5" BorderBrush="{DynamicResource Line}" BorderThickness="1" Margin="0,0,0,14" ClipToBounds="True" Background="#10282D">
+          <Grid RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="횃불과 지도를 든 사냥꾼이 폐광의 에메랄드 현상금을 추적하는 장면">
+            <Grid.Background><ImageBrush x:Name="HeroArtwork" ImageSource="Assets/bounty-trail.jpg" Stretch="UniformToFill" AlignmentX="Center" AlignmentY="Center"/></Grid.Background>
+            <Rectangle IsHitTestVisible="False">
+              <Rectangle.Fill>
+                <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                  <GradientStop Color="#BC0B191E" Offset="0"/><GradientStop Color="#690B191E" Offset="0.32"/><GradientStop Color="#000B191E" Offset="0.58"/>
+                </LinearGradientBrush>
+              </Rectangle.Fill>
+            </Rectangle>
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Left" Margin="23,0,12,0">
+              <TextBlock Text="FIELD JOURNAL   /   01" Foreground="#F6D798" FontWeight="SemiBold" FontSize="10"/>
+              <TextBlock x:Name="HeroTitle" Text="BOUNTY HUNTER" Foreground="#FFF4D8" FontWeight="Bold" FontSize="32" Margin="0,2,0,3"/>
+              <TextBlock Text="단서를 따라, 현상금을 선점하라." Foreground="#FFEDCC" FontWeight="SemiBold" FontSize="13"/>
+            </StackPanel>
           </Grid>
         </Border>
         <Grid x:Name="ContentGrid">

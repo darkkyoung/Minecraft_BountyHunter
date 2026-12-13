@@ -23,6 +23,8 @@ public final class BountyClient implements ClientModInitializer {
     private static boolean consumedPress;
     private static int flash;
     private static int insufficient;
+    private static long gain;
+    static long gain() { return gain; }
 
     @Override public void onInitializeClient() {
         var category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("bountyhunter", "controls"));
@@ -33,9 +35,21 @@ public final class BountyClient implements ClientModInitializer {
                 return;
             }
             if (snapshot == null || !snapshot.matchId().equals(packet.matchId())) clearBoard();
+            long previous = snapshot == null ? packet.score() : snapshot.score();
             snapshot = packet;
-            if (packet.submittedSlot() >= 0) flash = 25;
+            if (packet.submittedSlot() >= 0 && packet.score() > previous) {
+                gain = packet.score() - previous;
+                flash = 12;
+                // Server echoes the native 26.4 interaction swing on confirmed success.
+            }
         });
+        ClientPlayNetworking.registerGlobalReceiver(com.darkkyoung.bountyhunter.fabric.BountyPackets.MenuUi.TYPE, (packet, context) -> {
+            var client = context.client();
+            client.gui.hud.getChat().clearMessages(false);
+            if (packet.closeChat() && client.gui.screen() instanceof net.minecraft.client.gui.screens.ChatScreen)
+                client.gui.setScreen(null);
+        });
+        ClientPlayNetworking.registerGlobalReceiver(com.darkkyoung.bountyhunter.fabric.BountyPackets.TierConfig.TYPE,(packet,context)->GuideCatalog.setOverrides(packet.tiers()));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> reset());
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (fieldGuide.consumeClick()) {
@@ -52,6 +66,7 @@ public final class BountyClient implements ClientModInitializer {
     private static void reset() {
         clearBoard();
         consumedPress = false;
+        GuideCatalog.setOverrides(java.util.Map.of());
     }
 
     private static void clearBoard() {
