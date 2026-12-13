@@ -19,9 +19,12 @@ final class PlaytestCatalog {
             "minecraft:dirt", "minecraft:cobblestone", "minecraft:oak_log", "minecraft:birch_log",
             "minecraft:sand", "minecraft:stick", "minecraft:coal", "minecraft:iron_ingot");
 
-    static Catalog load() {
+    static Catalog load() { return load(false); }
+    static Catalog loadLegacy() { return load(true); }
+
+    private static Catalog load(boolean legacy) {
         var minecraft = net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer("minecraft").orElseThrow().getMetadata().getVersion().getFriendlyString();
-        var stream = PlaytestCatalog.class.getResourceAsStream("/bountyhunter/catalog/" + minecraft + ".tsv");
+        var stream = PlaytestCatalog.class.getResourceAsStream("/bountyhunter/catalog/" + minecraft + (legacy ? "-legacy" : "") + ".tsv");
         if (stream == null) throw new IllegalStateException("Missing Phase 2 bounty catalog");
         try (var reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
             var entries = new ArrayList<Catalog.Entry>();

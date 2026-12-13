@@ -23,6 +23,11 @@ final class BountyMenu {
         var state = session.snapshot();
         var operator = BountyCommands.isGameAdmin(player.createCommandSourceStack());
         var owner = BountyCommands.isLocalHost(server, player);
+        if (BountyServer.countingDown(server)) {
+            player.sendSystemMessage(Component.literal("◆ 바운티 헌터 · 시작 카운트다운").withStyle(ChatFormatting.GOLD));
+            if (operator || owner) player.sendSystemMessage(button("[시작 취소]", operator ? "end" : "host end", ChatFormatting.YELLOW, "카운트다운을 취소합니다"));
+            return;
+        }
         for (var line : lines(state.stage(), state.participants().size(), state.participants().containsKey(player.getUUID()),
                 BountyServer.canPlay(player), BountyServer.survival(player), operator, owner))
             player.sendSystemMessage(line);

@@ -64,3 +64,7 @@ CI의 합성 프로필 및 서버 smoke는 실제 사용자 PC, 장시간 생존
 실제 Fabric 클라이언트에서 노란 책 렌더, B 입력, A 티어, 편집 화면, 마우스 이동·모서리 크기 조절·저장과 파일 재로드 및 취소를 검사한다.
 
 - [26.4 개발판 CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49106117996)에서 순수 테스트, 전용 서버, [실제 Fabric 클라이언트](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49106117996/job/151055001541), [Windows 공개 릴리스 및 기존 EXE 갱신](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49106117996/job/151055910348)이 통과했다. [노란 책](screens/hotbar-guide.png) · [티어 도감](screens/field-guide.png) · [이동과 축소 후 편집](screens/hud-editor.png). 실제 사용자 PC 검증은 별도다.
+
+## 소형 도감/카운트다운/수량 회귀
+
+26.4 아이콘 등록 여부와 최대 스택 크기, A 티어 1개, 실제 입력 및 마우스 편집, 정사각형 카드 제거 후 골드 제목/보스바 동시 렌더, 카운트다운 중 WAITING 및 보드 비활성, 완료 뒤 서버 권위 시작, 64개 이하 정확 차감, 기존 저장 복원 및 공개 EXE 업데이트를 구분하여 검증한다. 결과는 해당 Actions에 기록한다.

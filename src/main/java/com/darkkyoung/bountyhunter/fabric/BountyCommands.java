@@ -77,7 +77,7 @@ final class BountyCommands {
         var session = BountyServer.session(source.getServer());
         if (session == null) return unavailable(source);
         var player = source.getPlayerOrException();
-        if (session.snapshot().stage() != Stage.WAITING) return fail(source, "참가는 경기 시작 전에만 등록할 수 있습니다.");
+        if (BountyServer.countingDown(source.getServer()) || session.snapshot().stage() != Stage.WAITING) return fail(source, "참가는 카운트다운 전에만 등록할 수 있습니다.");
         if (session.snapshot().participants().containsKey(player.getUUID()))
             return ok(source, "이미 참가 등록되었습니다.");
         if (!BountyServer.survival(player) || !BountyServer.canPlay(player))
@@ -94,7 +94,7 @@ final class BountyCommands {
         if (session == null) return unavailable(source);
         var state = session.snapshot();
         String phase = switch (state.stage()) {
-            case WAITING -> "대기";
+            case WAITING -> BountyServer.countingDown(source.getServer()) ? "시작 카운트다운" : "대기";
             case RUNNING -> "진행 중";
             case FINISHED -> "종료";
         };
@@ -133,15 +133,20 @@ final class BountyCommands {
         String message;
         switch (goal) {
             case RUNNING -> {
-                if (!session.start()) return fail(source, "대기 상태에 등록된 참가자가 있어야 시작할 수 있습니다.");
-                message = "경기 시작 · " + session.snapshot().participants().size() + "명";
+                if (!BountyServer.beginCountdown(server)) return fail(source, "대기 상태에서 모든 등록 참가자가 생존 모드로 접속해야 시작할 수 있습니다.");
+                message = "5초 후 경기 시작 · " + session.snapshot().participants().size() + "명";
             }
             case FINISHED -> {
-                if (!session.finish()) return fail(source, "진행 중인 경기가 없습니다.");
-                message = "경기 종료 · " + outcome(session.snapshot()) + " · /bountyhunter rank";
+                if (BountyServer.cancelCountdown(server)) {
+                    message = "카운트다운 취소";
+                } else {
+                    if (!session.finish()) return fail(source, "진행 중인 경기가 없습니다.");
+                    message = "경기 종료 · " + outcome(session.snapshot()) + " · /bountyhunter rank";
+                }
             }
             case WAITING -> {
                 if (!session.reset()) return fail(source, "종료된 경기만 새 대기실로 바꿀 수 있습니다.");
+                BountyServer.useLatestCatalogAfterReset(server);
                 message = "새 대기실 · /bountyhunter join으로 다시 등록하세요.";
             }
             default -> throw new IllegalStateException();

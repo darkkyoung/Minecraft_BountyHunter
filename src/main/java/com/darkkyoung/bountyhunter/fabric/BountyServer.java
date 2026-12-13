@@ -13,6 +13,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.Map;
 import java.util.Random;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.network.chat.Component;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -30,8 +32,10 @@ public final class BountyServer {
     private BountyServer() {}
 
     private static final class WorldMatch {
-        private final MatchStore store;
-        private final SessionBoards session;
+        private MatchStore store;
+        private SessionBoards session;
+        private boolean legacy;
+        private int countdownTicks;
         private MatchState persisted;
         private boolean faulted;
 
@@ -46,6 +50,7 @@ public final class BountyServer {
         BountyPackets.register();
         BountyCommands.register();
         ServerLifecycleEvents.SERVER_STARTED.register(BountyServer::load);
+        ServerTickEvents.END_SERVER_TICK.register(BountyServer::tickCountdown);
         ServerLifecycleEvents.AFTER_SAVE.register((server, flush, force) -> {
             if (force || !server.overworld().noSave()) save(server);
         });
@@ -70,8 +75,21 @@ public final class BountyServer {
         try {
             var catalog = PlaytestCatalog.load();
             var store = new MatchStore(file, catalog);
-            var state = store.load();
-            SESSIONS.put(server, new WorldMatch(store, new SessionBoards(catalog, new Random(), state), state));
+            MatchState state;
+            boolean legacy = false;
+            try {
+                state = store.load();
+            } catch (IOException mismatch) {
+                // Only the known previous catalog is a valid fallback; corruption remains fatal.
+                if (!"Match catalog mismatch".equals(mismatch.getMessage())) throw mismatch;
+                catalog = PlaytestCatalog.loadLegacy();
+                store = new MatchStore(file, catalog);
+                state = store.load();
+                legacy = true;
+            }
+            var world = new WorldMatch(store, new SessionBoards(catalog, new Random(), state), state);
+            world.legacy = legacy;
+            SESSIONS.put(server, world);
         } catch (IOException | RuntimeException e) {
             LoggerFactory.getLogger("bountyhunter").error(
                     "Bounty Hunter disabled for this world. Match data was not replaced: {}", file, e);
@@ -91,6 +109,93 @@ public final class BountyServer {
             LoggerFactory.getLogger("bountyhunter").error("Bounty Hunter disabled after match save failure", e);
             syncAll(server);
         }
+    }
+
+    private static final int COUNTDOWN_SECONDS = 5;
+
+    static boolean countingDown(MinecraftServer server) {
+        var world = SESSIONS.get(server);
+        return world != null && world.countdownTicks > 0;
+    }
+
+    static boolean beginCountdown(MinecraftServer server) {
+        var world = SESSIONS.get(server);
+        var session = session(server);
+        if (world == null || session == null || world.countdownTicks != 0 ||
+                session.snapshot().stage() != Stage.WAITING || session.snapshot().participants().isEmpty()
+                || !allReady(server, session)) return false;
+        world.countdownTicks = COUNTDOWN_SECONDS * 20;
+        countdownTitle(server, session, COUNTDOWN_SECONDS);
+        return true;
+    }
+
+    static boolean cancelCountdown(MinecraftServer server) {
+        var world = SESSIONS.get(server);
+        if (world == null || world.countdownTicks <= 0) return false;
+        world.countdownTicks = 0;
+        for (var id : world.session.snapshot().participants().keySet()) {
+            var player = server.getPlayerList().getPlayer(id);
+            if (player != null) command(server, "title " + player.getGameProfile().name() + " clear");
+        }
+        return true;
+    }
+
+    private static boolean allReady(MinecraftServer server, SessionBoards session) {
+        return session.snapshot().participants().keySet().stream().allMatch(id -> {
+            var player = server.getPlayerList().getPlayer(id);
+            return player != null && player.isAlive() && survival(player) && canPlay(player);
+        });
+    }
+
+    private static void tickCountdown(MinecraftServer server) {
+        var world = SESSIONS.get(server);
+        if (world == null || world.countdownTicks <= 0) return;
+        var session = session(server);
+        if (session == null || session.snapshot().stage() != Stage.WAITING || !allReady(server, session)) {
+            cancelCountdown(server);
+            server.getPlayerList().getPlayers().forEach(p -> p.sendSystemMessage(Component.literal("[바운티 헌터] 참가 상태가 변경되어 시작을 취소했습니다.")));
+            return;
+        }
+        int remaining = --world.countdownTicks;
+        if (remaining == 0) {
+            if (!session.start()) return;
+            syncAll(server);
+            countdownTitle(server, session, 0);
+            server.getPlayerList().getPlayers().forEach(p -> {
+                p.sendSystemMessage(Component.literal("[바운티 헌터] 경기 시작 · " + session.snapshot().participants().size() + "명"));
+                BountyMenu.show(server, p);
+            });
+        } else if (remaining % 20 == 0) {
+            countdownTitle(server, session, remaining / 20);
+        }
+    }
+
+    private static void countdownTitle(MinecraftServer server, SessionBoards session, int second) {
+        // AllBlocks BlockRaceSetupManager: five gold numbers, ascending pling, green start.
+        float pitch = switch (second) { case 5 -> 0.65F; case 4 -> 0.78F; case 3 -> 0.93F; case 2 -> 1.10F; case 1 -> 1.30F; default -> 1.65F; };
+        String title = second == 0 ? "시작!" : Integer.toString(second);
+        String color = second == 0 ? "green" : "gold";
+        for (var id : session.snapshot().participants().keySet()) {
+            var player = server.getPlayerList().getPlayer(id);
+            if (player == null) continue;
+            String name = player.getGameProfile().name();
+            command(server, "title " + name + " times " + (second == 0 ? "0 30 10" : "0 20 0"));
+            command(server, "title " + name + " title {\"text\":\"" + title + "\",\"color\":\"" + color + "\",\"bold\":true}");
+            command(server, "execute as " + name + " at @s run playsound minecraft:block.note_block.pling master @s ~ ~ ~ " + (second == 0 ? "1.0 " : "0.9 ") + pitch);
+        }
+    }
+
+    private static void command(MinecraftServer server, String command) {
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), command);
+    }
+
+    static void useLatestCatalogAfterReset(MinecraftServer server) {
+        var world = SESSIONS.get(server);
+        if (world == null || !world.legacy) return;
+        var catalog = PlaytestCatalog.load();
+        world.store = new MatchStore(server.getWorldPath(LevelResource.ROOT).resolve(MATCH_FILE), catalog);
+        world.session = new SessionBoards(catalog, new Random(), world.session.snapshot());
+        world.legacy = false;
     }
 
     static SessionBoards session(MinecraftServer server) {
