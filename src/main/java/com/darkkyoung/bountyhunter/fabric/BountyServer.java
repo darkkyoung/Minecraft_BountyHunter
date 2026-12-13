@@ -6,6 +6,10 @@ import java.util.function.Predicate;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.Level;
 import com.darkkyoung.bountyhunter.core.MatchState;
+import com.darkkyoung.bountyhunter.core.MatchRules;
+import java.util.UUID;
+import java.util.HashMap;
+import java.util.function.UnaryOperator;
 import com.darkkyoung.bountyhunter.core.MatchState.Stage;
 import com.darkkyoung.bountyhunter.core.MatchStore;
 import com.darkkyoung.bountyhunter.core.SessionBoards;
@@ -41,6 +45,7 @@ public final class BountyServer {
         private boolean legacy;
         private int countdownTicks;
         private int countdownSeconds = 5;
+        private int playTicks;
         private MatchState persisted;
         private boolean faulted;
 
@@ -56,13 +61,15 @@ public final class BountyServer {
         BountyCommands.register();
         ServerLifecycleEvents.SERVER_STARTED.register(BountyServer::load);
         ServerTickEvents.END_SERVER_TICK.register(BountyServer::tickCountdown);
+        ServerTickEvents.END_SERVER_TICK.register(BountyServer::tickGame);
         ServerLifecycleEvents.AFTER_SAVE.register((server, flush, force) -> {
             if (force || !server.overworld().noSave()) save(server);
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(BountyServer::cancelCountdown);
         ServerLifecycleEvents.SERVER_STOPPED.register(SESSIONS::remove);
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
-            boolean participant = handler.player.getTags().contains(COUNTDOWN_TAG);
+            var session = session(server);
+            boolean participant = session != null && session.snapshot().participants().containsKey(handler.player.getUUID());
             restoreCountdownMode(handler.player);
             if (participant && countingDown(server)) cancelCountdown(server);
         });
@@ -140,10 +147,9 @@ public final class BountyServer {
     // recovered on login even after a crash. Only tagged survival participants change mode.
     private static final String COUNTDOWN_TAG = "bountyhunter.countdown_survival";
     private static void restoreCountdownMode(ServerPlayer player) {
-        if (player.getTags().contains(COUNTDOWN_TAG)) {
+        if (player.removeTag(COUNTDOWN_TAG)) {
             if (player.gameMode.getGameModeForPlayer() == GameType.ADVENTURE)
                 player.setGameMode(GameType.SURVIVAL);
-            player.removeTag(COUNTDOWN_TAG);
         }
     }
 
@@ -171,11 +177,25 @@ public final class BountyServer {
         return world != null && world.countdownTicks > 0;
     }
 
+    static Map<UUID,String> online(MinecraftServer server) {
+        var result = new HashMap<UUID,String>();
+        for (var player : server.getPlayerList().getPlayers())
+            result.put(player.getUUID(), player.getGameProfile().name());
+        return result;
+    }
+    static boolean configure(MinecraftServer server, UnaryOperator<MatchRules> change) {
+        var session = session(server);
+        if (session == null || countingDown(server) || session.snapshot().stage() != Stage.WAITING) return false;
+        try { return session.configure(change.apply(session.snapshot().rules()).restrict(online(server).keySet())); }
+        catch (IllegalArgumentException failure) { return false; }
+    }
     static boolean beginCountdown(MinecraftServer server) {
         var world = SESSIONS.get(server);
         var session = session(server);
         if (world == null || session == null || world.countdownTicks != 0 ||
-                session.snapshot().stage() != Stage.WAITING || session.snapshot().participants().isEmpty()
+                session.snapshot().stage() != Stage.WAITING) return false;
+        var online = online(server);
+        if (online.isEmpty() || !session.roster(online) || !session.snapshot().rules().ready(online.keySet())
                 || !allReady(server, session, false)) return false;
         world.countdownTicks = world.countdownSeconds * 20;
         try {
@@ -209,7 +229,7 @@ public final class BountyServer {
         return session.snapshot().participants().keySet().stream().allMatch(id -> {
             var player = server.getPlayerList().getPlayer(id);
             return player != null && player.isAlive() && canPlay(player) && (countdown
-                    ? player.getTags().contains(COUNTDOWN_TAG) && player.gameMode.getGameModeForPlayer() == GameType.ADVENTURE
+                    ? player.gameMode.getGameModeForPlayer() == GameType.ADVENTURE
                     : survival(player));
         });
     }
@@ -228,6 +248,8 @@ public final class BountyServer {
             restoreCountdownPlayers(server, session);
             try {
                 if (!session.start(id -> eligible(session.catalog(), server.getPlayerList().getPlayer(id)))) return;
+                world.playTicks = 0;
+                if (session.snapshot().rules().resetTime()) command(server, "time set 0");
             } catch (RuntimeException failure) {
                 LoggerFactory.getLogger("bountyhunter").error("Game start failed", failure);
                 server.getPlayerList().getPlayers().forEach(p -> p.sendSystemMessage(Component.literal("[바운티 헌터] 게임 시작 실패 · /bountyhunter")));
@@ -238,6 +260,36 @@ public final class BountyServer {
             countdownTitle(server, session, 0);
         } else if (remaining % 20 == 0) {
             countdownTitle(server, session, remaining / 20);
+        }
+    }
+
+    private static void tickGame(MinecraftServer server) {
+        var world = SESSIONS.get(server);
+        var session = session(server);
+        if (world == null || session == null || session.snapshot().stage() != Stage.RUNNING) return;
+        if (++world.playTicks < 20) return;
+        world.playTicks = 0;
+        boolean ended = session.tickSecond();
+        var state = session.snapshot();
+        if (ended) {
+            syncAll(server);
+            server.getPlayerList().getPlayers().forEach(p -> {
+                p.sendSystemMessage(Component.literal("[바운티 헌터] 제한 시간 종료 · " + BountyCommands.outcome(state)));
+                BountyMenu.show(server,p);
+            });
+            save(server);
+            return;
+        }
+        if (state.remainingSeconds() < 0 && state.rules().teamCount() == 0) return;
+        var scores = state.teamStandings();
+        for (var id : state.participants().keySet()) {
+            var p = server.getPlayerList().getPlayer(id);
+            if (p == null) continue;
+            int time = state.remainingSeconds();
+            String label = time < 0 ? "시간 무제한" : String.format(java.util.Locale.ROOT,"%02d:%02d:%02d",time/3600,time/60%60,time%60);
+            Integer team = state.rules().teams().get(id);
+            if (team != null) label += " · " + MatchRules.teamName(team) + " " + scores.stream().filter(t -> t.team()==team).findFirst().orElseThrow().score() + " G";
+            p.sendSystemMessage(Component.literal(label),true);
         }
     }
 
