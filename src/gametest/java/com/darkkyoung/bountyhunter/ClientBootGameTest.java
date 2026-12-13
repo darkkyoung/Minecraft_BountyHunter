@@ -365,7 +365,13 @@ public final class ClientBootGameTest implements FabricClientGameTest {
             context.clickScreenButton("방향 추적 · 100 G");
             context.waitFor(client -> BountyClient.wallet().gold().equals(Integer.toString(earned - 100)), 100);
             GuideClientProbe.waitForCompass(context);
-            context.takeScreenshot("bountyhunter-tracking-compass");
+            context.runOnClient(client -> {
+                client.gui.toastManager().clear();
+                client.gui.hud.getChat().clearMessages(false);
+                client.player.setXRot(0);
+            });
+            context.waitTicks(5);
+            assertCompassRender(capture(context, "bountyhunter-tracking-compass"));
 
             context.runOnClient(client -> {
                 var slots = BountyClient.snapshot().slots();
@@ -479,6 +485,18 @@ public final class ClientBootGameTest implements FabricClientGameTest {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+    }
+
+    private static void assertCompassRender(BufferedImage image) {
+        int matching = 0;
+        for (int y = image.getHeight() / 2 + 4; y < image.getHeight() * 3 / 4; y++) {
+            for (int x = image.getWidth() * 43 / 100; x < image.getWidth() * 57 / 100; x++) {
+                int color = image.getRGB(x, y);
+                int red = (color >> 16) & 255, green = (color >> 8) & 255, blue = color & 255;
+                if (red > 120 && red > green * 2 && red > blue * 2) matching++;
+            }
+        }
+        check(matching > 16, "The compass's red needle was not actually rendered below the crosshair");
     }
 
     private static Stripe stripe(BufferedImage image, int color, int minimum, boolean rightHalf) {

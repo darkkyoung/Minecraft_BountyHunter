@@ -65,10 +65,12 @@ final class TrackingCompass {
             var access = (DisplayAccess) display;
             access.bountyhunter$billboard(Display.BillboardConstraints.CENTER);
             access.bountyhunter$brightness(new Brightness(15, 15));
-            access.bountyhunter$transform(new Transformation(null, null, new Vector3f(0.20f), null));
+            access.bountyhunter$transform(new Transformation(null, null, new Vector3f(0.24f), null));
             aim(client, display);
             compass = display;
             level.addEntity(compass);
+            // Render immediately instead of waiting for the first client entity tick.
+            compass.tick();
         } else {
             aim(client, compass);
         }
@@ -84,7 +86,10 @@ final class TrackingCompass {
                 p.z + ahead.z() * 1.05 + down.z, camera.yRot(), 0);
     }
 
-    static boolean visible() { return compass != null; }
+    static boolean visible() {
+        return compass != null && level != null && level.getEntity(ENTITY_ID) == compass
+                && compass.itemRenderState() != null && compass.renderState() != null;
+    }
 
     static void label(Minecraft client, GuiGraphicsExtractor g) {
         if (target == null || compass == null || client.player == null) return;

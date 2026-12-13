@@ -65,7 +65,7 @@ final class GuideScreen extends Screen {
         }
         search = new EditBox(font, panelLeft + 8, panelTop + 44, panelWidth - 16, 16, Component.literal("아이템 검색"));
         search.setMaxLength(72);
-        search.setHint(Component.literal("아이템 이름 또는 ID 검색"));
+        search.setHint(Component.literal("아이템 이름 또는 ID 검색").withColor(0xD8CDC1));
         search.setValue(query);
         search.setResponder(value -> {
             query = value;
