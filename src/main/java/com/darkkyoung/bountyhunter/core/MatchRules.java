@@ -16,6 +16,9 @@ public record MatchRules(int minutes, boolean resetTime, int teamCount, Map<UUID
             throw new IllegalArgumentException("Invalid team/tier selection");
     }
     public MatchRules duration(int n) { return new MatchRules(n, resetTime, teamCount, teams, tiers); }
+    public MatchRules adjustDuration(int delta) {
+        return duration((int) Math.clamp((long) Math.max(1, minutes) + delta, 1L, 1440L));
+    }
     public MatchRules timeReset(boolean value) { return new MatchRules(minutes, value, teamCount, teams, tiers); }
     public MatchRules mode(int n) { return new MatchRules(minutes, resetTime, n, Map.of(), tiers); }
     public MatchRules assign(UUID id, int team) {

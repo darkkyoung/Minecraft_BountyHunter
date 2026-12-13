@@ -78,6 +78,7 @@ public final class BountyServer {
             if (countingDown(server)) cancelCountdown(server);
             syncTiers(server,handler.player);
             sync(server, handler.player, -1);
+            syncRankings(server, java.util.List.of(handler.player));
             BountyMenu.show(server, handler.player);
         });
         ServerPlayNetworking.registerGlobalReceiver(Submit.TYPE, (packet, context) -> {
@@ -89,6 +90,7 @@ public final class BountyServer {
             var session = session(server);
             if (session != null && submit(session, player, packet, server.getTickCount())) {
                 sync(server, player, packet.slot());
+                syncRankings(server, server.getPlayerList().getPlayers());
                 player.swing(packet.offHand() ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND,
                         net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
                 String name = player.getGameProfile().name();
@@ -343,7 +345,37 @@ public final class BountyServer {
     }
 
     static void syncAll(MinecraftServer server) {
-        server.getPlayerList().getPlayers().forEach(player -> sync(server, player, -1));
+        var players = server.getPlayerList().getPlayers();
+        players.forEach(player -> sync(server, player, -1));
+        syncRankings(server, players);
+    }
+
+    private static void syncRankings(MinecraftServer server, java.util.Collection<ServerPlayer> players) {
+        var session = session(server);
+        var state = session == null ? null : session.snapshot();
+        var standing = state != null && state.stage() == Stage.RUNNING ? state.standings() :
+                java.util.List.<MatchState.Standing>of();
+        var top = standing.stream().limit(BountyPackets.Rankings.TOP).map(BountyServer::rankRow).toList();
+        var tail = new HashMap<UUID, BountyPackets.RankRow>();
+        for (int i = top.size(); i < standing.size(); i++) {
+            var row = standing.get(i);
+            tail.put(row.player(), rankRow(row));
+        }
+        for (var player : players) {
+            if (!ServerPlayNetworking.canSend(player, BountyPackets.Rankings.TYPE)) continue;
+            if (state == null || state.stage() != Stage.RUNNING || !state.participants().containsKey(player.getUUID())) {
+                ServerPlayNetworking.send(player, BountyPackets.Rankings.empty());
+                continue;
+            }
+            var rows = new java.util.ArrayList<>(top);
+            var outside = tail.get(player.getUUID());
+            if (outside != null) rows.add(outside);
+            ServerPlayNetworking.send(player, new BountyPackets.Rankings(state.rules().teamCount() > 0, rows));
+        }
+    }
+
+    private static BountyPackets.RankRow rankRow(MatchState.Standing row) {
+        return new BountyPackets.RankRow(row.rank(), row.player(), row.name(), row.score());
     }
 
     private static void sync(MinecraftServer server, ServerPlayer player, int submittedSlot) {

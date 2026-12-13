@@ -1,5 +1,10 @@
 # 개발일지
 
+## 2026-12-14 — 26.4 Alpha 11 UI 검증 후보
+
+- 26.4 Alpha 10 공개판 피드백. 올블록의 수동 증감 방식에 임의 분 입력을 더했다. 바닐라 확인창은 채팅 클릭이 상위 권한 명령을 호출해서 생겼으므로 모드 메뉴에 서버 권한을 검사하는 전용 동작을 뒀다. 수배지, 슬롯 티어 색, 클릭 탭·스크롤, 장부 B, 독립 편집 가능한 순위표와 서버 승인 시 초록 전단 비행을 추가했다.
+
+
 ## 2026-12-13 — 26.4 Alpha 10 공개 (dev 45)
 
 - [PR #11](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/11) · [PR CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49123249129) · 배포 SHA `887694afb4fa1129f0092968d9055a513a2312fe` · [main 배포와 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49123593800) · [dev 45 / alpha.10](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-45-887694afb4fa).

@@ -2,12 +2,15 @@ package com.darkkyoung.bountyhunter.client;
 
 record HudPlacement(double horizontal, double vertical, double scale) {
     static final int WIDTH = 234;
-    static final int HEIGHT = 42;
+    static final int HEIGHT = 43;
+    static final int RANK_WIDTH = 132;
+    static final int RANK_HEIGHT = 108;
     static final int EDGE = 7;
     static final int BOTTOM = 65;
     static final double MIN_SCALE = 0.65;
     static final double MAX_SCALE = 1.6;
     static final HudPlacement DEFAULT = new HudPlacement(0.5, 0, 1);
+    static final HudPlacement DEFAULT_RANK = new HudPlacement(0, 0.42, 0.9);
 
     HudPlacement {
         horizontal = bound(horizontal, 0, 1, 0.5);
@@ -22,27 +25,37 @@ record HudPlacement(double horizontal, double vertical, double scale) {
         Box atY(int newY) { return new Box(x, newY, width, height, scale); }
     }
 
-    Box box(int width, int height) {
-        float size = (float) Math.min(scale, Math.min(Math.max(1, width - 2 * EDGE) / (double) WIDTH,
-                Math.max(1, height - EDGE - BOTTOM) / (double) HEIGHT));
-        int w = (int) Math.ceil(WIDTH * (double) size - 1e-4), h = (int) Math.ceil(HEIGHT * (double) size - 1e-4);
+    Box box(int width, int height) { return box(width, height, WIDTH, HEIGHT); }
+
+    Box box(int width, int height, int baseW, int baseH) {
+        float size = (float) Math.min(scale, Math.min(Math.max(1, width - 2 * EDGE) / (double) baseW,
+                Math.max(1, height - EDGE - BOTTOM) / (double) baseH));
+        int w = (int) Math.ceil(baseW * (double) size - 1e-4), h = (int) Math.ceil(baseH * (double) size - 1e-4);
         return new Box(EDGE + (int) Math.round(horizontal * Math.max(0, width - 2 * EDGE - w)),
                        EDGE + (int) Math.round(vertical * Math.max(0, height - EDGE - BOTTOM - h)),
                        w, h, size);
     }
 
     HudPlacement at(double x, double y, int width, int height) {
-        var size = box(width, height);
+        return at(x, y, width, height, WIDTH, HEIGHT);
+    }
+
+    HudPlacement at(double x, double y, int width, int height, int baseW, int baseH) {
+        var size = box(width, height, baseW, baseH);
         return new HudPlacement((x - EDGE) / Math.max(1, width - 2 * EDGE - size.width()),
                 (y - EDGE) / Math.max(1, height - EDGE - BOTTOM - size.height()), scale);
     }
 
     HudPlacement snappedAt(double x, double y, int width, int height) {
-        var b = box(width, height);
+        return snappedAt(x, y, width, height, WIDTH, HEIGHT);
+    }
+
+    HudPlacement snappedAt(double x, double y, int width, int height, int baseW, int baseH) {
+        var b = box(width, height, baseW, baseH);
         double horizontalTravel = Math.max(0, width - 2 * EDGE - b.width());
         double verticalTravel = Math.max(0, height - EDGE - BOTTOM - b.height());
         double nx = snap(x - EDGE, horizontalTravel), ny = snap(y - EDGE, verticalTravel);
-        return at(nx + EDGE, ny + EDGE, width, height);
+        return at(nx + EDGE, ny + EDGE, width, height, baseW, baseH);
     }
 
     private static double snap(double value, double travel) {
@@ -54,8 +67,12 @@ record HudPlacement(double horizontal, double vertical, double scale) {
     }
 
     HudPlacement resized(double size, int width, int height) {
-        var before = box(width, height);
-        return new HudPlacement(horizontal, vertical, size).at(before.x(), before.y(), width, height);
+        return resized(size, width, height, WIDTH, HEIGHT);
+    }
+
+    HudPlacement resized(double size, int width, int height, int baseW, int baseH) {
+        var before = box(width, height, baseW, baseH);
+        return new HudPlacement(horizontal, vertical, size).at(before.x(), before.y(), width, height, baseW, baseH);
     }
 
     private static double bound(double v, double min, double max, double fallback) {

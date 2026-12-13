@@ -46,6 +46,25 @@ final class GuidePresentationTest {
         assertEquals(1.0, draft.snappedAt(427-HudPlacement.EDGE-box.width()-3, 240-HudPlacement.BOTTOM-box.height()-3, 427, 240).horizontal());
     }
 
+    @Test void rankHudHasIndependentPlacementAndTierColorsAreDistinct(@TempDir Path dir) throws Exception {
+        var rank = new HudPlacement(0.13, 0.25, 1.2);
+        var bounty = new HudPlacement(0.4, 0.05, 0.8);
+        var layout = new HudPreferences.Layout(bounty, rank);
+        var path = dir.resolve("hud.properties");
+        HudPreferences.write(path, layout);
+        assertEquals(layout, HudPreferences.loadLayout(path));
+        for (int width : new int[]{320, 640, 960}) {
+            var box = rank.box(width, 180, HudPlacement.RANK_WIDTH, HudPlacement.RANK_HEIGHT);
+            assertTrue(box.right() <= width - HudPlacement.EDGE);
+            assertTrue(box.bottom() <= 180 - HudPlacement.BOTTOM);
+        }
+        assertEquals(6, GuideCatalog.FILTERS.stream().filter(t -> t.matches("[A-F]"))
+                .map(t -> TierPalette.of(t).rim()).distinct().count());
+        Files.writeString(path, "horizontal=0.8\nvertical=0.5\nscale=1.1");
+        assertEquals(HudPlacement.DEFAULT_RANK, HudPreferences.loadLayout(path).rankings());
+        assertEquals(new HudPlacement(0.8, 0.5, 1.1), HudPreferences.load(path));
+    }
+
     @Test void preferencesPersistAtomicallyAndMalformedDataFallsBack(@TempDir Path dir) throws Exception {
         var path = dir.resolve("config/bountyhunter-hud.properties");
         assertEquals(HudPlacement.DEFAULT, HudPreferences.load(path));

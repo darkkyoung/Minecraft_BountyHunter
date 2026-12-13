@@ -41,6 +41,12 @@ final class BountyCommands {
                 .executes(ctx -> menu(ctx.getSource()))
                 .then(Commands.literal("version").executes(ctx -> ok(ctx.getSource(), BountyHunter.bootReport())))
                 .then(Commands.literal("setup").executes(ctx -> setup(ctx.getSource())))
+                // Vanilla checks privileged nodes before executing click events. These
+                // menu-only actions check the issuer on the server in their handlers.
+                .then(Commands.literal("matchui")
+                    .then(Commands.literal("start").executes(ctx -> menuChange(ctx.getSource(), Stage.RUNNING)))
+                    .then(Commands.literal("end").executes(ctx -> menuChange(ctx.getSource(), Stage.FINISHED)))
+                    .then(Commands.literal("reset").executes(ctx -> menuChange(ctx.getSource(), Stage.WAITING))))
                 .then(Commands.literal("join").executes(ctx -> join(ctx.getSource())))
                 .then(Commands.literal("config")
                     .then(Commands.argument("action", StringArgument.word())
@@ -72,6 +78,13 @@ final class BountyCommands {
                     .then(Commands.literal("reset").executes(ctx -> hostChange(ctx.getSource(), Stage.WAITING))));
             dispatcher.register(command);
         });
+    }
+
+    private static int menuChange(CommandSourceStack source, Stage goal) {
+        var player = source.getPlayer();
+        if (player == null || !(isGameAdmin(source) || isLocalHost(source.getServer(), player)))
+            return fail(source, "방장 또는 서버 관리자만 게임을 운영할 수 있습니다.");
+        return change(source, goal);
     }
 
     private static int hostChange(CommandSourceStack source, Stage goal) {
@@ -109,6 +122,14 @@ final class BountyCommands {
             boolean ok;
             switch(action) {
                 case "time" -> ok=BountyServer.configure(server,r->r.duration(Integer.parseInt(value)));
+                case "timeedit" -> { BountyMenu.customTime(server,player); return 1; }
+                case "timeadjust" -> {
+                    int delta = Integer.parseInt(value);
+                    if (!java.util.Set.of(-15, -5, -1, 1, 5, 15).contains(delta))
+                        return fail(source, "1, 5, 15분 단위로 조정하세요.");
+                    ok=BountyServer.configure(server,r->r.adjustDuration(delta));
+                    if(ok) { BountyMenu.customTime(server,player); return 1; }
+                }
                 case "resettime" -> {
                     if (!value.equals("on") && !value.equals("off")) return fail(source,"ON/OFF를 선택하세요.");
                     ok=BountyServer.configure(server,r->r.timeReset(value.equals("on")));

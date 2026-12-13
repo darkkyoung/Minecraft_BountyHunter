@@ -35,6 +35,14 @@ final class MatchStateTest {
         return new Board.Submission(slot.entry().itemId(), slot.entry().quantity(), 0, slot.generation());
     }
 
+    @Test void customDurationIsKeptAndAdjustmentStaysWithinBounds() {
+        assertEquals(37, MatchRules.DEFAULT.duration(37).minutes());
+        assertEquals(42, MatchRules.DEFAULT.duration(37).adjustDuration(5).minutes());
+        assertEquals(1, MatchRules.DEFAULT.duration(4).adjustDuration(-15).minutes());
+        assertEquals(1440, MatchRules.DEFAULT.duration(1435).adjustDuration(15).minutes());
+        assertThrows(IllegalArgumentException.class, () -> MatchRules.DEFAULT.duration(1441));
+    }
+
     @Test void teamSetupRerollsAndTimeLimitPersist() throws Exception {
         var match = create(catalog(10));
         assertTrue(match.roster(java.util.Map.of(A,"Alpha",B,"Beta",C,"Gamma")));

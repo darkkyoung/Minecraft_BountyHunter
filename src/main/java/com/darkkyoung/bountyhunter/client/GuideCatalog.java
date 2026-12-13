@@ -13,16 +13,16 @@ final class GuideCatalog {
 
     static final List<String> FILTERS = List.of("전체", "F", "E", "D", "C", "B", "A", "제외");
     static final List<Entry> ENTRIES = full();
-    private static java.util.Map<String,String> overrides = java.util.Map.of();
-    static void setOverrides(java.util.Map<String,String> value) { overrides=java.util.Map.copyOf(value); }
-    static List<Entry> entries() {
-        if(overrides.isEmpty())return ENTRIES;
-        return ENTRIES.stream().map(e->{
-            String tier=overrides.get(e.id());
-            if(tier==null)return e;
-            int cap=switch(tier){case "A"->1;case "B"->4;case "C"->16;default->64;};
-            return new Entry(e.id(),e.name(),tier,Math.min(e.quantity(),cap),Math.min(e.maximum(),cap),e.status(),e.condition(),e.newItem());
-        }).sorted(java.util.Comparator.comparingInt((Entry e)->FILTERS.indexOf(e.tier())).thenComparing(Entry::id)).toList();
+    private static List<Entry> current = ENTRIES;
+    static List<Entry> entries() { return current; }
+    static void setOverrides(java.util.Map<String,String> overrides) {
+        if (overrides.isEmpty()) { current = ENTRIES; return; }
+        current = ENTRIES.stream().map(e -> {
+            String tier = overrides.get(e.id());
+            if (tier == null) return e;
+            int cap = switch(tier) { case "A" -> 1; case "B" -> 4; case "C" -> 16; default -> 64; };
+            return new Entry(e.id(), e.name(), tier, Math.min(e.quantity(), cap), Math.min(e.maximum(), cap), e.status(), e.condition(), e.newItem());
+        }).sorted(java.util.Comparator.comparingInt((Entry e) -> FILTERS.indexOf(e.tier())).thenComparing(Entry::id)).toList();
     }
     private static List<Entry> full() {
         var old = new java.util.HashMap<String, Entry>();
