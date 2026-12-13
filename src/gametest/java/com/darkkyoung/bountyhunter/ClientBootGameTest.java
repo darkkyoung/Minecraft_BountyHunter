@@ -1,6 +1,7 @@
 package com.darkkyoung.bountyhunter;
 
 import com.darkkyoung.bountyhunter.client.BountyClient;
+import com.darkkyoung.bountyhunter.client.GuideClientProbe;
 import com.darkkyoung.bountyhunter.core.MatchState.Stage;
 import com.darkkyoung.bountyhunter.fabric.BountyServer;
 import com.darkkyoung.bountyhunter.fabric.MatchProbeGameTest;
@@ -78,6 +79,7 @@ public final class ClientBootGameTest implements FabricClientGameTest {
                     client.gui.setScreen(null);
                 });
                 server.waitFor(s -> MatchProbeGameTest.snapshot(s).participants().size() == 1, 120);
+                GuideClientProbe.verify(context);
                 addBossBar(server, "primary", "red");
                 addBossBar(server, "secondary", "purple");
                 context.waitTicks(5);

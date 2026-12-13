@@ -3,6 +3,9 @@ package com.darkkyoung.bountyhunter.client;
 import com.darkkyoung.bountyhunter.fabric.BountyPackets.Snapshot;
 import com.darkkyoung.bountyhunter.fabric.BountyPackets.Submit;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.minecraft.client.KeyMapping;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -15,12 +18,15 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 
 public final class BountyClient implements ClientModInitializer {
+    private static KeyMapping fieldGuide;
     private static Snapshot snapshot;
     private static boolean consumedPress;
     private static int flash;
     private static int insufficient;
 
     @Override public void onInitializeClient() {
+        var category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("bountyhunter", "controls"));
+        fieldGuide = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.bountyhunter.guide", InputConstants.KEY_B, category));
         ClientPlayNetworking.registerGlobalReceiver(Snapshot.TYPE, (packet, context) -> {
             if (!packet.active()) {
                 clearBoard();
@@ -32,6 +38,10 @@ public final class BountyClient implements ClientModInitializer {
         });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> reset());
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (fieldGuide.consumeClick()) {
+                if (client.player != null && client.level != null && client.gui.screen() == null)
+                    client.gui.setScreen(new GuideScreen());
+            }
             if (!client.options.keyUse.isDown()) consumedPress = false;
             if (flash > 0) flash--;
             if (insufficient > 0) insufficient--;
@@ -51,6 +61,8 @@ public final class BountyClient implements ClientModInitializer {
     }
 
     public static int bossBarOffset(GuiGraphicsExtractor graphics) { return BountyHud.bossBarOffset(graphics); }
+
+    static KeyMapping guideKey() { return fieldGuide; }
 
     public static Snapshot snapshot() { return snapshot; }
     static int flash() { return flash; }
