@@ -65,3 +65,7 @@
 Canonical: https://github.com/darkkyoung/Minecraft_BountyHunter
 
 Reference (read-only): https://github.com/darkkyoung/Minecraft_BedDefense — launcher architecture and release pipeline, not gameplay.
+
+
+### Alpha 10 시작 메뉴 (검증 후보)
+월드 접속 시 환영 및 소개 → **[게임 시작]** → 모드 설정(참가 등록/취소, 방장·관리자 카운트다운 선택) → **[게임 시작]**. 참가자는 카운트다운 중 모험 모드, 완료 시 생존 모드. 채팅 화면은 즉시 닫히며 시작 후 자동 메뉴 재출력은 없다. `/bountyhunter`로 다시 열 수 있다. 인벤토리 초기화 없음.
