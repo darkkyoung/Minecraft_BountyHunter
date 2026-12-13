@@ -116,6 +116,10 @@ final class BountyShopScreen extends Screen {
             }
         }
     }
+    @Override public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
+        if (BountyClient.shopKey().matches(event) && !event.repeat()) { onClose(); return true; }
+        return super.keyPressed(event);
+    }
     @Override public void onClose() { minecraft.gui.setScreen(parent); }
     @Override public boolean isPauseScreen() { return false; }
 }
