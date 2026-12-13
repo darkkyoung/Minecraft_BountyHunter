@@ -2,7 +2,10 @@ package com.darkkyoung.bountyhunter.core;
 
 import com.darkkyoung.bountyhunter.core.MatchState.Participant;
 import com.darkkyoung.bountyhunter.core.MatchState.Stage;
+import java.math.BigInteger;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -13,6 +16,9 @@ import java.util.random.RandomGenerator;
 
 /** Mutable aggregate confined to one server thread. Persist its immutable snapshot on world save. */
 public final class SessionBoards {
+    public static final int REFRESH_PRICE = 50, TRACK_PRICE = 100;
+    public enum Purchase { OK, INACTIVE, INSUFFICIENT, NO_ALTERNATIVES, STALE }
+
     private final Map<UUID, Integer> lastSubmission = new HashMap<>();
     private final Catalog baseCatalog;
     private Catalog catalog;
@@ -46,7 +52,7 @@ public final class SessionBoards {
     public boolean tickSecond() {
         if (state.stage() != Stage.RUNNING || state.remainingSeconds() < 0) return false;
         int remaining = Math.max(0,state.remainingSeconds()-1);
-        state = new MatchState(state.matchId(),remaining == 0 ? Stage.FINISHED : Stage.RUNNING,state.participants(),state.rules(),remaining);
+        state = new MatchState(state.matchId(),remaining == 0 ? Stage.FINISHED : Stage.RUNNING,state.participants(),state.rules(),remaining,state.spent());
         return remaining == 0;
     }
 
@@ -76,7 +82,7 @@ public final class SessionBoards {
 
     public boolean finish() {
         if (state.stage() != Stage.RUNNING) return false;
-        state = new MatchState(state.matchId(), Stage.FINISHED, state.participants(),state.rules(),state.remainingSeconds());
+        state = new MatchState(state.matchId(), Stage.FINISHED, state.participants(),state.rules(),state.remainingSeconds(),state.spent());
         return true;
     }
 
@@ -111,9 +117,49 @@ public final class SessionBoards {
         return true;
     }
 
+    public Purchase refresh(UUID player, UUID match, Predicate<Catalog.Entry> allowed) {
+        if (!active(player, match)) return Purchase.INACTIVE;
+        if (state.balance(player).compareTo(BigInteger.valueOf(REFRESH_PRICE)) < 0) return Purchase.INSUFFICIENT;
+        Board before = current(player);
+        var excluded = new HashSet<String>();
+        before.slots().forEach(slot -> excluded.add(slot.entry().itemId()));
+        if (before.slots().stream().anyMatch(slot -> slot.generation() == Long.MAX_VALUE)
+                || catalog.entries().stream().filter(allowed).filter(e -> !excluded.contains(e.itemId())).limit(3).count() < 3)
+            return Purchase.NO_ALTERNATIVES;
+        var slots = new ArrayList<Board.Slot>();
+        for (var old : before.slots()) {
+            var item = catalog.draw(excluded, random, allowed);
+            excluded.add(item.itemId());
+            slots.add(new Board.Slot(item, old.generation() + 1));
+        }
+        charge(player, REFRESH_PRICE, new Board(slots, before.score()));
+        return Purchase.OK;
+    }
+
+    public Purchase buyTracking(UUID player, UUID match, int slot, long generation) {
+        if (!active(player, match)) return Purchase.INACTIVE;
+        Board before = current(player);
+        if (slot < 0 || slot >= Board.SLOT_COUNT || before.slots().get(slot).generation() != generation) return Purchase.STALE;
+        if (state.balance(player).compareTo(BigInteger.valueOf(TRACK_PRICE)) < 0) return Purchase.INSUFFICIENT;
+        charge(player, TRACK_PRICE, before);
+        return Purchase.OK;
+    }
+
+    private boolean active(UUID player, UUID match) {
+        return state.stage() == Stage.RUNNING && state.matchId().equals(match) && current(player) != null;
+    }
+
+    private void charge(UUID player, int price, Board board) {
+        var members = new HashMap<>(state.participants());
+        members.put(player, new Participant(members.get(player).name(), board));
+        var spent = new HashMap<>(state.spent());
+        spent.merge(player, BigInteger.valueOf(price), BigInteger::add);
+        state = new MatchState(state.matchId(), state.stage(), members, state.rules(), state.remainingSeconds(), spent);
+    }
+
     private void replace(UUID player, Participant participant) {
         var players = new HashMap<>(state.participants());
         players.put(player, participant);
-        state = new MatchState(state.matchId(), state.stage(), players,state.rules(),state.remainingSeconds());
+        state = new MatchState(state.matchId(), state.stage(), players,state.rules(),state.remainingSeconds(),state.spent());
     }
 }

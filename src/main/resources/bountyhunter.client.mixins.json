@@ -1,6 +1,6 @@
 {
   "required": true,
   "package": "com.darkkyoung.bountyhunter.mixin",
-  "client": ["MinecraftUseMixin", "ToastManagerAccess", "ToastInstanceAccess", "BossHealthOverlayMixin"],
+  "client": ["MinecraftUseMixin", "ToastManagerAccess", "ToastInstanceAccess", "BossHealthOverlayMixin", "ItemDisplayAccess", "DisplayAccess"],
   "injectors": { "defaultRequire": 1 }
 }

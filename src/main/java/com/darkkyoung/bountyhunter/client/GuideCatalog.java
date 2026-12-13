@@ -14,7 +14,14 @@ final class GuideCatalog {
     static final List<String> FILTERS = List.of("전체", "F", "E", "D", "C", "B", "A", "제외");
     static final List<Entry> ENTRIES = full();
     private static List<Entry> current = ENTRIES;
+    private static final java.util.Map<String, Entry> BASE = ENTRIES.stream()
+            .collect(java.util.stream.Collectors.toUnmodifiableMap(Entry::id, e -> e));
     static List<Entry> entries() { return current; }
+    static Entry base(String id) { return BASE.get(id); }
+    static String searchable(String text) {
+        return java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFKC)
+                .toLowerCase(java.util.Locale.ROOT).replaceAll("[\\s_\\-]+", "");
+    }
     static void setOverrides(java.util.Map<String,String> overrides) {
         if (overrides.isEmpty()) { current = ENTRIES; return; }
         current = ENTRIES.stream().map(e -> {

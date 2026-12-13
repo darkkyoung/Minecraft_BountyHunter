@@ -23,6 +23,11 @@ public final class BountyPackets {
         PayloadTypeRegistry.clientboundPlay().register(TierConfig.TYPE, TierConfig.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Rankings.TYPE, Rankings.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(TeamRankings.TYPE, TeamRankings.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(Wallet.TYPE, Wallet.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(Tracking.TYPE, Tracking.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(OpenGuide.TYPE, OpenGuide.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(PurchaseRequest.TYPE, PurchaseRequest.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(ApplyTiers.TYPE, ApplyTiers.CODEC);
     }
 
     public record Submit(UUID matchId, int slot, long generation, boolean offHand) implements CustomPacketPayload {
@@ -141,6 +146,57 @@ public final class BountyPackets {
                     return new TeamRankings(ownTeam, teams, members, buf.readVarInt());
                 });
         @Override public Type<TeamRankings> type() { return TYPE; }
+    }
+
+    public record Wallet(UUID match, UUID token, String gold, boolean shared, int seconds) implements CustomPacketPayload {
+        public static final Type<Wallet> TYPE = new Type<>(Identifier.fromNamespaceAndPath("bountyhunter", "wallet_v1"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Wallet> CODEC = StreamCodec.of(
+                (buf, p) -> { buf.writeUUID(p.match()); buf.writeUUID(p.token()); buf.writeUtf(p.gold(), 22);
+                    buf.writeBoolean(p.shared()); buf.writeVarInt(p.seconds()); },
+                buf -> new Wallet(buf.readUUID(), buf.readUUID(), buf.readUtf(22), buf.readBoolean(), buf.readVarInt()));
+        @Override public Type<Wallet> type() { return TYPE; }
+    }
+
+    public record PurchaseRequest(UUID match, UUID token, int slot, long generation) implements CustomPacketPayload {
+        public static final int REFRESH = -1;
+        public static final Type<PurchaseRequest> TYPE = new Type<>(Identifier.fromNamespaceAndPath("bountyhunter", "purchase_v1"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, PurchaseRequest> CODEC = StreamCodec.of(
+                (buf, p) -> { buf.writeUUID(p.match()); buf.writeUUID(p.token()); buf.writeByte(p.slot()); buf.writeVarLong(p.generation()); },
+                buf -> new PurchaseRequest(buf.readUUID(), buf.readUUID(), buf.readByte(), buf.readVarLong()));
+        @Override public Type<PurchaseRequest> type() { return TYPE; }
+    }
+
+    public record Tracking(UUID match, String dimension, net.minecraft.core.BlockPos position) implements CustomPacketPayload {
+        public static final int TICKS = 300;
+        public static final Type<Tracking> TYPE = new Type<>(Identifier.fromNamespaceAndPath("bountyhunter", "tracking_v1"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Tracking> CODEC = StreamCodec.of(
+                (buf, p) -> { buf.writeUUID(p.match()); buf.writeUtf(p.dimension(), 128); buf.writeBlockPos(p.position()); },
+                buf -> new Tracking(buf.readUUID(), buf.readUtf(128), buf.readBlockPos()));
+        @Override public Type<Tracking> type() { return TYPE; }
+    }
+
+    public record OpenGuide(UUID match) implements CustomPacketPayload {
+        public static final Type<OpenGuide> TYPE = new Type<>(Identifier.fromNamespaceAndPath("bountyhunter", "open_tier_guide"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, OpenGuide> CODEC = StreamCodec.of(
+                (buf, p) -> buf.writeUUID(p.match()), buf -> new OpenGuide(buf.readUUID()));
+        @Override public Type<OpenGuide> type() { return TYPE; }
+    }
+
+    public record ApplyTiers(UUID match, java.util.Map<String, String> edits) implements CustomPacketPayload {
+        public static final Type<ApplyTiers> TYPE = new Type<>(Identifier.fromNamespaceAndPath("bountyhunter", "apply_tier_edits"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, ApplyTiers> CODEC = StreamCodec.of(
+                (buf, p) -> {
+                    buf.writeUUID(p.match()); buf.writeVarInt(p.edits().size());
+                    p.edits().forEach((id, tier) -> { buf.writeUtf(id, 96); buf.writeUtf(tier, 7); });
+                }, buf -> {
+                    UUID match = buf.readUUID();
+                    int count = buf.readVarInt();
+                    if (count < 0 || count > 1686) throw new IllegalArgumentException("Invalid tier edit count");
+                    var changes = new java.util.HashMap<String, String>();
+                    for (int n = 0; n < count; n++) changes.put(buf.readUtf(96), buf.readUtf(7));
+                    return new ApplyTiers(match, java.util.Map.copyOf(changes));
+                });
+        @Override public Type<ApplyTiers> type() { return TYPE; }
     }
 
     public record View(String itemId, String koreanName, String tier, int quantity, long reward, long generation) {}

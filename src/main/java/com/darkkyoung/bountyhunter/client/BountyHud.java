@@ -75,7 +75,9 @@ final class BountyHud {
     static void render(GuiGraphicsExtractor graphics) {
         var mc = Minecraft.getInstance();
         if (!visible(mc)) return;
-        if (!mc.player.isSpectator()) drawShortcut(mc, graphics);
+        if (!mc.player.isSpectator()) drawShortcut(mc, graphics, bookBox(mc, HudPreferences.layout().book(),
+                graphics.guiWidth(), graphics.guiHeight(), false));
+        TrackingCompass.label(mc, graphics);
         var board = layout(mc, graphics);
         if (board != null) {
             drawBoard(mc, graphics, board, BountyClient.snapshot(), false);
@@ -96,25 +98,49 @@ final class BountyHud {
                 }
             }
             RankHud.draw(mc, graphics, rank, BountyClient.rankings(), teams, false);
+            var wallet = BountyClient.wallet();
+            if (wallet != null && wallet.seconds() >= 0)
+                drawTimer(mc, graphics, HudPreferences.layout().timer().box(graphics.guiWidth(), graphics.guiHeight(),
+                        HudPlacement.TIMER_WIDTH, HudPlacement.TIMER_HEIGHT), wallet.seconds());
         }
     }
 
-    private static void drawShortcut(Minecraft mc, GuiGraphicsExtractor graphics) {
-        int x = graphics.guiWidth() / 2 + 93, y = graphics.guiHeight() - 20;
-        if (mc.player.getMainArm() == HumanoidArm.LEFT) {
+    static Box bookBox(Minecraft mc, HudPlacement placement, int width, int height, boolean preview) {
+        if (!HudPlacement.DEFAULT_BOOK.equals(placement))
+            return placement.box(width, height + (preview ? 0 : 43), HudPlacement.BOOK_SIZE, HudPlacement.BOOK_SIZE);
+        int x = width / 2 + 93;
+        if (mc.player != null && mc.player.getMainArm() == HumanoidArm.LEFT) {
             if (!mc.player.getOffhandItem().isEmpty()) x += 29;
             else if (mc.options.attackIndicator().get() == AttackIndicatorStatus.HOTBAR) x += 23;
         }
-        if (x + 20 > graphics.guiWidth()) return;
-        graphics.blitSprite(GuiPipeline.TEXTURED, Identifier.fromNamespaceAndPath("bountyhunter", "field_journal"), x, y, 18, 18);
-        String key = BountyClient.guideKey().getTranslatedKeyMessage().getString().toUpperCase(Locale.ROOT);
-        key = fit(mc.font, key, 21);
-        var pose = graphics.pose();
+        return new Box(Math.min(x, width - 21), height - (preview ? 86 : 21), 20, 20, 1);
+    }
+
+    static void drawShortcut(Minecraft mc, GuiGraphicsExtractor g, Box box) {
+        var pose = g.pose();
         pose.pushMatrix();
         try {
-            pose.translate(x + 20, y + 12);
+            pose.translate(box.x(), box.y());
+            pose.scale(box.scale());
+            InventoryFrame.slot(g, 0, 0, 20, InventoryFrame.Palette.HUD, false);
+            g.blitSprite(GuiPipeline.TEXTURED, Identifier.fromNamespaceAndPath("bountyhunter", "field_journal"), 1, 1, 17, 17);
+            String key = fit(mc.font, BountyClient.guideKey().getTranslatedKeyMessage().getString().toUpperCase(Locale.ROOT), 21);
+            pose.translate(19, 12);
             pose.scale(0.74f);
-            graphics.text(mc.font, key, -mc.font.width(key), 0, WHITE, true);
+            g.text(mc.font, key, -mc.font.width(key), 0, WHITE, true);
+        } finally { pose.popMatrix(); }
+    }
+
+    static void drawTimer(Minecraft mc, GuiGraphicsExtractor g, Box box, int seconds) {
+        var pose = g.pose();
+        pose.pushMatrix();
+        try {
+            pose.translate(box.x(), box.y());
+            pose.scale(box.scale());
+            var text = String.format(Locale.ROOT, "%02d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60);
+            InventoryFrame.panel(g, 0, 0, HudPlacement.TIMER_WIDTH, HudPlacement.TIMER_HEIGHT, InventoryFrame.Palette.HUD);
+            g.text(mc.font, text, (HudPlacement.TIMER_WIDTH - mc.font.width(text)) / 2, 3,
+                    seconds < 60 ? 0xFFFFA190 : GOLD, true);
         } finally { pose.popMatrix(); }
     }
 
@@ -143,7 +169,7 @@ final class BountyHud {
         var font = mc.font;
         boolean insufficient = !preview && BountyClient.insufficient();
         boolean submitted = !preview && BountyClient.flash() > 0;
-        String score = String.format(Locale.ROOT, "%,d G", snapshot.score());
+        String score = !preview && BountyClient.wallet() != null ? BountyClient.balanceLabel() : String.format(Locale.ROOT, "%,d G", snapshot.score());
         String title = fit(font, (insufficient ? "수량 부족" : submitted ? "+" + BountyClient.gain() + " G" : "WANTED") + " · " + score, width - 8);
         graphics.text(font, title, (width - font.width(title)) / 2, 4, submitted && !insufficient ? GREEN : GOLD, true);
         for (int i = 0; i < Board.SLOT_COUNT; i++) {
@@ -174,32 +200,24 @@ final class BountyHud {
     private static void drawPoster(Minecraft mc, GuiGraphicsExtractor g, int x, int y, View view, boolean success) {
         var tier = TierPalette.of(view.tier());
         g.blitSprite(GuiPipeline.TEXTURED, POSTER, x, y, 75, 27);
-        if (success) g.fill(x + 2, y + 2, x + 73, y + 25, 0xF73F8954);
-        g.fill(x + 3, y + 4, x + 22, y + 23, success ? GREEN : tier.rim());
-        g.fill(x + 4, y + 5, x + 21, y + 22, success ? 0xFF225E43 : 0xFF55433B);
+        // Retain the parchment grain underneath the tier tint, not just a colored border.
+        g.fill(x + 1, y + 1, x + 74, y + 26, success ? 0xE744915E : (tier.light() & 0xFFFFFF) | 0xCA000000);
+        g.fill(x + 3, y + 5, x + 22, y + 24, success ? 0xFF225E43 : 0xBF352A22);
         var item = BuiltInRegistries.ITEM.getValue(Identifier.parse(view.itemId()));
         var icon = item == null ? ItemStack.EMPTY : new ItemStack(item);
-        if (!icon.isEmpty()) g.item(icon, x + 4, y + 5);
+        if (!icon.isEmpty()) g.item(icon, x + 4, y + 6);
         String name = view.koreanName().isEmpty() && !icon.isEmpty() ? icon.getHoverName().getString() : view.koreanName();
-        var font = mc.font;
-        var pose = g.pose();
-        pose.pushMatrix();
-        try {
-            pose.translate(x + 24, y + 6);
-            pose.scale(0.90f);
-            g.text(font, fit(font, name, 53), 0, 0, success ? WHITE : INK, false);
-        } finally { pose.popMatrix(); }
-        pose.pushMatrix();
-        try {
-            pose.translate(x + 24, y + 17);
-            String requirement = success ? "✓ 완료" : view.tier() + " ×" + view.quantity();
-            String reward = String.format(Locale.ROOT, "%,d G", view.reward());
-            int rewardWidth = font.width(reward), lineWidth = font.width(requirement) + 3 + rewardWidth;
-            float scale = Math.min(0.83f, 47f / lineWidth);
-            pose.scale(scale);
-            g.text(font, requirement, 0, 0, success ? WHITE : tier.ink(), false);
-            g.text(font, reward, (int) (47f / scale) - rewardWidth, 0, success ? WHITE : 0xFF4B3118, false);
-        } finally { pose.popMatrix(); }
+        g.text(mc.font, fit(mc.font, name, 47), x + 25, y + 7, success ? WHITE : tier.ink(), false);
+        String requirement = success ? "✓ 완료" : "×" + view.quantity();
+        g.text(mc.font, requirement, x + 25, y + 15, success ? WHITE : tier.ink(), false);
+
+        // Each badge hangs over the edge of its card by roughly a quarter.
+        g.fill(x + 62, y - 2, x + 75, y + 8, tier.ink());
+        g.text(mc.font, view.tier(), x + 68 - mc.font.width(view.tier()) / 2, y, tier.light(), false);
+        String reward = String.format(Locale.ROOT, "%,d G", view.reward());
+        int rewardWidth = mc.font.width(reward) + 4;
+        g.fill(x + 75 - rewardWidth, y + 22, x + 75, y + 32, success ? 0xFF225E43 : tier.ink());
+        g.text(mc.font, reward, x + 73 - mc.font.width(reward), y + 23, success ? GREEN : tier.light(), false);
     }
 
     static String fit(Font font, String text, int width) {

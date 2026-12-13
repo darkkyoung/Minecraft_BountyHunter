@@ -99,6 +99,33 @@ final class MatchStateTest {
         assertTrue(TeamLeaderboard.of(MatchState.waiting(new UUID(0, 31))).teams().isEmpty());
     }
 
+    @Test void purchasesUseAStoredTeamWalletWithoutReducingEarnedScore() throws Exception {
+        var catalog = new Catalog(java.util.stream.IntStream.range(0, 8).mapToObj(n ->
+                new Catalog.Entry("minecraft:fixture_" + n, "F", 1, 10, 1)).toList());
+        var slots = Board.start(catalog, new Random(42)).slots();
+        var rules = MatchRules.DEFAULT.mode(2).assign(A, 0).assign(B, 0).assign(C, 1);
+        var state = new MatchState(new UUID(0, 53), Stage.RUNNING, java.util.Map.of(
+                A, new MatchState.Participant("Alice", new Board(slots, 0)),
+                B, new MatchState.Participant("Bob", new Board(slots, 160)),
+                C, new MatchState.Participant("Cy", new Board(slots, 300))), rules, 30);
+        var match = new SessionBoards(catalog, new Random(43), state);
+        assertEquals(SessionBoards.Purchase.NO_ALTERNATIVES, match.refresh(A, state.matchId(), e -> false));
+        assertEquals(java.math.BigInteger.valueOf(160), match.snapshot().balance(A));
+        assertEquals(SessionBoards.Purchase.OK, match.refresh(A, state.matchId(), e -> true));
+        var next = match.current(A);
+        assertTrue(next.slots().stream().noneMatch(row -> slots.stream().anyMatch(old -> old.entry().itemId().equals(row.entry().itemId()))));
+        assertEquals(SessionBoards.Purchase.STALE, match.buyTracking(A, state.matchId(), 0, slots.getFirst().generation()));
+        assertEquals(SessionBoards.Purchase.OK, match.buyTracking(A, state.matchId(), 0, next.slots().getFirst().generation()));
+        assertEquals(SessionBoards.Purchase.INSUFFICIENT, match.refresh(B, state.matchId(), e -> true));
+        match.tickSecond();
+        assertEquals(java.math.BigInteger.TEN, match.snapshot().balance(B));
+        assertEquals(java.math.BigInteger.valueOf(300), match.snapshot().balance(C));
+        assertEquals(java.math.BigInteger.valueOf(160), match.snapshot().teamStandings().getLast().score());
+        var store = new MatchStore(folder.resolve("shared-wallet.dat"), catalog);
+        store.write(match.snapshot());
+        assertEquals(match.snapshot(), store.load());
+    }
+
     @Test void participantMayLeaveOnlyBeforeStart() {
         var match = create(catalog(10));
         assertTrue(match.register(A, "Alpha"));

@@ -153,7 +153,14 @@ final class BountyCommands {
                     ok=BountyServer.configure(server,r->r.assign(id,Integer.parseInt(extra)));
                     if(ok) { BountyMenu.teams(server,player); return 1; }
                 }
-                case "tiers" -> { BountyMenu.tiers(server,player,Integer.parseInt(value)); return 1; }
+                case "tiers" -> {
+                    if (!session.catalog().expanded()) return fail(source, "이 월드의 이전 카탈로그는 직접 편집할 수 없습니다.");
+                    if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(player, BountyPackets.OpenGuide.TYPE))
+                        net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player,
+                                new BountyPackets.OpenGuide(session.snapshot().matchId()));
+                    else BountyMenu.tiers(server, player, Integer.parseInt(value));
+                    return 1;
+                }
                 case "tier" -> {
                     String id="minecraft:"+value;
                     if(!session.catalog().expanded() || session.catalog().entries().stream().noneMatch(e->e.itemId().equals(id)))

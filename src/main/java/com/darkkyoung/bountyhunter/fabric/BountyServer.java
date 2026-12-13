@@ -49,6 +49,8 @@ public final class BountyServer {
         private int playTicks;
         private MatchState persisted;
         private boolean faulted;
+        private final Map<UUID, UUID> purchaseTokens = new HashMap<>();
+        private final java.util.LinkedHashMap<UUID, DirectionSearch> tracking = new java.util.LinkedHashMap<>();
 
         private WorldMatch(MatchStore store, SessionBoards session, MatchState persisted) {
             this.store = store;
@@ -63,6 +65,11 @@ public final class BountyServer {
         ServerLifecycleEvents.SERVER_STARTED.register(BountyServer::load);
         ServerTickEvents.END_SERVER_TICK.register(BountyServer::tickCountdown);
         ServerTickEvents.END_SERVER_TICK.register(BountyServer::tickGame);
+        ServerTickEvents.END_SERVER_TICK.register(BountyServer::tickTracking);
+        ServerPlayNetworking.registerGlobalReceiver(BountyPackets.PurchaseRequest.TYPE,
+                (packet, context) -> purchase(context.player(), packet));
+        ServerPlayNetworking.registerGlobalReceiver(BountyPackets.ApplyTiers.TYPE,
+                (packet, context) -> applyTiers(context.player(), packet));
         ServerLifecycleEvents.AFTER_SAVE.register((server, flush, force) -> {
             if (force || !server.overworld().noSave()) save(server);
         });
@@ -72,6 +79,11 @@ public final class BountyServer {
             var session = session(server);
             boolean participant = session != null && session.snapshot().participants().containsKey(handler.player.getUUID());
             restoreCountdownMode(handler.player);
+            var world = SESSIONS.get(server);
+            if (world != null) {
+                world.purchaseTokens.remove(handler.player.getUUID());
+                world.tracking.remove(handler.player.getUUID());
+            }
             if (participant && countingDown(server)) cancelCountdown(server);
         });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
@@ -80,6 +92,7 @@ public final class BountyServer {
             syncTiers(server,handler.player);
             sync(server, handler.player, -1);
             syncRankings(server, java.util.List.of(handler.player));
+            syncWallet(server, handler.player);
             BountyMenu.show(server, handler.player);
         });
         ServerPlayNetworking.registerGlobalReceiver(Submit.TYPE, (packet, context) -> {
@@ -92,6 +105,7 @@ public final class BountyServer {
             if (session != null && submit(session, player, packet, server.getTickCount())) {
                 sync(server, player, packet.slot());
                 syncRankings(server, server.getPlayerList().getPlayers());
+                syncWallets(server);
                 player.swing(packet.offHand() ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND,
                         net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
                 String name = player.getGameProfile().name();
@@ -99,6 +113,108 @@ public final class BountyServer {
                 command(server, "execute as " + name + " at @s run particle minecraft:happy_villager ~ ~1 ~ 0.25 0.25 0.25 0 8 normal @s");
             }
         });
+    }
+
+    private static void applyTiers(ServerPlayer player, BountyPackets.ApplyTiers packet) {
+        var server = player.level().getServer();
+        var session = session(server);
+        if (server.getPlayerList().getPlayer(player.getUUID()) != player || session == null
+                || !session.snapshot().matchId().equals(packet.match()) || !session.catalog().expanded()
+                || session.snapshot().stage() != Stage.WAITING || countingDown(server)
+                || !(BountyCommands.isGameAdmin(player.createCommandSourceStack()) || BountyCommands.isLocalHost(server, player))) return;
+        var candidates = session.catalog().entries().stream().map(Catalog.Entry::itemId).collect(java.util.stream.Collectors.toSet());
+        if (packet.edits().entrySet().stream().anyMatch(entry -> !candidates.contains(entry.getKey())
+                || !(entry.getValue().equals("default") || entry.getValue().matches("[A-F]")))) {
+            message(player, "승인된 후보의 티어만 수정할 수 있습니다.");
+            return;
+        }
+        if (configure(server, rules -> {
+            for (var entry : packet.edits().entrySet()) rules = rules.tier(entry.getKey(), entry.getValue());
+            return rules;
+        })) message(player, "티어 표를 저장했습니다.");
+    }
+
+    private static void purchase(ServerPlayer player, BountyPackets.PurchaseRequest packet) {
+        var server = player.level().getServer();
+        var world = SESSIONS.get(server);
+        var session = session(server);
+        UUID id = player.getUUID();
+        if (server.getPlayerList().getPlayer(id) != player || world == null || session == null
+                || session.snapshot().stage() != Stage.RUNNING || !session.snapshot().matchId().equals(packet.match())
+                || !packet.token().equals(world.purchaseTokens.get(id)) || !player.isAlive() || !survival(player)) return;
+        world.purchaseTokens.put(id, UUID.randomUUID());
+        var board = session.current(id);
+        boolean refresh = packet.slot() == BountyPackets.PurchaseRequest.REFRESH;
+        if (board == null) return;
+        if (!refresh && (world.tracking.containsKey(id) || world.tracking.size() >= 16
+                || !ServerPlayNetworking.canSend(player, BountyPackets.Tracking.TYPE))) {
+            message(player, "이미 탐색 중이거나 탐색이 혼잡합니다. 잠시 후 다시 시도하세요.");
+            syncWallet(server, player);
+            return;
+        }
+        var result = refresh ? session.refresh(id, packet.match(), eligible(session.catalog(), player))
+                : session.buyTracking(id, packet.match(), packet.slot(), packet.generation());
+        if (result != SessionBoards.Purchase.OK) {
+            message(player, switch (result) {
+                case INSUFFICIENT -> "사용 가능한 골드가 부족합니다.";
+                case NO_ALTERNATIVES -> "새 바운티 후보가 부족해 골드를 차감하지 않았습니다.";
+                default -> "바운티가 바뀌었습니다. 다시 선택하세요.";
+            });
+            syncWallet(server, player);
+            return;
+        }
+        if (refresh) {
+            sync(server, player, -1);
+            message(player, "50 G를 사용해 내 바운티 3개를 바꿨습니다.");
+        } else {
+            var target = BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.parse(
+                    board.slots().get(packet.slot()).entry().itemId()));
+            ServerPlayNetworking.send(player, new BountyPackets.Tracking(packet.match(), "", net.minecraft.core.BlockPos.ZERO));
+            world.tracking.put(id, new DirectionSearch(player.level(), player.blockPosition(), target));
+            message(player, "100 G 사용 · 현재 차원의 주변을 탐색하는 중입니다.");
+        }
+        syncWallets(server);
+    }
+
+    private static void tickTracking(MinecraftServer server) {
+        var world = SESSIONS.get(server);
+        var session = session(server);
+        if (world == null || world.tracking.isEmpty()) return;
+        if (session == null || session.snapshot().stage() != Stage.RUNNING) { world.tracking.clear(); return; }
+        var next = world.tracking.pollFirstEntry();
+        var player = server.getPlayerList().getPlayer(next.getKey());
+        var search = next.getValue();
+        if (player == null) return;
+        if (player.level() != search.level()) { message(player, "차원을 이동해 추적이 종료됐습니다."); return; }
+        if (!search.step()) { world.tracking.putLast(next.getKey(), search); return; }
+        var found = search.result();
+        if (found == null) {
+            message(player, "꽝 · 현재 차원의 탐색 범위에 해당 물품이 없습니다.");
+        } else {
+            ServerPlayNetworking.send(player, new BountyPackets.Tracking(session.snapshot().matchId(),
+                    player.level().dimension().identifier().toString(), found));
+            message(player, "방향을 찾았습니다. 15초 동안 나침반을 확인하세요.");
+        }
+    }
+
+    private static void message(ServerPlayer player, String message) {
+        player.sendSystemMessage(Component.literal("[바운티 헌터] " + message));
+    }
+
+    private static void syncWallets(MinecraftServer server) {
+        server.getPlayerList().getPlayers().forEach(player -> syncWallet(server, player));
+    }
+
+    private static void syncWallet(MinecraftServer server, ServerPlayer player) {
+        var world = SESSIONS.get(server);
+        var session = session(server);
+        var id = player.getUUID();
+        if (world == null || session == null || !ServerPlayNetworking.canSend(player, BountyPackets.Wallet.TYPE)) return;
+        var state = session.snapshot();
+        if (state.stage() != Stage.RUNNING || !state.participants().containsKey(id)) return;
+        ServerPlayNetworking.send(player, new BountyPackets.Wallet(state.matchId(),
+                world.purchaseTokens.computeIfAbsent(id, ignored -> UUID.randomUUID()),
+                state.balance(id).toString(), state.rules().teamCount() > 0, state.remainingSeconds()));
     }
 
     private static void load(MinecraftServer server) {
@@ -290,10 +406,11 @@ public final class BountyServer {
             return;
         }
         if (state.remainingSeconds() < 0 && state.rules().teamCount() == 0) return;
+        syncWallets(server);
         var scores = state.teamStandings();
         for (var id : state.participants().keySet()) {
             var p = server.getPlayerList().getPlayer(id);
-            if (p == null) continue;
+            if (p == null || ServerPlayNetworking.canSend(p, BountyPackets.Wallet.TYPE)) continue;
             int time = state.remainingSeconds();
             String label = time < 0 ? "시간 무제한" : String.format(java.util.Locale.ROOT,"%02d:%02d:%02d",time/3600,time/60%60,time%60);
             Integer team = state.rules().teams().get(id);
@@ -349,6 +466,13 @@ public final class BountyServer {
         var players = server.getPlayerList().getPlayers();
         players.forEach(player -> sync(server, player, -1));
         syncRankings(server, players);
+        syncWallets(server);
+        var session = session(server);
+        var world = SESSIONS.get(server);
+        if (world != null && (session == null || session.snapshot().stage() != Stage.RUNNING)) {
+            world.purchaseTokens.clear();
+            world.tracking.clear();
+        }
     }
 
     private static void syncRankings(MinecraftServer server, java.util.Collection<ServerPlayer> players) {

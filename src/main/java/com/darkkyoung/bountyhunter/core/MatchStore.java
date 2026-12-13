@@ -3,6 +3,7 @@ package com.darkkyoung.bountyhunter.core;
 import com.darkkyoung.bountyhunter.core.MatchState.Participant;
 import com.darkkyoung.bountyhunter.core.MatchState.Stage;
 import java.io.ByteArrayInputStream;
+import java.math.BigInteger;
 import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
@@ -24,7 +25,7 @@ import java.util.zip.CRC32;
 /** Bounded, versioned match file with a corruption checksum and checked atomic replacement. */
 public final class MatchStore {
     private static final int MAGIC = 0x42484D53; // BHMS
-    private static final int VERSION = 2;
+    private static final int VERSION = 3;
     private static final int MAX_BYTES = 1024 * 1024;
     private final Path file;
     private final Catalog catalog;
@@ -50,7 +51,7 @@ public final class MatchStore {
         try (var in = new DataInputStream(new ByteArrayInputStream(bytes, 0, length))) {
             if (in.readInt() != MAGIC) throw new IOException("Unknown match format");
             int version = in.readInt();
-            if (version != 1 && version != VERSION) throw new IOException("Unknown match format");
+            if (version < 1 || version > VERSION) throw new IOException("Unknown match format");
             var id = readUuid(in);
             var stage = Stage.valueOf(in.readUTF());
             var rules = version == 1 ? MatchRules.DEFAULT : readRules(in);
@@ -67,8 +68,19 @@ public final class MatchStore {
                 if (participants.putIfAbsent(player, new Participant(name, board)) != null)
                     throw new IOException("Duplicate participant id");
             }
+            var spent = new HashMap<UUID, BigInteger>();
+            if (version >= 3) {
+                int n = in.readInt();
+                if (n < 0 || n > count) throw new IOException("Invalid wallet count");
+                for (int i = 0; i < n; i++) {
+                    UUID player = readUuid(in);
+                    String amount = in.readUTF();
+                    if (!amount.matches("[0-9]{1,22}") || spent.putIfAbsent(player, new BigInteger(amount)) != null)
+                        throw new IOException("Invalid wallet record");
+                }
+            }
             if (in.available() != 0) throw new IOException("Unexpected match bytes");
-            return new MatchState(id, stage, participants,rules,remaining);
+            return new MatchState(id, stage, participants,rules,remaining,spent);
         } catch (IllegalArgumentException e) {
             throw new IOException("Invalid match fields", e);
         }
@@ -113,6 +125,11 @@ public final class MatchStore {
                     out.writeInt(e.weight());
                     out.writeLong(slot.generation());
                 }
+            }
+            out.writeInt(state.spent().size());
+            for (var entry : state.spent().entrySet().stream().sorted(Map.Entry.comparingByKey()).toList()) {
+                writeUuid(out, entry.getKey());
+                out.writeUTF(entry.getValue().toString());
             }
             var payload = bytes.toByteArray();
             if (payload.length + Integer.BYTES > MAX_BYTES) throw new IOException("Match exceeds size limit");

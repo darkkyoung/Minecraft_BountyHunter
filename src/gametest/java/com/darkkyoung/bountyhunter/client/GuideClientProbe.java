@@ -44,9 +44,9 @@ public final class GuideClientProbe {
             int guiW = context.computeOnClient(client -> client.getWindow().getGuiScaledWidth());
             int guiH = context.computeOnClient(client -> client.getWindow().getGuiScaledHeight());
             int columns = Math.max(1, Math.min(12, (guiW - 35) / 20));
-            int rows = Math.max(1, Math.min(7, (guiH - 84) / 20));
+            int rows = Math.max(1, Math.min(7, (guiH - 103) / 20));
             int x = (guiW - Math.min(guiW - 8, Math.max(220, columns * 20 + 24))) / 2;
-            int y = (guiH - rows * 20 - 68) / 2;
+            int y = (guiH - rows * 20 - 89) / 2;
             check((guide.getRGB((int) ((x + 4) * scale), (int) ((y + 7) * scale)) & 0xFFFFFF) == 0xC6C6C6,
                     "B-key guide lacks the inventory panel surface");
             int warmPixels = 0;
@@ -67,6 +67,14 @@ public final class GuideClientProbe {
             context.getInput().pressKey(InputConstants.KEY_HOME);
             check(context.computeOnClient(c -> guideScreen.firstVisibleRow()) == 0, "Home did not reset guide scroll");
             context.takeScreenshot("bountyhunter-field-guide-tier-scroll");
+            context.runOnClient(client -> {
+                var field = (net.minecraft.client.gui.components.EditBox) guideScreen.children().stream()
+                        .filter(net.minecraft.client.gui.components.EditBox.class::isInstance).findFirst().orElseThrow();
+                field.setValue("oak log");
+                check(guideScreen.visibleIds().contains("minecraft:oak_log") && !guideScreen.visibleIds().contains("minecraft:dirt"),
+                        "Name and registry search did not filter the grid");
+                field.setValue("");
+            });
             context.clickScreenButton("A");
             context.getInput().setCursorPos(2, 2);
             context.waitTicks(2);
@@ -137,6 +145,48 @@ public final class GuideClientProbe {
 
     public static void waitForAcceptanceDone(ClientGameTestContext context) {
         context.waitFor(client -> BountyClient.submission(0) == null, 50);
+    }
+
+    public static void openShop(ClientGameTestContext context) {
+        context.getInput().pressKey(InputConstants.KEY_B);
+        context.waitForScreen(GuideScreen.class);
+        context.clickScreenButton("소비 기능");
+        context.waitForScreen(BountyShopScreen.class);
+    }
+
+    public static void selectShopSlot(ClientGameTestContext context, int slot) {
+        var message = context.computeOnClient(client -> ((BountyShopScreen) client.gui.screen()).targetButton(slot)
+                .getMessage().getString());
+        context.clickScreenButton(message);
+    }
+
+    public static void waitForCompass(ClientGameTestContext context) {
+        context.waitFor(client -> TrackingCompass.visible(), 140);
+    }
+
+    public static void verifyTierSave(ClientGameTestContext context) {
+        context.waitForScreen(GuideScreen.class);
+        var screen = context.computeOnClient(client -> (GuideScreen) client.gui.screen());
+        context.runOnClient(client -> {
+            var field = (net.minecraft.client.gui.components.EditBox) screen.children().stream()
+                    .filter(net.minecraft.client.gui.components.EditBox.class::isInstance).findFirst().orElseThrow();
+            field.setValue("minecraft:dirt");
+            check(screen.visibleIds().getFirst().equals("minecraft:dirt"), "Exact item search did not select dirt first");
+        });
+        double sx = context.computeOnClient(c -> c.getWindow().getScreenWidth() / (double) c.getWindow().getGuiScaledWidth());
+        double sy = context.computeOnClient(c -> c.getWindow().getScreenHeight() / (double) c.getWindow().getGuiScaledHeight());
+        drag(context, sx, sy, screen.firstSlotX(), screen.scrollbarY() + 2, screen.firstSlotX(), screen.scrollbarY() + 2);
+        // Two buttons labeled B exist in the editor; use the action on its lower row.
+        var bounds = context.computeOnClient(c -> screen.children().stream()
+                .filter(net.minecraft.client.gui.components.Button.class::isInstance)
+                .map(net.minecraft.client.gui.components.Button.class::cast)
+                .filter(button -> button.getMessage().getString().equals("B"))
+                .max(java.util.Comparator.comparingInt(net.minecraft.client.gui.components.Button::getY)).orElseThrow());
+        int x = bounds.getX() + bounds.getWidth() / 2, y = bounds.getY() + 7;
+        drag(context, sx, sy, x, y, x, y);
+        context.clickScreenButton("저장");
+        context.waitFor(client -> GuideCatalog.entries().stream().anyMatch(entry ->
+                entry.id().equals("minecraft:dirt") && entry.tier().equals("B")), 100);
     }
 
     private static void drag(ClientGameTestContext context, double sx, double sy, int fromX, int fromY, int toX, int toY) {
