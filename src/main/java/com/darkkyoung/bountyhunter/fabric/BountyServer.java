@@ -75,6 +75,7 @@ public final class BountyServer {
         });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             restoreCountdownMode(handler.player);
+            if (countingDown(server)) cancelCountdown(server);
             sync(server, handler.player, -1);
             BountyMenu.show(server, handler.player);
         });
@@ -274,8 +275,8 @@ public final class BountyServer {
         if (ended) {
             syncAll(server);
             server.getPlayerList().getPlayers().forEach(p -> {
-                p.sendSystemMessage(Component.literal("[바운티 헌터] 제한 시간 종료 · " + BountyCommands.outcome(state)));
                 BountyMenu.show(server,p);
+                p.sendSystemMessage(Component.literal("[바운티 헌터] 제한 시간 종료 · " + BountyCommands.outcome(state)));
             });
             save(server);
             return;

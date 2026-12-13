@@ -43,7 +43,7 @@ final class BountyMenu {
             player.sendSystemMessage(Component.literal("바운티 헌터에 오신 것을 환영합니다!"));
             player.sendSystemMessage(Component.literal("현상금 아이템을 모아 손에 들고 우클릭해 제출하세요."));
             player.sendSystemMessage(Component.literal("목표: 가장 많은 현상금을 획득하세요.").withStyle(ChatFormatting.YELLOW));
-            player.sendSystemMessage(button("[게임 시작]", "setup", ChatFormatting.GREEN, "모드 설정 및 참가 준비"));
+            player.sendSystemMessage(button("[게임 시작]", "setup", ChatFormatting.GREEN, "모드 설정"));
             player.sendSystemMessage(Component.literal("§8/bountyhunter · 채팅 메뉴 다시 열기"));
             player.sendSystemMessage(Component.literal("§8━━━━━━━━━━━━━━━━━━━━━━━━━━"));
             return;
@@ -156,7 +156,7 @@ final class BountyMenu {
             switch (stage) {
                 case WAITING -> {
                     if (participants > 0)
-                        append(actions, button("[게임 시작]", prefix + "start", ChatFormatting.GREEN, "등록된 참가자와 경기를 시작합니다"));
+                        append(actions, button("[게임 시작]", prefix + "start", ChatFormatting.GREEN, "접속 중인 모든 플레이어와 게임을 시작합니다"));
                 }
                 case RUNNING -> append(actions, button("[게임 종료]", prefix + "end", ChatFormatting.YELLOW, "현재 결과를 확정합니다"));
                 case FINISHED -> append(actions, button("[새 대기실]", prefix + "reset", ChatFormatting.YELLOW, "종료된 경기를 새 대기 상태로 전환합니다"));

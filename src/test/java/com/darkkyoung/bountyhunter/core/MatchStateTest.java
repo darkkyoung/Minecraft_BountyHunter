@@ -35,6 +35,39 @@ final class MatchStateTest {
         return new Board.Submission(slot.entry().itemId(), slot.entry().quantity(), 0, slot.generation());
     }
 
+    @Test void teamSetupRerollsAndTimeLimitPersist() throws Exception {
+        var match = create(catalog(10));
+        assertTrue(match.roster(java.util.Map.of(A,"Alpha",B,"Beta",C,"Gamma")));
+        var rules=MatchRules.DEFAULT.duration(1).timeReset(true).mode(2);
+        assertFalse(rules.ready(match.snapshot().participants().keySet()));
+        for(int i=0;i<100;i++){
+            rules=rules.randomize(match.snapshot().participants().keySet(),new java.util.Random(i));
+            assertTrue(rules.ready(match.snapshot().participants().keySet()));
+            assertEquals(2,rules.teams().values().stream().distinct().count());
+        }
+        rules=rules.assign(A,0).assign(B,0).assign(C,1);
+        assertTrue(match.configure(rules));
+        assertTrue(match.start());
+        assertEquals(60,match.snapshot().remainingSeconds());
+        assertTrue(match.submit(A,match.snapshot().matchId(),held(match.current(A)),10,n->{}));
+        assertTrue(match.submit(B,match.snapshot().matchId(),held(match.current(B)),10,n->{}));
+        assertEquals(java.math.BigInteger.valueOf(20),match.snapshot().teamStandings().getFirst().score());
+        for(int i=0;i<59;i++)assertFalse(match.tickSecond());
+        assertTrue(match.tickSecond());
+        assertEquals(Stage.FINISHED,match.snapshot().stage());
+        assertEquals(0,match.snapshot().remainingSeconds());
+        assertFalse(match.submit(C,match.snapshot().matchId(),held(match.current(C)),30,n->fail("Late submission")));
+        var dir=java.nio.file.Files.createTempDirectory("bounty-rules");
+        try {
+            var store=new MatchStore(dir.resolve("match.dat"),catalog(10));
+            store.write(match.snapshot());
+            assertEquals(match.snapshot(),store.load());
+        } finally {
+            java.nio.file.Files.deleteIfExists(dir.resolve("match.dat"));
+            java.nio.file.Files.deleteIfExists(dir);
+        }
+    }
+
     @Test void participantMayLeaveOnlyBeforeStart() {
         var match = create(catalog(10));
         assertTrue(match.register(A, "Alpha"));

@@ -170,7 +170,6 @@ final class BountyCommands {
             case FINISHED -> "종료";
         };
         var player = source.getPlayer();
-        var registration = player == null ? "" : state.participants().containsKey(player.getUUID()) ? " · 참가 등록됨" : " · 미등록";
         var message = "바운티 헌터 · " + phase
                 + (state.stage() == Stage.FINISHED ? " · " + outcome(state) : "");
         if (player == null) return ok(source, message);

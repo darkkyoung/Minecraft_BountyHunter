@@ -62,7 +62,7 @@ public final class ClientBootGameTest implements FabricClientGameTest {
             try (var connection = server.connect()) {
                 connection.waitForChunksRender();
                 context.waitFor(client -> client.player != null && available(client.player.connection, "join"), 200);
-                context.waitFor(client -> action(chat, "/bountyhunter join") != null, 120);
+                context.waitFor(client -> action(chat, "/bountyhunter setup") != null, 120);
                 context.getInput().pressKey(options -> options.keyChat);
                 context.waitForScreen(ChatScreen.class);
                 context.takeScreenshot("bountyhunter-welcome-chat");
@@ -76,10 +76,10 @@ public final class ClientBootGameTest implements FabricClientGameTest {
                     check(action(chat, "/bountyhunter start") == null && action(chat, "/bountyhunter host start") == null,
                             "Non-admin received a start button");
                     client.player.connection.sendCommand("bountyhunter version");
-                    MenuClick.perform(action(chat, "/bountyhunter join"), client);
+                    MenuClick.perform(action(chat, "/bountyhunter setup"), client);
                     client.gui.setScreen(null);
                 });
-                server.waitFor(s -> MatchProbeGameTest.snapshot(s).participants().size() == 1, 120);
+                server.runOnServer(s -> check(MatchProbeGameTest.snapshot(s).participants().isEmpty(), "Setup must not register players before start"));
                 GuideClientProbe.verify(context);
                 addBossBar(server, "primary", "red");
                 addBossBar(server, "secondary", "purple");
@@ -95,6 +95,7 @@ public final class ClientBootGameTest implements FabricClientGameTest {
                 server.runCommand("bountyhunter start");
                 server.runOnServer(s -> {
                     check(MatchProbeGameTest.snapshot(s).stage() == Stage.WAITING, "Countdown must not start the board immediately");
+                    check(MatchProbeGameTest.snapshot(s).participants().size() == s.getPlayerList().getPlayers().size(), "Every online player must be included automatically");
                     check(s.getPlayerList().getPlayers().getFirst().gameMode.getGameModeForPlayer() == GameType.ADVENTURE, "Countdown must use Adventure");
                 });
                 context.waitFor(client -> client.gui.screen() == null && client.gameMode.getPlayerMode() == GameType.ADVENTURE, 60);
@@ -237,8 +238,7 @@ public final class ClientBootGameTest implements FabricClientGameTest {
             server.runCommand("bountyhunter reset");
             server.runOnServer(s -> check(MatchProbeGameTest.snapshot(s).stage() == Stage.WAITING
                     && MatchProbeGameTest.snapshot(s).participants().isEmpty(), "Reset did not isolate the next lobby"));
-            context.runOnClient(client -> client.player.connection.sendCommand("bountyhunter join"));
-            server.waitFor(s -> MatchProbeGameTest.snapshot(s).participants().size() == 1, 100);
+            context.runOnClient(client -> client.player.connection.sendCommand("bountyhunter setup"));
             server.runCommand("bountyhunter start");
             context.waitFor(client -> BountyClient.snapshot() != null, 240);
             var next = context.computeOnClient(client -> BountyClient.snapshot());
@@ -292,7 +292,7 @@ public final class ClientBootGameTest implements FabricClientGameTest {
             context.getInput().pressKey(options -> options.keyChat);
             context.waitForScreen(ChatScreen.class);
             context.runOnClient(client -> MenuClick.perform(action(chat, "/bountyhunter setup"), client));
-            context.waitFor(client -> action(chat, "/bountyhunter host countdown 5") != null, 120);
+            context.waitFor(client -> action(chat, "/bountyhunter config time 60") != null, 120);
             context.waitFor(client -> action(chat, "/bountyhunter host start") != null, 120);
             context.runOnClient(client -> {
                 check(!available(client.player.connection, "start"), "Cheats should still be disabled");
@@ -310,7 +310,7 @@ public final class ClientBootGameTest implements FabricClientGameTest {
                 chat.clear();
                 client.player.connection.sendCommand("bountyhunter");
             });
-            context.waitFor(client -> action(chat, "/bountyhunter join") != null && BountyClient.snapshot() == null, 120);
+            context.waitFor(client -> action(chat, "/bountyhunter setup") != null && BountyClient.snapshot() == null, 120);
         }
     }
 
