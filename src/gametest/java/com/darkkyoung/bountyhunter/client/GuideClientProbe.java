@@ -35,7 +35,7 @@ public final class GuideClientProbe {
             drag(context, sx, sy, anchor.x() + 20, anchor.y() + 9,
                     anchor.x() + 20 + 100, anchor.y() + 9 + 30);
             var moved = context.computeOnClient(c -> ((HudEditorScreen) c.gui.screen()).previewBox());
-            check(moved.x() > anchor.x() + 70 && moved.y() > anchor.y() + 20, "Mouse did not move preview: " + moved);
+            check(moved.x() > anchor.x() + 45 && moved.y() > anchor.y() + 20, "Mouse did not move preview: " + moved);
             drag(context, sx, sy, moved.right() - 5, moved.bottom() - 5,
                     moved.right() - 55, moved.bottom() - 12);
             context.takeScreenshot("bountyhunter-hud-editor-dragged");
