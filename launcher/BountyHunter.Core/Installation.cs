@@ -94,6 +94,18 @@ public sealed class Installation
         "library" => SafePaths.Under(Root, "libraries/" + file.LibraryPath),
         _ => throw new InvalidDataException("지원하지 않는 파일")
     };
+    private static readonly Lazy<string> BrandedProfileIcon = new(() =>
+    {
+        using var stream = typeof(Installation).Assembly.GetManifestResourceStream("BountyHunter.ProfileIcon.png")
+            ?? throw new InvalidDataException("Bounty Hunter 프로필 아이콘 리소스 없음");
+        using var bytes = new MemoryStream();
+        stream.CopyTo(bytes);
+        return "data:image/png;base64," + Convert.ToBase64String(bytes.ToArray());
+    });
+    private static bool NeedsManagedIcon(JsonNode? profile) =>
+        profile?["icon"] is not JsonValue value || !value.TryGetValue<string>(out var icon) ||
+        string.IsNullOrWhiteSpace(icon) || string.Equals(icon, "Emerald", StringComparison.Ordinal);
+
     public bool Healthy(ReleaseManifest manifest)
     {
         try
@@ -104,7 +116,7 @@ public sealed class Installation
             foreach (var p in ProfilePaths())
             {
                 var profile = JsonNode.Parse(File.ReadAllText(p))?["profiles"]?[ProfileKey];
-                if (profile?["gameDir"]?.GetValue<string>() != Instance || profile?["lastVersionId"]?.GetValue<string>() != manifest.VersionId) return false;
+                if (profile?["gameDir"]?.GetValue<string>() != Instance || profile?["lastVersionId"]?.GetValue<string>() != manifest.VersionId || NeedsManagedIcon(profile)) return false;
             }
             return ProfilePaths().Length > 0;
         }
@@ -120,7 +132,8 @@ public sealed class Installation
             throw new IOException("Bounty Hunter 프로필 키가 다른 설치에서 사용 중입니다. 기존 프로필을 덮어쓰지 않습니다.");
         var p = existing?.DeepClone().AsObject() ?? new JsonObject();
         p["name"] = ManagedProfileName; p["type"] = "custom"; p["gameDir"] = Instance;
-        p["lastVersionId"] = manifest.VersionId; p["icon"] = "Emerald";
+        p["lastVersionId"] = manifest.VersionId;
+        if (NeedsManagedIcon(p)) p["icon"] = BrandedProfileIcon.Value;
         if (existing is null) p["created"] = DateTimeOffset.UtcNow.ToString("o");
         profiles[ProfileKey] = p;
         return System.Text.Encoding.UTF8.GetBytes(root.ToJsonString(ReleaseManifest.Json));

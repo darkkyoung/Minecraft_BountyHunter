@@ -3,7 +3,6 @@ package com.darkkyoung.bountyhunter.fabric;
 import com.darkkyoung.bountyhunter.BountyHunter;
 import com.darkkyoung.bountyhunter.core.MatchState;
 import com.darkkyoung.bountyhunter.core.MatchRules;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import java.util.UUID;
 import com.darkkyoung.bountyhunter.core.MatchState.Stage;
 import com.darkkyoung.bountyhunter.core.SessionBoards;
@@ -13,6 +12,7 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.network.chat.Component;
@@ -43,11 +43,11 @@ final class BountyCommands {
                 .then(Commands.literal("setup").executes(ctx -> setup(ctx.getSource())))
                 .then(Commands.literal("join").executes(ctx -> join(ctx.getSource())))
                 .then(Commands.literal("config")
-                    .then(Commands.argument("action", StringArgumentType.word())
-                        .then(Commands.argument("value", StringArgumentType.word())
-                            .executes(ctx -> config(ctx.getSource(),StringArgumentType.getString(ctx,"action"),StringArgumentType.getString(ctx,"value"),""))
-                            .then(Commands.argument("extra", StringArgumentType.word())
-                                .executes(ctx -> config(ctx.getSource(),StringArgumentType.getString(ctx,"action"),StringArgumentType.getString(ctx,"value"),StringArgumentType.getString(ctx,"extra")))))))
+                    .then(Commands.argument("action", StringArgument.word())
+                        .then(Commands.argument("value", StringArgument.word())
+                            .executes(ctx -> config(ctx.getSource(),StringArgument.getString(ctx,"action"),StringArgument.getString(ctx,"value"),""))
+                            .then(Commands.argument("extra", StringArgument.word())
+                                .executes(ctx -> config(ctx.getSource(),StringArgument.getString(ctx,"action"),StringArgument.getString(ctx,"value"),StringArgument.getString(ctx,"extra")))))))
                 .then(Commands.literal("countdown").requires(Commands.hasPermission(GAME_ADMIN))
                     .then(Commands.argument("seconds", IntegerArgument.integer(3, 10))
                         .executes(ctx -> countdown(ctx.getSource(), IntegerArgument.getInteger(ctx, "seconds"), false))))

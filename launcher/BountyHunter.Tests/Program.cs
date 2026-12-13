@@ -209,8 +209,21 @@ internal static partial class Program
                 Check(JsonNode.DeepEquals(json["profiles"]?["allblocks"], JsonNode.Parse(originalProfile)?["profiles"]?["allblocks"]), "other launcher profile preserved: " + Path.GetFileName(path));
                 Check(json["selectedProfile"]?.GetValue<string>() == "allblocks" && json["settings"]?["keep"]?.GetValue<bool>() == true, "launcher preferences preserved");
                 Check(json["profiles"]?[installation.ProfileKey]?["gameDir"]?.GetValue<string>() == installation.Instance, "isolated gameDir registered");
+                var icon = json["profiles"]![installation.ProfileKey]!["icon"]!.GetValue<string>();
+                const string prefix = "data:image/png;base64,";
+                Check(icon.StartsWith(prefix, StringComparison.Ordinal), "official launcher PNG data URI: " + Path.GetFileName(path));
+                Check(Convert.FromBase64String(icon[prefix.Length..]).AsSpan(0, 8).SequenceEqual(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }), "embedded profile icon is PNG");
+                json["profiles"]![installation.ProfileKey]!["icon"] = "Emerald";
+                File.WriteAllText(path, json.ToJsonString());
             }
             var calls = handler.Requests;
+            Check(!installation.Healthy(m), "existing dedicated Emerald icon is eligible for repair");
+            await installer.Install(installation, m);
+            Check(handler.Requests == calls && installation.Healthy(m), "same-build profile migration does not redownload payloads");
+            var profilePath = installation.ProfilePaths()[0];
+            var customProfile = JsonNode.Parse(File.ReadAllText(profilePath))!;
+            customProfile["profiles"]![installation.ProfileKey]!["icon"] = "Diamond";
+            File.WriteAllText(profilePath, customProfile.ToJsonString());
             await installer.Install(installation, m);
             Check(handler.Requests == calls && installation.Healthy(m), "same version avoids duplicate download");
             var target = installation.Target(m.Files[0], m);
@@ -224,6 +237,7 @@ internal static partial class Program
             using var downloads2 = new Downloads(new FakeHttp(newData));
             await new Installer(downloads2, () => { }).Install(installation, newer);
             Check(installation.Healthy(newer) && installation.Installed()?.BuildNumber == 11, "new build selected and applied");
+            Check(JsonNode.Parse(File.ReadAllText(profilePath))?["profiles"]?[installation.ProfileKey]?["icon"]?.GetValue<string>() == "Diamond", "profile icon explicitly customized by player is preserved");
             Check(Directory.GetFiles(Path.GetDirectoryName(target)!, "bountyhunter*.jar").Length == 1, "one managed Bounty Hunter JAR");
             Check(File.Exists(unrelated) && File.ReadAllText(world) == "world" && File.ReadAllText(config) == "config", "other authors, saves and config preserved");
             await RejectAsync(() => installer.Install(installation, m), "downgrade blocked");

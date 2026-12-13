@@ -1,4 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>
-  <ItemGroup><EmbeddedResource Include="../targets.json" LogicalName="BountyHunter.targets.json" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="../targets.json" LogicalName="BountyHunter.targets.json" /><EmbeddedResource Include="../BountyHunter.Launcher/Assets/Brand.png" LogicalName="BountyHunter.ProfileIcon.png" /></ItemGroup>
 </Project>

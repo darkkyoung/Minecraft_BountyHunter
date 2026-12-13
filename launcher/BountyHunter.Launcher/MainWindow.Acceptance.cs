@@ -160,7 +160,7 @@ public partial class MainWindow
                 var button = InstallButton.TransformToAncestor(this).TransformBounds(new Rect(InstallButton.RenderSize));
                 if (button.Bottom > ActualHeight || button.Right > ActualWidth || button.Width < 100) throw new IOException("Primary action clipped: " + scenario);
                 if (InstallButton.ActualHeight < 60 || (LaunchButton.IsVisible && LaunchButton.ActualHeight < 60)) throw new IOException("CTA touch target shrank");
-                if (HeroArtwork.ImageSource is not BitmapSource { PixelWidth: > 1000 } || !HeroFrame.IsVisible) throw new IOException("Embedded hero did not load");
+                if (HeroArtwork.ImageSource is not BitmapSource { PixelWidth: 1440, PixelHeight: 288 } || !HeroFrame.IsVisible || !HeroTitle.IsVisible) throw new IOException("Embedded hero did not load");
                 // Existing visuals must resolve the new palette, not retain stale StaticResource colors.
                 var expectedBackground = ((SolidColorBrush)FindResource("Background")).Color;
                 if (((SolidColorBrush)Background).Color != expectedBackground) throw new IOException("Window palette did not update");

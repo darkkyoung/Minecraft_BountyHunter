@@ -1,5 +1,10 @@
 # 프로젝트 인수인계
 
+## 2026-12-13 — Alpha 10 런처 및 공식 프로필 아이콘
+
+- [PR #11](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/11)에 26.4 설정 명령 직렬화 수정, 새 EXE의 추적 삽화, 전용 프로필 아이콘 이관을 포함한다. 새 EXE로 전용 프로필 설치/업데이트/복구 시 기본 아이콘을 바꿀 수 있다. 공식 Minecraft Launcher 자체의 로그인·실제 프로필 화면은 사용자 PC 점검 범위다.
+
+
 기준일: 2026-12-12
 Canonical: https://github.com/darkkyoung/Minecraft_BountyHunter
 기준 브랜치: main (작업 시작 시 원격 HEAD 재확인)
