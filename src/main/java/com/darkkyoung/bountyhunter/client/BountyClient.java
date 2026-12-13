@@ -49,6 +49,7 @@ public final class BountyClient implements ClientModInitializer {
             if (packet.closeChat() && client.gui.screen() instanceof net.minecraft.client.gui.screens.ChatScreen)
                 client.gui.setScreen(null);
         });
+        ClientPlayNetworking.registerGlobalReceiver(com.darkkyoung.bountyhunter.fabric.BountyPackets.TierConfig.TYPE,(packet,context)->GuideCatalog.setOverrides(packet.tiers()));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> reset());
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (fieldGuide.consumeClick()) {
@@ -65,6 +66,7 @@ public final class BountyClient implements ClientModInitializer {
     private static void reset() {
         clearBoard();
         consumedPress = false;
+        GuideCatalog.setOverrides(java.util.Map.of());
     }
 
     private static void clearBoard() {

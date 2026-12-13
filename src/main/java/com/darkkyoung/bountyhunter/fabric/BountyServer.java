@@ -76,6 +76,7 @@ public final class BountyServer {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             restoreCountdownMode(handler.player);
             if (countingDown(server)) cancelCountdown(server);
+            syncTiers(server,handler.player);
             sync(server, handler.player, -1);
             BountyMenu.show(server, handler.player);
         });
@@ -187,7 +188,11 @@ public final class BountyServer {
     static boolean configure(MinecraftServer server, UnaryOperator<MatchRules> change) {
         var session = session(server);
         if (session == null || countingDown(server) || session.snapshot().stage() != Stage.WAITING) return false;
-        try { return session.configure(change.apply(session.snapshot().rules()).restrict(online(server).keySet())); }
+        try {
+            if(!session.configure(change.apply(session.snapshot().rules()).restrict(online(server).keySet())))return false;
+            server.getPlayerList().getPlayers().forEach(p->syncTiers(server,p));
+            return true;
+        }
         catch (IllegalArgumentException failure) { return false; }
     }
     static boolean beginCountdown(MinecraftServer server) {
@@ -250,7 +255,7 @@ public final class BountyServer {
             try {
                 if (!session.start(id -> eligible(session.catalog(), server.getPlayerList().getPlayer(id)))) return;
                 world.playTicks = 0;
-                if (session.snapshot().rules().resetTime()) command(server, "time set 0");
+                if (session.snapshot().rules().resetTime()) command(server, "time of minecraft:overworld set 0");
             } catch (RuntimeException failure) {
                 LoggerFactory.getLogger("bountyhunter").error("Game start failed", failure);
                 server.getPlayerList().getPlayers().forEach(p -> p.sendSystemMessage(Component.literal("[바운티 헌터] 게임 시작 실패 · /bountyhunter")));
@@ -325,6 +330,12 @@ public final class BountyServer {
     static SessionBoards session(MinecraftServer server) {
         var world = SESSIONS.get(server);
         return world == null || world.faulted ? null : world.session;
+    }
+
+    private static void syncTiers(MinecraftServer server,ServerPlayer p) {
+        var session=session(server);
+        if(session!=null && ServerPlayNetworking.canSend(p,BountyPackets.TierConfig.TYPE))
+            ServerPlayNetworking.send(p,new BountyPackets.TierConfig(session.snapshot().rules().tiers()));
     }
 
     static boolean canPlay(ServerPlayer player) {

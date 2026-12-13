@@ -22,7 +22,7 @@ final class GuideScreen extends Screen {
     private static final Identifier FIELD_JOURNAL = Identifier.fromNamespaceAndPath("bountyhunter", "field_journal");
     private final Map<String, ItemStack> icons = new HashMap<>();
     private final List<Button> tabs = new ArrayList<>();
-    private List<GuideCatalog.Entry> entries = GuideCatalog.ENTRIES;
+    private List<GuideCatalog.Entry> entries = GuideCatalog.entries();
     private String tier = "전체";
     private int panelLeft, panelTop, panelWidth, panelHeight, columns, rows, page;
     private Button previous, next;
@@ -56,8 +56,8 @@ final class GuideScreen extends Screen {
     }
     private void choose(String option) {
         tier = option;
-        entries = option.equals("전체") ? GuideCatalog.ENTRIES :
-                GuideCatalog.ENTRIES.stream().filter(entry -> entry.tier().equals(option)).toList();
+        entries = option.equals("전체") ? GuideCatalog.entries() :
+                GuideCatalog.entries().stream().filter(entry -> entry.tier().equals(option)).toList();
         page = 0;
         refreshButtons();
     }

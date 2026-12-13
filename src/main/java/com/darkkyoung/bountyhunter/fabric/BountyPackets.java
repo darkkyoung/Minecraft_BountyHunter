@@ -17,6 +17,7 @@ public final class BountyPackets {
         PayloadTypeRegistry.serverboundPlay().register(Submit.TYPE, Submit.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Snapshot.TYPE, Snapshot.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(MenuUi.TYPE, MenuUi.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(TierConfig.TYPE, TierConfig.CODEC);
     }
 
     public record Submit(UUID matchId, int slot, long generation, boolean offHand) implements CustomPacketPayload {
@@ -37,6 +38,23 @@ public final class BountyPackets {
         public static final StreamCodec<RegistryFriendlyByteBuf, MenuUi> CODEC = StreamCodec.of(
                 (buf, packet) -> buf.writeBoolean(packet.closeChat()), buf -> new MenuUi(buf.readBoolean()));
         @Override public Type<MenuUi> type() { return TYPE; }
+    }
+
+    public record TierConfig(java.util.Map<String,String> tiers) implements CustomPacketPayload {
+        public TierConfig { tiers=java.util.Map.copyOf(tiers); }
+        public static final Type<TierConfig> TYPE = new Type<>(Identifier.fromNamespaceAndPath("bountyhunter","tier_config"));
+        public static final StreamCodec<RegistryFriendlyByteBuf,TierConfig> CODEC = StreamCodec.of(
+                (buf,p)->{
+                    buf.writeVarInt(p.tiers().size());
+                    p.tiers().forEach((id,tier)->{buf.writeUtf(id,96);buf.writeUtf(tier,1);});
+                },buf->{
+                    int n=buf.readVarInt();
+                    if(n<0||n>1686)throw new IllegalArgumentException("Invalid tier configuration");
+                    var result=new java.util.HashMap<String,String>();
+                    for(int i=0;i<n;i++)result.put(buf.readUtf(96),buf.readUtf(1));
+                    return new TierConfig(result);
+                });
+        @Override public Type<TierConfig> type(){return TYPE;}
     }
 
     public record View(String itemId, String koreanName, String tier, int quantity, long reward, long generation) {}
