@@ -37,6 +37,22 @@ record HudPlacement(double horizontal, double vertical, double scale) {
                 (y - EDGE) / Math.max(1, height - EDGE - BOTTOM - size.height()), scale);
     }
 
+    HudPlacement snappedAt(double x, double y, int width, int height) {
+        var b = box(width, height);
+        double horizontalTravel = Math.max(0, width - 2 * EDGE - b.width());
+        double verticalTravel = Math.max(0, height - EDGE - BOTTOM - b.height());
+        double nx = snap(x - EDGE, horizontalTravel), ny = snap(y - EDGE, verticalTravel);
+        return at(nx + EDGE, ny + EDGE, width, height);
+    }
+
+    private static double snap(double value, double travel) {
+        for (double fraction : new double[]{0, 0.5, 1}) {
+            double target = fraction * travel;
+            if (Math.abs(value - target) <= 6) return target;
+        }
+        return value;
+    }
+
     HudPlacement resized(double size, int width, int height) {
         var before = box(width, height);
         return new HudPlacement(horizontal, vertical, size).at(before.x(), before.y(), width, height);

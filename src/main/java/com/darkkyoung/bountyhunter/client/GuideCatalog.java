@@ -1,5 +1,6 @@
 package com.darkkyoung.bountyhunter.client;
 
+import com.darkkyoung.bountyhunter.core.FullReview;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -8,10 +9,18 @@ import java.util.ArrayList;
 import java.util.List;
 
 final class GuideCatalog {
-    record Entry(String id, String name, String tier, int quantity, String status, boolean newItem) {}
+    record Entry(String id, String name, String tier, int quantity, int maximum, String status, String condition, boolean newItem) {}
 
     static final List<String> FILTERS = List.of("전체", "F", "E", "D", "C", "B", "A", "제외");
-    static final List<Entry> ENTRIES = read();
+    static final List<Entry> ENTRIES = full();
+    private static List<Entry> full() {
+        var old = new java.util.HashMap<String, Entry>();
+        read().forEach(e -> old.put(e.id(), e));
+        return FullReview.ROWS.stream().map(row -> {
+            var before = old.get(row.id());
+            return new Entry(row.id(), before == null ? row.id() : before.name(), row.tier(), row.min(), row.max(), row.status(), row.condition(), before != null && before.newItem());
+        }).sorted(java.util.Comparator.comparingInt((Entry e) -> FILTERS.indexOf(e.tier())).thenComparing(Entry::id)).toList();
+    }
 
     static int reward(String tier) {
         return switch (tier) {
@@ -34,7 +43,7 @@ final class GuideCatalog {
                 if (line.isBlank() || line.startsWith("#")) continue;
                 var fields = line.split("\\t");
                 if (fields.length != 6) throw new IOException("Invalid guide row");
-                entries.add(new Entry(fields[0], fields[1], fields[2], Integer.parseInt(fields[3]), fields[4], fields[5].equals("26.4 추가")));
+                entries.add(new Entry(fields[0], fields[1], fields[2], Integer.parseInt(fields[3]), Integer.parseInt(fields[3]), fields[4], "", fields[5].equals("26.4 추가")));
             }
             return List.copyOf(entries);
         } catch (IOException | IllegalArgumentException e) {

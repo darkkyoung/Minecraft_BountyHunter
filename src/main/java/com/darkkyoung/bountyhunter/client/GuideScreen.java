@@ -99,11 +99,16 @@ final class GuideScreen extends Screen {
             g.fill(left + 2, top + SLOT - 1, left + SLOT - 2, top + SLOT, tierColor(entry.tier()));
             if (hover) {
                 var lines = new ArrayList<Component>();
-                lines.add(Component.literal(entry.name()));
+                lines.add(icon.isEmpty() ? Component.literal(entry.name()) : icon.getHoverName());
                 lines.add(Component.literal(entry.quantity() > 0 ? entry.tier() + " · " + number(GuideCatalog.reward(entry.tier())) + " G" : "추첨 제외"));
-                if (entry.quantity() > 0) lines.add(Component.literal("제출 수량: " + entry.quantity() + "개"));
+                if (entry.quantity() > 0) {
+                    int cap = icon.isEmpty() ? 64 : icon.getMaxStackSize();
+                    int lo = Math.min(entry.quantity(), cap), hi = Math.min(entry.maximum(), cap);
+                    lines.add(Component.literal("제출 수량: " + (lo == hi ? Integer.toString(lo) : lo + "~" + hi) + "개"));
+                }
                 lines.add(Component.literal((entry.newItem() ? "26.4 추가 · " : "") + entry.status()));
-                lines.add(Component.literal("새 경기 보상 초안 · 현재 HUD 우선"));
+                lines.add(Component.literal(entry.condition()));
+                lines.add(Component.literal(entry.status().equals("후보") ? "조건 충족 시 출제 · 현재 HUD 우선" : "실제 추첨 비활성"));
                 g.setComponentTooltipForNextFrame(font, lines, g.mouseX(), g.mouseY());
             }
         }

@@ -15,6 +15,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.GameType;
 
 public final class BountyClient implements ClientModInitializer {
@@ -23,6 +24,9 @@ public final class BountyClient implements ClientModInitializer {
     private static boolean consumedPress;
     private static int flash;
     private static int insufficient;
+    private static InteractionHand pendingHand = InteractionHand.MAIN_HAND;
+    private static long gain;
+    static long gain() { return gain; }
 
     @Override public void onInitializeClient() {
         var category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("bountyhunter", "controls"));
@@ -33,8 +37,13 @@ public final class BountyClient implements ClientModInitializer {
                 return;
             }
             if (snapshot == null || !snapshot.matchId().equals(packet.matchId())) clearBoard();
+            long previous = snapshot == null ? packet.score() : snapshot.score();
             snapshot = packet;
-            if (packet.submittedSlot() >= 0) flash = 25;
+            if (packet.submittedSlot() >= 0 && packet.score() > previous) {
+                gain = packet.score() - previous;
+                flash = 12;
+                context.client().gameRenderer.itemInHandRenderer.itemUsed(pendingHand);
+            }
         });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> reset());
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -88,6 +97,7 @@ public final class BountyClient implements ClientModInitializer {
             insufficient = 25;
         } else {
             insufficient = 0;
+            pendingHand = offHand ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
             ClientPlayNetworking.send(new Submit(snapshot.matchId(), slot, target.generation(), offHand));
         }
         return true;

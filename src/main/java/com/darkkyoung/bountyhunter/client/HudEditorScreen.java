@@ -13,7 +13,7 @@ final class HudEditorScreen extends Screen {
     private HudPlacement draft = HudPreferences.get();
     private HudPlacement.Box grabbed;
     private double pointerX, pointerY;
-    private boolean resizing, saveError;
+    private boolean resizing, saveError, snapping = true;
 
     HudEditorScreen(Screen parent) {
         super(Component.literal("현상금 HUD 편집"));
@@ -23,8 +23,15 @@ final class HudEditorScreen extends Screen {
     @Override protected void init() {
         grabbed = null;
         button("기본값", 8, 52, () -> draft = HudPlacement.DEFAULT);
-        button("−", 64, 22, () -> draft = draft.resized(draft.scale() - 0.1, width, height));
-        button("+", 89, 22, () -> draft = draft.resized(draft.scale() + 0.1, width, height));
+        button("−", 64, 22, () -> draft = draft.resized(draft.scale() - 0.05, width, height));
+        button("+", 89, 22, () -> draft = draft.resized(draft.scale() + 0.05, width, height));
+        int gap = Math.max(19, (width - 16) / 8);
+        for (int i = 0; i < 3; i++) {
+            final double align = i / 2.0;
+            addRenderableWidget(Button.builder(Component.literal(new String[]{"←", "↔", "→"}[i]), b -> draft = new HudPlacement(align, draft.vertical(), draft.scale())).bounds(8 + i * gap, height - 50, gap - 2, 18).build());
+            addRenderableWidget(Button.builder(Component.literal(new String[]{"↑", "↕", "↓"}[i]), b -> draft = new HudPlacement(draft.horizontal(), align, draft.scale())).bounds(8 + (i + 3) * gap, height - 50, gap - 2, 18).build());
+        }
+        addRenderableWidget(Button.builder(Component.literal("스냅"), b -> { snapping = !snapping; b.setMessage(Component.literal(snapping ? "스냅" : "자유")); }).bounds(8 + 6 * gap, height - 50, gap * 2 - 2, 18).build());
         button("취소", width - 118, 51, this::onClose);
         button("저장", width - 62, 54, () -> {
             if (HudPreferences.save(draft)) onClose();
@@ -46,15 +53,20 @@ final class HudEditorScreen extends Screen {
 
     @Override public void extractRenderState(GuiGraphicsExtractor g) {
         var box = previewBox();
+        if (snapping) {
+            int cx = width / 2, cy = (height - HudPlacement.BOTTOM + HudPlacement.EDGE) / 2;
+            g.fill(cx, HudPlacement.EDGE, cx + 1, height - HudPlacement.BOTTOM, 0x99F1CD76);
+            g.fill(HudPlacement.EDGE, cy, width - HudPlacement.EDGE, cy + 1, 0x99F1CD76);
+        }
         BountyHud.drawPreview(minecraft, g, box);
         g.fill(box.x() - 1, box.y() - 1, box.right() + 1, box.y(), GOLD);
         g.fill(box.x() - 1, box.bottom(), box.right() + 1, box.bottom() + 1, GOLD);
         g.fill(box.right() - HANDLE, box.bottom() - HANDLE, box.right(), box.bottom(), GOLD);
         g.fill(box.right() - 7, box.bottom() - 3, box.right() - 2, box.bottom() - 2, 0xFF68491D);
         g.fill(box.right() - 3, box.bottom() - 7, box.right() - 2, box.bottom() - 2, 0xFF68491D);
-        g.fill(0, height - 44, width, height, 0xEE161916);
-        String label = saveError ? "저장에 실패했습니다." : "목록을 드래그해 이동 · 우하단 손잡이로 크기 조절";
-        g.text(font, label, 8, height - 41, GOLD, true);
+        g.fill(0, height - 64, width, height, 0xEE161916);
+        String label = saveError ? "저장에 실패했습니다." : "드래그 이동 · 비율 고정 · 정렬/스냅";
+        g.text(font, label, 8, height - 62, GOLD, true);
         g.text(font, Math.round(box.scale() * 100) + "%", 118, height - 23, 0xFFF4F1E8, true);
         super.extractRenderState(g);
     }
@@ -83,7 +95,8 @@ final class HudEditorScreen extends Screen {
                     / (HudPlacement.WIDTH * HudPlacement.WIDTH + HudPlacement.HEIGHT * HudPlacement.HEIGHT);
             draft = new HudPlacement(0, 0, grabbed.scale() + change).at(grabbed.x(), grabbed.y(), width, height);
         } else {
-            draft = draft.at(grabbed.x() + movedX, grabbed.y() + movedY, width, height);
+            draft = snapping ? draft.snappedAt(grabbed.x() + movedX, grabbed.y() + movedY, width, height)
+                    : draft.at(grabbed.x() + movedX, grabbed.y() + movedY, width, height);
         }
         return true;
     }
