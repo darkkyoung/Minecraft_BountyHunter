@@ -48,7 +48,7 @@ final class RankHud {
             g.fill(0, 0, W, 1, 0xFF95703B);
             g.fill(0, 1, W, HEADER - 1, 0xFA3B2A20);
             g.fill(0, HEADER - 1, W, HEADER, 0xFF9A7544);
-            g.text(mc.font, packet.teams() ? "개인 현상금 순위" : "현상금 순위", 6, 4, GOLD, true);
+            g.text(mc.font, packet.teams() ? "개인 획득 기여" : "보유 골드 순위", 6, 4, GOLD, true);
             for (int i = 0; i < rows.size(); i++) {
                 RankRow row = rows.get(i);
                 int y = HEADER + i * ROW;
@@ -69,10 +69,11 @@ final class RankHud {
                 PlayerFaceExtractor.extractRenderState(g, skin, 23, y + 2, 9);
                 String score = String.format(Locale.ROOT, "%,d", row.score());
                 if (mc.font.width(score) > 43) score = String.format(Locale.ROOT, "%.1e", (double) row.score());
-                int scoreX = W - 6 - mc.font.width(score);
+                int scoreX = W - 16 - mc.font.width(score);
                 String name = BountyHud.fit(mc.font, row.name(), scoreX - 42);
                 g.text(mc.font, marked(name, row.rank()), 36, y + 3, tint, false);
                 g.text(mc.font, score, scoreX, y + 3, me ? GOLD : 0xFFE9D8B9, false);
+                coin(g, W - 13, y + 3);
             }
         } finally {
             pose.popMatrix();
@@ -105,14 +106,15 @@ final class RankHud {
                 if (ours) g.fill(1, y, 3, y + TEAM_ROW, color);
                 g.text(mc.font, marked(row.rank() + "위", ours ? 1 : 4), 6, y + 2, color, false);
                 g.text(mc.font, MatchRules.teamName(row.id()) + "팀", 29, y + 2, color, false);
-                String score = scoreText(mc, row.score(), " G");
-                g.text(mc.font, score, W - 6 - mc.font.width(score), y + 2, ours ? accent : 0xFFE9D8B9, false);
+                String score = scoreText(mc, row.score(), "");
+                g.text(mc.font, score, W - 16 - mc.font.width(score), y + 2, ours ? accent : 0xFFE9D8B9, false);
+                coin(g, W - 13, y + 2);
                 y += TEAM_ROW;
             }
 
             g.fill(0, y, W, y + SECTION, 0xFA3B2A20);
             g.fill(1, y, W - 1, y + 1, 0xFF9A7544);
-            g.text(mc.font, "우리 팀원 · 개인 점수", 6, y + 4, GOLD, false);
+            g.text(mc.font, "우리 팀원 · 획득 기여", 6, y + 4, GOLD, false);
             y += SECTION;
             for (int i = 0; i < packet.members().size(); i++) {
                 var member = packet.members().get(i);
@@ -123,10 +125,11 @@ final class RankHud {
                 var skin = info != null ? info.getSkin() : DefaultPlayerSkin.get(member.player());
                 PlayerFaceExtractor.extractRenderState(g, skin, 6, y + 1, 9);
                 String score = scoreText(mc, BigInteger.valueOf(member.score()), "");
-                int scoreX = W - 6 - mc.font.width(score);
+                int scoreX = W - 16 - mc.font.width(score);
                 g.text(mc.font, BountyHud.fit(mc.font, member.name(), scoreX - 24),
                         19, y + 2, me ? accent : 0xFFE7DCCE, false);
                 g.text(mc.font, score, scoreX, y + 2, me ? accent : 0xFFE9D8B9, false);
+                coin(g, W - 13, y + 2);
                 y += MEMBER_ROW;
             }
             if (packet.hidden() > 0)
@@ -137,6 +140,17 @@ final class RankHud {
         }
     }
 
+    private static void coin(GuiGraphicsExtractor g, int x, int y) {
+        g.fill(x+2,y,x+6,y+8,0xFF86501A);
+        g.fill(x+1,y+1,x+7,y+7,0xFF86501A);
+        g.fill(x,y+2,x+8,y+6,0xFF86501A);
+        g.fill(x+2,y+1,x+6,y+7,0xFFFFC54B);
+        g.fill(x+1,y+2,x+7,y+6,0xFFFFC54B);
+        g.fill(x+2,y+2,x+5,y+3,0xFFFFF1A4);
+        g.fill(x+2,y+3,x+3,y+5,0xFFFFE786);
+        g.fill(x+5,y+3,x+6,y+6,0xFFD88C24);
+        g.fill(x+3,y+5,x+6,y+6,0xFFD88C24);
+    }
     private static String scoreText(Minecraft mc, BigInteger value, String suffix) {
         String exact = String.format(Locale.ROOT, "%,d", value) + suffix;
         return mc.font.width(exact) <= 56 ? exact : String.format(Locale.ROOT, "%.1e", value.doubleValue()) + suffix;

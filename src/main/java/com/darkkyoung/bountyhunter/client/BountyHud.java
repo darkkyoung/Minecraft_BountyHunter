@@ -103,6 +103,11 @@ final class BountyHud {
                 drawTimer(mc, graphics, HudPreferences.layout().timer().box(graphics.guiWidth(), graphics.guiHeight(),
                         HudPlacement.TIMER_WIDTH, HudPlacement.TIMER_HEIGHT), wallet.seconds());
         }
+        if (BountyClient.receiptTicks == 0 && (BountyClient.insufficient() || BountyClient.flash() > 0)) {
+            String notice = BountyClient.insufficient() ? "수량 부족" : "+" + BountyClient.gain() + " G";
+            graphics.text(mc.font, notice, (graphics.guiWidth() - mc.font.width(notice)) / 2,
+                    graphics.guiHeight() / 2 + 16, BountyClient.insufficient() ? 0xFFFFA287 : GREEN, true);
+        }
         if (BountyClient.receiptTicks > 0) {
             graphics.nextStratum();
             var receipt = BountyClient.receipt;
@@ -119,13 +124,13 @@ final class BountyHud {
 
     static Box bookBox(Minecraft mc, HudPlacement placement, int width, int height, boolean preview) {
         if (!HudPlacement.DEFAULT_BOOK.equals(placement))
-            return placement.box(width, height + (preview ? 0 : 43), HudPlacement.BOOK_SIZE, HudPlacement.BOOK_SIZE);
+            return placement.box(width, height + HudPlacement.BOTTOM - 1, HudPlacement.BOOK_SIZE, HudPlacement.BOOK_SIZE);
         int x = width / 2 + 93;
         if (mc.player != null && mc.player.getMainArm() == HumanoidArm.LEFT) {
             if (!mc.player.getOffhandItem().isEmpty()) x += 29;
             else if (mc.options.attackIndicator().get() == AttackIndicatorStatus.HOTBAR) x += 23;
         }
-        return new Box(Math.min(x, width - 21), height - (preview ? 86 : 21), 20, 20, 1);
+        return new Box(Math.min(x, width - 21), height - 21, 20, 20, 1);
     }
 
     static void drawShortcut(Minecraft mc, GuiGraphicsExtractor g, Box box) {
@@ -181,25 +186,29 @@ final class BountyHud {
         var font = mc.font;
         boolean insufficient = !preview && BountyClient.insufficient();
         boolean submitted = !preview && BountyClient.flash() > 0;
-        String score = !preview && BountyClient.wallet() != null ? BountyClient.balanceLabel() : String.format(Locale.ROOT, "%,d G", snapshot.score());
-        String title = fit(font, (insufficient ? "수량 부족" : submitted ? "+" + BountyClient.gain() + " G" : "WANTED") + " · " + score, width - 8);
+        String title = "WANTED";
         graphics.text(font, title, (width - font.width(title)) / 2, 4, submitted && !insufficient ? GREEN : GOLD, true);
         for (int i = 0; i < Board.SLOT_COUNT; i++) {
             var effect = preview ? null : BountyClient.submission(i);
-            boolean holding = effect != null && effect.age() < BountyClient.CONFIRM_HOLD;
+            boolean holding = effect != null && !effect.refresh() && effect.age() < BountyClient.CONFIRM_HOLD;
             drawPoster(mc, graphics, 2 + i * 77, 14, holding ? effect.completed() : snapshot.slots().get(i), holding);
         }
         for (int i = 0; i < Board.SLOT_COUNT; i++) {
             var effect = preview ? null : BountyClient.submission(i);
-            if (effect == null || effect.age() < BountyClient.CONFIRM_HOLD) continue;
-            float t = (effect.age() - BountyClient.CONFIRM_HOLD + 1f)
-                    / (BountyClient.CONFIRM_DURATION - BountyClient.CONFIRM_HOLD);
+            int hold = effect != null && effect.refresh() ? 0 : BountyClient.CONFIRM_HOLD;
+            if (effect == null || effect.age() < hold) continue;
+            float t = (effect.age() - hold + 1f) / (BountyClient.CONFIRM_DURATION - hold);
             var pose = graphics.pose();
             graphics.nextStratum();
             pose.pushMatrix();
             try {
                 pose.translate(39 + i * 77 + 22 * t, 26 + 10 * t - 56 * t * t);
                 pose.rotate(0.6f * t);
+                if (effect.refresh()) {
+                    pose.scale(1 - 0.9f * t, 1 - 0.9f * t);
+                    drawPoster(mc, graphics, -37, -13, effect.completed(), false);
+                    continue;
+                }
                 pose.scale(1 - 0.47f * t, 1 - 0.27f * t);
                 graphics.blitSprite(GuiPipeline.TEXTURED, POSTER, -37, -14, 75, 27, Math.max(0, 1 - t));
                 int alpha = (int) (220 * (1 - t));

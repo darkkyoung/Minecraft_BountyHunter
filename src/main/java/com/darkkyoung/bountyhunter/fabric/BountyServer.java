@@ -187,6 +187,7 @@ public final class BountyServer {
             receipt(player, "나침반 · 목표 탐색 중", true);
         }
         syncWallets(server);
+        syncRankings(server, server.getPlayerList().getPlayers());
     }
 
     private static void tickTracking(MinecraftServer server) {
