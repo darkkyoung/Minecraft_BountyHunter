@@ -46,3 +46,7 @@ Phase 1 구현: `bountyhunter` 첫 부트 JAR와 한국어 명령, 전용 WPF �
 진행 중 HUD가 상단 중앙에 있다. 제작법 알림은 그대로 보이며, 겹치는 화면 폭에서는 HUD만 잠시 아래로 내려간다. HUD가 표시되지 않으면 보스 체력바의 바닐라 위치를 유지한다.
 
 [상단 중앙 HUD 배포](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-24-b385f7c88cde) 및 [실제 화면 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48976240278/job/150638258885). 26.4는 기존 EXE에서 업데이트 조회 및 설치로 적용한다.
+
+## 클라이언트 도감과 HUD 편집
+
+편집은 플레이어 자신의 config/bountyhunter-hud.properties에만 저장한다. B 메뉴의 보상은 기존 서버 카탈로그와 분리된 참고 초안이다.

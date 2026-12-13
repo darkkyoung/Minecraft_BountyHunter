@@ -58,3 +58,7 @@ CI의 합성 프로필 및 서버 smoke는 실제 사용자 PC, 장시간 생존
 - 실제 클라이언트의 스크린샷에서 현상금 목록 중심 좌표, 바닐라 보스 체력바 두 개의 위치·순서·간격, 보드 활성 전 기본 위치를 검사한다. 실제 서버 명령으로 새 조합법 알림을 띄운 상태에서 세 요소가 같은 화면에 남는지도 확인한다. GUI 배율 3과 사이드바 점수판도 별도로 확인한다.
 
 - [26.4 배포 CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48976240278) 통과. [실제 화면 캡처 묶음](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48976240278/artifacts/16617851512)의 `bountyhunter-recipe-and-boss-bars`에서 제작법 해금 알림, 중앙 현상금, 보스바 두 개를 볼 수 있다. [대표 화면](screens/phase3-centered-recipe-boss-bars.png). [Windows 공개 업데이트](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48976240278/job/150639228406)도 통과했다. 사용자 PC 실플레이는 별도다.
+
+## 도감과 HUD 편집
+
+실제 Fabric 클라이언트에서 노란 책 렌더, B 입력, A 티어, 편집 화면, 마우스 이동·모서리 크기 조절·저장과 파일 재로드 및 취소를 검사한다.

@@ -72,3 +72,7 @@
 사용자 플레이 피드백에 따라 상단 중앙에 현상금 3슬롯을 가로로 배치했다. 제작법 토스트와 겹치면 보드가 잠시 아래로 이동하며, 바닐라 보스 체력바는 보드 아래에서 기존 순서와 간격을 유지한다.
 
 - [PR #8](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/8), 배포 SHA `b385f7c88cdeb907bf188467322b30bd6b2f16b0`, [26.4 dev prerelease](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-24-b385f7c88cde), [main CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48976240278). [실제 클라이언트](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48976240278/job/150638258885)에서 제작법 알림·현상금 목록·보스바 2개 동시 표시, 기존 체력바 간격, 보드 비활성 시 기본 위치, GUI 배율 3과 사이드바를 확인했다. [캡처](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48976240278/artifacts/16617851512) · [기존 EXE 갱신](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48976240278/job/150639228406).
+
+## 바운티 도감과 HUD 편집
+
+핫바 오른쪽에 노란 도감 책과 키를 표시한다. 기본 B로 26.4 티어 초안 212개와 제안 보상 10/30/100/400/1,800/9,000 G를 열람한다. 도감의 제안 보상은 서버 경기의 실제 지급액을 변경하지 않는다.
