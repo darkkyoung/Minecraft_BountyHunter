@@ -2,6 +2,9 @@ package com.darkkyoung.bountyhunter.fabric;
 
 import com.darkkyoung.bountyhunter.BountyHunter;
 import com.darkkyoung.bountyhunter.core.MatchState;
+import com.darkkyoung.bountyhunter.core.MatchRules;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import java.util.UUID;
 import com.darkkyoung.bountyhunter.core.MatchState.Stage;
 import com.darkkyoung.bountyhunter.core.SessionBoards;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -39,7 +42,12 @@ final class BountyCommands {
                 .then(Commands.literal("version").executes(ctx -> ok(ctx.getSource(), BountyHunter.bootReport())))
                 .then(Commands.literal("setup").executes(ctx -> setup(ctx.getSource())))
                 .then(Commands.literal("join").executes(ctx -> join(ctx.getSource())))
-                .then(Commands.literal("leave").executes(ctx -> leave(ctx.getSource())))
+                .then(Commands.literal("config")
+                    .then(Commands.argument("action", StringArgumentType.word())
+                        .then(Commands.argument("value", StringArgumentType.word())
+                            .executes(ctx -> config(ctx.getSource(),StringArgumentType.getString(ctx,"action"),StringArgumentType.getString(ctx,"value"),""))
+                            .then(Commands.argument("extra", StringArgumentType.word())
+                                .executes(ctx -> config(ctx.getSource(),StringArgumentType.getString(ctx,"action"),StringArgumentType.getString(ctx,"value"),StringArgumentType.getString(ctx,"extra")))))))
                 .then(Commands.literal("countdown").requires(Commands.hasPermission(GAME_ADMIN))
                     .then(Commands.argument("seconds", IntegerArgument.integer(3, 10))
                         .executes(ctx -> countdown(ctx.getSource(), IntegerArgument.getInteger(ctx, "seconds"), false))))
@@ -85,23 +93,59 @@ final class BountyCommands {
         var server = source.getServer();
         var session = BountyServer.session(server);
         if (player == null || session == null) return unavailable(source);
-        // Opening settings is an explicit participation action for the local host.
-        if (isLocalHost(server, player) && session.snapshot().stage() == Stage.WAITING
-                && !BountyServer.countingDown(server) && BountyServer.survival(player) && BountyServer.canPlay(player))
-            session.register(player.getUUID(), player.getGameProfile().name());
         BountyMenu.setup(server, player);
         return 1;
     }
 
-    private static int leave(CommandSourceStack source) {
-        var server = source.getServer();
-        var session = BountyServer.session(server);
-        var player = source.getPlayer();
-        if (session == null || player == null) return unavailable(source);
-        if (BountyServer.countingDown(server) || !session.unregister(player.getUUID()))
-            return fail(source, "대기실에서만 참가를 취소할 수 있습니다.");
-        BountyMenu.setup(server, player);
-        return 1;
+    private static int config(CommandSourceStack source, String action, String value, String extra) {
+        var server=source.getServer();
+        var player=source.getPlayer();
+        var session=BountyServer.session(server);
+        if(player==null || session==null || !(isGameAdmin(source)||isLocalHost(server,player)))
+            return fail(source,"방장 또는 서버 관리자만 설정할 수 있습니다.");
+        if(session.snapshot().stage()!=Stage.WAITING || BountyServer.countingDown(server))
+            return fail(source,"게임 시작 전에만 설정할 수 있습니다.");
+        try {
+            boolean ok;
+            switch(action) {
+                case "time" -> ok=BountyServer.configure(server,r->r.duration(Integer.parseInt(value)));
+                case "resettime" -> {
+                    if (!value.equals("on") && !value.equals("off")) return fail(source,"ON/OFF를 선택하세요.");
+                    ok=BountyServer.configure(server,r->r.timeReset(value.equals("on")));
+                }
+                case "mode" -> {
+                    int n=Integer.parseInt(value);
+                    ok=BountyServer.configure(server,r->r.mode(n));
+                }
+                case "reroll" -> {
+                    if (session.snapshot().rules().teamCount()==0) return fail(source,"팀전을 먼저 선택하세요.");
+                    ok=BountyServer.configure(server,r->r.randomize(BountyServer.online(server).keySet(),new java.util.Random()));
+                    if(ok) { BountyMenu.teams(server,player); return 1; }
+                }
+                case "teams" -> { BountyMenu.teams(server,player); return 1; }
+                case "assign" -> {
+                    UUID id=UUID.fromString(value);
+                    if(!BountyServer.online(server).containsKey(id) || session.snapshot().rules().teamCount()==0)
+                        return fail(source,"접속 중인 팀전 플레이어를 선택하세요.");
+                    ok=BountyServer.configure(server,r->r.assign(id,Integer.parseInt(extra)));
+                    if(ok) { BountyMenu.teams(server,player); return 1; }
+                }
+                case "tiers" -> { BountyMenu.tiers(server,player,Integer.parseInt(value)); return 1; }
+                case "tier" -> {
+                    String id="minecraft:"+value;
+                    if(!session.catalog().expanded() || session.catalog().entries().stream().noneMatch(e->e.itemId().equals(id)))
+                        return fail(source,"현재 승인된 출제 후보만 수정할 수 있습니다.");
+                    ok=BountyServer.configure(server,r->r.tier(id,extra));
+                    if(ok) {
+                        var entries=session.catalog().entries().stream().sorted(java.util.Comparator.comparing(com.darkkyoung.bountyhunter.core.Catalog.Entry::itemId)).toList();
+                        for(int i=0;i<entries.size();i++) if(entries.get(i).itemId().equals(id)) { BountyMenu.tiers(server,player,i/5); return 1; }
+                    }
+                }
+                default -> { return fail(source,"알 수 없는 설정입니다."); }
+            }
+            if(!ok) return fail(source,"설정 값을 확인하세요.");
+            BountyMenu.setup(server,player); return 1;
+        } catch(IllegalArgumentException failure) { return fail(source,"설정 값을 확인하세요."); }
     }
 
     private static int countdown(CommandSourceStack source, int seconds, boolean host) {
@@ -113,20 +157,8 @@ final class BountyCommands {
         return 1;
     }
 
-    private static int join(CommandSourceStack source) throws CommandSyntaxException {
-        var session = BountyServer.session(source.getServer());
-        if (session == null) return unavailable(source);
-        var player = source.getPlayerOrException();
-        if (BountyServer.countingDown(source.getServer()) || session.snapshot().stage() != Stage.WAITING) return fail(source, "참가는 카운트다운 전에만 등록할 수 있습니다.");
-        if (session.snapshot().participants().containsKey(player.getUUID()))
-            return setup(source);
-        if (!BountyServer.survival(player) || !BountyServer.canPlay(player))
-            return fail(source, "호환되는 바운티 헌터 모드를 설치하고 생존 모드로 참가하세요.");
-        if (!session.register(player.getUUID(), player.getGameProfile().name()))
-            return fail(source, "참가자를 추가할 수 없습니다.");
-        BountyMenu.setup(source.getServer(), player);
-        return 1;
-    }
+    // Backward-compatible command alias, no manual registration.
+    private static int join(CommandSourceStack source) { return setup(source); }
 
     private static int status(CommandSourceStack source) {
         var session = BountyServer.session(source.getServer());
@@ -139,7 +171,7 @@ final class BountyCommands {
         };
         var player = source.getPlayer();
         var registration = player == null ? "" : state.participants().containsKey(player.getUUID()) ? " · 참가 등록됨" : " · 미등록";
-        var message = "바운티 헌터 · " + phase + " · 참가 " + state.participants().size() + "명" + registration
+        var message = "바운티 헌터 · " + phase
                 + (state.stage() == Stage.FINISHED ? " · " + outcome(state) : "");
         if (player == null) return ok(source, message);
         player.sendSystemMessage(Component.literal(message + "  ").append(menuLink()));
@@ -151,6 +183,12 @@ final class BountyCommands {
         if (session == null) return unavailable(source);
         var state = session.snapshot();
         if (state.stage() == Stage.WAITING) return fail(source, "경기가 시작되면 순위를 볼 수 있습니다.");
+        if(state.rules().teamCount()>0) {
+            ok(source,"바운티 헌터 팀 순위");
+            for(var team:state.teamStandings()) ok(source,MatchRules.teamName(team.team())+"팀 · "+team.score()+" G");
+            if(source.getPlayer()!=null) source.getPlayer().sendSystemMessage(menuLink());
+            return 1;
+        }
         var standings = state.standings();
         int offset = (page - 1) * PAGE;
         if (offset >= standings.size()) return fail(source, "해당 순위 페이지가 없습니다.");
@@ -172,7 +210,7 @@ final class BountyCommands {
         String message;
         switch (goal) {
             case RUNNING -> {
-                if (!BountyServer.beginCountdown(server)) return fail(source, "대기 상태에서 모든 등록 참가자가 생존 모드로 접속해야 시작할 수 있습니다.");
+                if (!BountyServer.beginCountdown(server)) return fail(source, "모든 접속자가 호환 모드·생존 상태인지, 팀전의 경우 팀 배정이 완료됐는지 확인하세요.");
                 // Countdown packet has already closed and cleared chat. Do not re-open or print a menu.
                 return 1;
             }
@@ -187,7 +225,7 @@ final class BountyCommands {
             case WAITING -> {
                 if (!session.reset()) return fail(source, "종료된 경기만 새 대기실로 바꿀 수 있습니다.");
                 BountyServer.useLatestCatalogAfterReset(server);
-                message = "새 대기실 · /bountyhunter join으로 다시 등록하세요.";
+                message = "새 대기실 · /bountyhunter로 게임을 설정하세요.";
             }
             default -> throw new IllegalStateException();
         }
@@ -201,7 +239,13 @@ final class BountyCommands {
         return 1;
     }
 
-    private static String outcome(MatchState state) {
+    static String outcome(MatchState state) {
+        if(state.rules().teamCount()>0) {
+            var teams=state.teamStandings();
+            if(teams.isEmpty()) return "결과 없음";
+            var winners=teams.stream().filter(t->t.score().equals(teams.getFirst().score())).map(t->MatchRules.teamName(t.team())+"팀").toList();
+            return (winners.size()==1?"우승 ":"공동 1위 ")+String.join(", ",winners)+" ("+teams.getFirst().score()+" G)";
+        }
         var winners = state.winners();
         if (winners.isEmpty()) return "결과 없음";
         String names = winners.stream().limit(10).map(MatchState.Standing::name).collect(Collectors.joining(", "));

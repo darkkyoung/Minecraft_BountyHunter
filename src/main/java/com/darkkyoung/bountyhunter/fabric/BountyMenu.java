@@ -1,6 +1,8 @@
 package com.darkkyoung.bountyhunter.fabric;
 
 import com.darkkyoung.bountyhunter.core.MatchState;
+import com.darkkyoung.bountyhunter.core.MatchRules;
+import com.darkkyoung.bountyhunter.core.Catalog;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
@@ -42,8 +44,6 @@ final class BountyMenu {
             player.sendSystemMessage(Component.literal("현상금 아이템을 모아 손에 들고 우클릭해 제출하세요."));
             player.sendSystemMessage(Component.literal("목표: 가장 많은 현상금을 획득하세요.").withStyle(ChatFormatting.YELLOW));
             player.sendSystemMessage(button("[게임 시작]", "setup", ChatFormatting.GREEN, "모드 설정 및 참가 준비"));
-            if (!state.participants().containsKey(player.getUUID()) && BountyServer.canPlay(player) && BountyServer.survival(player))
-                player.sendSystemMessage(button("[참가 등록]", "join", ChatFormatting.AQUA, "참가 등록 후 설정 보기"));
             player.sendSystemMessage(Component.literal("§8/bountyhunter · 채팅 메뉴 다시 열기"));
             player.sendSystemMessage(Component.literal("§8━━━━━━━━━━━━━━━━━━━━━━━━━━"));
             return;
@@ -60,33 +60,72 @@ final class BountyMenu {
             return;
         }
         clearMenu(player, false);
-        var state = session.snapshot();
-        boolean operator = BountyCommands.isGameAdmin(player.createCommandSourceStack());
-        boolean owner = BountyCommands.isLocalHost(server, player);
-        boolean registered = state.participants().containsKey(player.getUUID());
+        var rules=session.snapshot().rules();
+        boolean operator=BountyCommands.isGameAdmin(player.createCommandSourceStack());
+        boolean owner=BountyCommands.isLocalHost(server,player);
         player.sendSystemMessage(Component.literal("§8━━━━━━━━━━━━━━━━━━━━━━━━━━"));
         player.sendSystemMessage(Component.literal("§6§l[ 바운티 헌터 · 모드 설정 ]"));
-        player.sendSystemMessage(Component.literal("참가 인원: " + state.participants().size() + "명 · " + (registered ? "등록됨" : "미등록")));
-        if (registered)
-            player.sendSystemMessage(button("[참가 취소]", "leave", ChatFormatting.YELLOW, "대기실에서 참가 취소"));
-        else if (BountyServer.canPlay(player) && BountyServer.survival(player))
-            player.sendSystemMessage(button("[참가 등록]", "join", ChatFormatting.GREEN, "이 게임에 참가"));
-        else player.sendSystemMessage(Component.literal("§7생존 모드 및 같은 버전의 모드가 필요합니다."));
-        player.sendSystemMessage(Component.literal("현상금 3개 · 랜덤 수량 · 누적 G 경쟁 · 수동 종료"));
-        player.sendSystemMessage(Component.literal("카운트다운: " + BountyServer.countdownSeconds(server) + "초"));
-        if (operator || owner) {
-            String prefix = operator ? "" : "host ";
-            var options = Component.empty();
-            for (int seconds : new int[]{3, 5, 10}) append(options, button("[" + seconds + "초]", prefix + "countdown " + seconds,
-                    BountyServer.countdownSeconds(server) == seconds ? ChatFormatting.GREEN : ChatFormatting.GRAY, "게임 시작 대기 시간"));
-            player.sendSystemMessage(options);
-            if (!state.participants().isEmpty())
-                player.sendSystemMessage(button("[게임 시작]", prefix + "start", ChatFormatting.GREEN, "등록된 참가자와 동시에 시작"));
+        player.sendSystemMessage(Component.literal("접속 중인 모든 플레이어가 함께 시작합니다."));
+        if(operator||owner) {
+            String prefix=operator?"":"host ";
+            player.sendSystemMessage(button("[티어 표 수정]","config tiers 0",ChatFormatting.AQUA,"출제 후보의 티어 변경"));
+            player.sendSystemMessage(Component.literal("제한 시간: "+(rules.minutes()==0?"무제한":rules.minutes()+"분")));
+            var times=Component.empty();
+            for(int m:new int[]{0,15,30,60,90,120}) append(times,button("["+(m==0?"무제한":m+"분")+"]","config time "+m,rules.minutes()==m?ChatFormatting.GREEN:ChatFormatting.GRAY,"전체 게임 제한 시간"));
+            player.sendSystemMessage(times);
+            var modes=Component.empty();
+            for(int n:new int[]{0,2,3,4}) append(modes,button(n==0?"[개인전]":"[팀전 "+n+"팀]","config mode "+n,rules.teamCount()==n?ChatFormatting.GREEN:ChatFormatting.GRAY,"게임 방식 선택"));
+            player.sendSystemMessage(modes);
+            if(rules.teamCount()>0) player.sendSystemMessage(button("[팀 배정]","config teams 0",ChatFormatting.AQUA,"랜덤 재배정 또는 수동 배정"));
+            var reset=Component.literal("인게임 시간 초기화 ");
+            append(reset,button("[ON]","config resettime on",rules.resetTime()?ChatFormatting.GREEN:ChatFormatting.GRAY,"시작할 때 아침으로 초기화"));
+            append(reset,button("[OFF]","config resettime off",!rules.resetTime()?ChatFormatting.GREEN:ChatFormatting.GRAY,"현재 월드 시간 유지"));
+            player.sendSystemMessage(reset);
+            player.sendSystemMessage(button("[게임 시작]",prefix+"start",ChatFormatting.GREEN,"접속 중인 모든 플레이어와 시작"));
         } else {
-            player.sendSystemMessage(Component.literal("§7방장 또는 서버 관리자가 게임을 시작합니다."));
+            player.sendSystemMessage(Component.literal("제한 시간: "+(rules.minutes()==0?"무제한":rules.minutes()+"분")+" · "+(rules.teamCount()==0?"개인전":"팀전 "+rules.teamCount()+"팀")));
+            player.sendSystemMessage(Component.literal("§7방장 또는 서버 관리자가 게임을 설정하고 시작합니다."));
         }
-        player.sendSystemMessage(button("[뒤로]", "", ChatFormatting.GRAY, "환영 메뉴로 돌아가기"));
+        player.sendSystemMessage(button("[뒤로]","",ChatFormatting.GRAY,"환영 메뉴로 돌아가기"));
         player.sendSystemMessage(Component.literal("§8━━━━━━━━━━━━━━━━━━━━━━━━━━"));
+    }
+
+    static void teams(MinecraftServer server,ServerPlayer player) {
+        var session=BountyServer.session(server);
+        if(session==null || session.snapshot().rules().teamCount()==0) { setup(server,player); return; }
+        clearMenu(player,false);
+        var rules=session.snapshot().rules();
+        player.sendSystemMessage(Component.literal("§6§l[ 팀 배정 ]"));
+        player.sendSystemMessage(button("[랜덤 배정 / 다시 섞기]","config reroll 0",ChatFormatting.GREEN,"원하는 팀이 나올 때까지 반복 가능"));
+        player.sendSystemMessage(Component.literal("수동 배정: 이름 옆 팀 버튼 선택"));
+        for(var p:BountyServer.online(server).entrySet().stream().sorted(java.util.Map.Entry.comparingByValue()).toList()) {
+            var line=Component.literal(p.getValue()+" ");
+            for(int t=0;t<rules.teamCount();t++) append(line,button("["+MatchRules.teamName(t)+"]","config assign "+p.getKey()+" "+t,java.util.Objects.equals(rules.teams().get(p.getKey()),t)?ChatFormatting.GREEN:ChatFormatting.GRAY,"이 팀으로 이동"));
+            player.sendSystemMessage(line);
+        }
+        player.sendSystemMessage(Component.literal(rules.ready(BountyServer.online(server).keySet())?"§a팀 배정 완료":"§e모든 접속자를 배정하고 각 팀에 한 명 이상 필요합니다."));
+        player.sendSystemMessage(button("[배정 완료 / 설정으로]","setup",ChatFormatting.GREEN,"현재 팀 유지"));
+    }
+
+    static void tiers(MinecraftServer server,ServerPlayer player,int requested) {
+        var session=BountyServer.session(server);
+        if(session==null || !session.catalog().expanded()) { setup(server,player); return; }
+        clearMenu(player,false);
+        var entries=session.catalog().entries().stream().sorted(java.util.Comparator.comparing(Catalog.Entry::itemId)).toList();
+        int pages=(entries.size()+4)/5, page=Math.max(0,Math.min(pages-1,requested));
+        player.sendSystemMessage(Component.literal("§6§l[ 티어 표 수정 ] §7"+(page+1)+"/"+pages));
+        for(var e:entries.subList(page*5,Math.min(entries.size(),page*5+5))) {
+            String id=e.itemId().substring(10);
+            var line=Component.literal(id+" · "+e.tier()+" ");
+            for(String t:new String[]{"F","E","D","C","B","A","default"}) append(line,button(t.equals("default")?"[기본]":"["+t+"]","config tier "+id+" "+t,e.tier().equals(t)?ChatFormatting.GREEN:ChatFormatting.GRAY,"티어 및 보상 변경"));
+            player.sendSystemMessage(line);
+        }
+        var nav=Component.empty();
+        if(page>0) append(nav,button("[이전]","config tiers "+(page-1),ChatFormatting.AQUA,"이전 페이지"));
+        if(page+1<pages) append(nav,button("[다음]","config tiers "+(page+1),ChatFormatting.AQUA,"다음 페이지"));
+        append(nav,button("[설정으로]","setup",ChatFormatting.GREEN,"변경 유지"));
+        player.sendSystemMessage(nav);
+        player.sendSystemMessage(Component.literal("§7직접 수정: /bountyhunter config tier 아이템ID A~F"));
     }
 
     static List<Component> lines(MatchState.Stage stage, int participants, boolean registered,
@@ -98,20 +137,18 @@ final class BountyMenu {
             case RUNNING -> "진행 중";
             case FINISHED -> "종료";
         };
-        lines.add(Component.literal(phase + " · 참가 " + participants + "명 · " + (registered ? "등록됨" : "미등록"))
+        lines.add(Component.literal(phase)
                 .withStyle(ChatFormatting.GRAY));
         String hint = switch (stage) {
             case WAITING -> !compatible ? "플레이하려면 같은 버전의 바운티 헌터 모드를 설치하세요."
                     : !survival && !registered ? "생존 모드에서 참가할 수 있어요."
                     : "현상금 아이템을 손에 들고 우클릭해 제출하세요.";
             case RUNNING -> registered ? "현상금 아이템을 손에 들고 우클릭해 제출하세요."
-                    : "경기 시작 후에는 참가 등록이 닫혀요.";
+                    : "게임 시작 후 접속한 플레이어는 다음 게임부터 참여할 수 있어요.";
             case FINISHED -> "누적 현상금 순위에서 우승 결과를 확인하세요.";
         };
         lines.add(Component.literal(hint));
         var actions = Component.empty();
-        if (stage == MatchState.Stage.WAITING && !registered && compatible && survival)
-            append(actions, button("[참가 등록]", "join", ChatFormatting.GREEN, "이 경기에 참가합니다"));
         if (stage != MatchState.Stage.WAITING)
             append(actions, button("[순위]", "rank", ChatFormatting.AQUA, "누적 현상금 순위"));
         if (operator || owner) {
