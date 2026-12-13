@@ -99,7 +99,7 @@ final class MatchStateTest {
         assertTrue(TeamLeaderboard.of(MatchState.waiting(new UUID(0, 31))).teams().isEmpty());
     }
 
-    @Test void purchasesUseAStoredTeamWalletWithoutReducingEarnedScore() throws Exception {
+    @Test void purchasesUseAStoredTeamWalletAndReduceTeamRank() throws Exception {
         var catalog = new Catalog(java.util.stream.IntStream.range(0, 8).mapToObj(n ->
                 new Catalog.Entry("minecraft:fixture_" + n, "F", 1, 10, 1)).toList());
         var slots = Board.start(catalog, new Random(42)).slots();
@@ -126,10 +126,27 @@ final class MatchStateTest {
         match.tickSecond();
         assertEquals(java.math.BigInteger.TEN, match.snapshot().balance(B));
         assertEquals(java.math.BigInteger.valueOf(500), match.snapshot().balance(C));
-        assertEquals(java.math.BigInteger.valueOf(360), match.snapshot().teamStandings().getLast().score());
+        assertEquals(java.math.BigInteger.TEN, match.snapshot().teamStandings().getLast().score());
+        assertEquals(360L, match.current(B).score(), "Earned contribution remains available in team roster");
         var store = new MatchStore(folder.resolve("shared-wallet.dat"), catalog);
         store.write(match.snapshot());
         assertEquals(match.snapshot(), store.load());
+    }
+
+    @Test void spendingChangesIndividualWinnerAndRank() {
+        var catalog = catalog(10);
+        var slots = Board.start(catalog, new Random(22)).slots();
+        var id = new UUID(0, 81);
+        var state = new MatchState(id, Stage.RUNNING, java.util.Map.of(
+                A, new MatchState.Participant("Alice", new Board(slots, 200)),
+                B, new MatchState.Participant("Bob", new Board(slots, 150))));
+        var match = new SessionBoards(catalog, new Random(11), state);
+        assertEquals(A, match.snapshot().standings().getFirst().player());
+        assertEquals(SessionBoards.Purchase.OK, match.buyEye(A, id, () -> true));
+        assertEquals(B, match.snapshot().standings().getFirst().player());
+        assertEquals(100L, match.snapshot().standings().getLast().score());
+        assertTrue(match.finish());
+        assertEquals(B, match.snapshot().winners().getFirst().player());
     }
 
     @Test void participantMayLeaveOnlyBeforeStart() {
