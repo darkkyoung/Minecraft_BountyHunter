@@ -33,6 +33,8 @@ final class GuideScreen extends Screen {
     private String tierSelection;
     private int selectedShopSlot;
     private String query = "";
+    private Map<String, Integer> creativeOrder = Map.of();
+    private List<BountyPackets.View> orderedBoard = List.of();
     private EditBox search;
     private Button shop;
     private List<GuideCatalog.Entry> source = GuideCatalog.entries();
@@ -104,7 +106,20 @@ final class GuideScreen extends Screen {
             command("취소", panelLeft + panelWidth - 112, footer, 48, this::onClose);
         }
         command("×", panelLeft + panelWidth - 28, panelTop + 9, 18, this::onClose);
+        creativeOrder = creativeOrder();
         refreshEntries();
+    }
+
+    private Map<String, Integer> creativeOrder() {
+        if (minecraft.level == null) return Map.of();
+        var order = new java.util.LinkedHashMap<String, Integer>();
+        net.minecraft.world.item.CreativeModeTabs.tryRebuildTabContents(
+                minecraft.level.enabledFeatures(), false, minecraft.level.registryAccess());
+        for (var stack : net.minecraft.world.item.CreativeModeTabs.searchTab().getDisplayItems()) {
+            String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+            order.putIfAbsent(id, order.size());
+        }
+        return order;
     }
 
     private final class Tab extends Button {
@@ -164,14 +179,21 @@ final class GuideScreen extends Screen {
         String needle = GuideCatalog.searchable(query);
         var filtered = source.stream().filter(entry -> tier.equals("전체") || tierOf(entry).equals(tier))
                 .filter(entry -> matches(entry, needle));
-        if (needle.contains(":")) filtered = filtered.sorted(java.util.Comparator.comparing(
-                (GuideCatalog.Entry entry) -> !GuideCatalog.searchable(entry.id()).equals(needle)));
-        entries = filtered.toList();
+        var snapshot = BountyClient.snapshot();
+        orderedBoard = snapshot == null ? List.of() : snapshot.slots();
+        var active = new HashMap<String, Integer>();
+        for (int i = 0; i < orderedBoard.size(); i++) active.put(orderedBoard.get(i).itemId(), i);
+        entries = filtered.sorted(java.util.Comparator
+                .comparingInt((GuideCatalog.Entry e) -> tier.equals("전체") ? active.getOrDefault(e.id(), 3) : 3)
+                .thenComparing(e -> needle.contains(":") && !GuideCatalog.searchable(e.id()).equals(needle))
+                .thenComparingInt(e -> creativeOrder.getOrDefault(e.id(), Integer.MAX_VALUE))
+                .thenComparing(GuideCatalog.Entry::id)).toList();
         scrollTo(firstRow);
     }
 
     @Override public void tick() {
-        if (source != GuideCatalog.entries()) refreshEntries();
+        var board = BountyClient.snapshot();
+        if (source != GuideCatalog.entries() || !orderedBoard.equals(board == null ? List.of() : board.slots())) refreshEntries();
         if (shop != null) shop.active = BountyClient.wallet() != null && ClientPlayNetworking.canSend(BountyPackets.PurchaseRequest.TYPE);
     }
 

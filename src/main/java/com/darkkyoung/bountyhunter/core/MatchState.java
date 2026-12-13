@@ -72,7 +72,7 @@ public record MatchState(UUID matchId, Stage stage, Map<UUID, Participant> parti
 
     public List<Standing> standings() {
         var sorted = participants.entrySet().stream()
-                .sorted(Comparator.<Map.Entry<UUID, Participant>>comparingLong(e -> score(e.getValue())).reversed()
+                .sorted(Comparator.<Map.Entry<UUID, Participant>>comparingLong(e -> rankingScore(e.getKey(), e.getValue())).reversed()
                         .thenComparing(e -> e.getValue().name(), String.CASE_INSENSITIVE_ORDER)
                         .thenComparing(Map.Entry::getKey)).toList();
         var result = new ArrayList<Standing>(sorted.size());
@@ -80,7 +80,7 @@ public record MatchState(UUID matchId, Stage stage, Map<UUID, Participant> parti
         long previous = -1;
         for (int i = 0; i < sorted.size(); i++) {
             var p = sorted.get(i);
-            long score = score(p.getValue());
+            long score = rankingScore(p.getKey(), p.getValue());
             if (score != previous) rank = i + 1;
             result.add(new Standing(rank, p.getKey(), p.getValue().name(), score));
             previous = score;
@@ -96,7 +96,7 @@ public record MatchState(UUID matchId, Stage stage, Map<UUID, Participant> parti
             final int team = t;
             var total = participants.entrySet().stream()
                     .filter(p -> java.util.Objects.equals(rules.teams().get(p.getKey()), team))
-                    .map(p -> java.math.BigInteger.valueOf(score(p.getValue())))
+                    .map(p -> BigInteger.valueOf(score(p.getValue())).subtract(spent.getOrDefault(p.getKey(), BigInteger.ZERO)))
                     .reduce(java.math.BigInteger.ZERO, java.math.BigInteger::add);
             result.add(new TeamStanding(t, total));
         }
@@ -107,6 +107,10 @@ public record MatchState(UUID matchId, Stage stage, Map<UUID, Participant> parti
         return stage == Stage.FINISHED ? standings().stream().takeWhile(p -> p.rank() == 1).toList() : List.of();
     }
 
+    // Team member rows describe earned contribution; the team owns the spendable wallet.
+    private long rankingScore(UUID player, Participant participant) {
+        return rules.teamCount() == 0 ? balance(player).longValueExact() : score(participant);
+    }
     private static long score(Participant participant) {
         return participant.board() == null ? 0 : participant.board().score();
     }

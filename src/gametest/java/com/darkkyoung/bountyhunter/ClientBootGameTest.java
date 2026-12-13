@@ -409,20 +409,22 @@ public final class ClientBootGameTest implements FabricClientGameTest {
                     && BountyClient.snapshot().slots().get(0).equals(previous.get(0))
                     && BountyClient.snapshot().slots().get(2).equals(previous.get(2))
                     && !BountyClient.snapshot().slots().get(1).itemId().equals(previous.get(1).itemId()), 100);
+            GuideClientProbe.verifyRefresh(context, previous.get(1).itemId());
             capture(context, "bountyhunter-refresh-receipt");
             var origin = context.computeOnClient(client -> client.player.position());
-            GuideClientProbe.openShop(context);
+            GuideClientProbe.openShopDirect(context);
             context.clickScreenButton("100 G");
             context.clickScreenButton("확인 100 G");
             GuideClientProbe.waitForReceipt(context, "이동 완료");
             context.waitFor(client -> BountyClient.wallet().gold().equals(Integer.toString(earned - 550))
-                    && client.player.position().distanceTo(origin) > 14, 100);
+                    && client.player.position().distanceTo(origin) > 14
+                    && client.player.position().distanceTo(origin) <= 2001, 150);
             server.runOnServer(s -> {
                 var player = s.getPlayerList().getPlayers().getFirst();
                 check(player.level().noCollision(player, player.getBoundingBox()), "Eye landed inside a block");
             });
-            check(context.computeOnClient(client -> BountyClient.teamRankings().teams().getFirst().score().intValue()) == earned,
-                    "Shared gold purchases must not reduce the team ranking score");
+            context.waitFor(client -> BountyClient.teamRankings().teams().stream()
+                    .anyMatch(t -> t.id() == 0 && t.rank() == 3 && t.score().intValue() == earned - 550), 100);
             server.runCommand("bountyhunter end");
             context.waitFor(client -> BountyClient.snapshot() == null && BountyClient.teamRankings() == null, 100);
         }

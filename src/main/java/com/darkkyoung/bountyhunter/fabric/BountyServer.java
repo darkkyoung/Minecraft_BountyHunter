@@ -41,6 +41,8 @@ public final class BountyServer {
 
     private BountyServer() {}
 
+    private record Travel(UUID match, SafeTravel.Search search) {}
+
     private static final class WorldMatch {
         private MatchStore store;
         private SessionBoards session;
@@ -52,6 +54,7 @@ public final class BountyServer {
         private boolean faulted;
         private final Map<UUID, UUID> purchaseTokens = new HashMap<>();
         private final java.util.LinkedHashMap<UUID, DirectionSearch> tracking = new java.util.LinkedHashMap<>();
+        private final Map<UUID, Travel> travel = new HashMap<>();
 
         private WorldMatch(MatchStore store, SessionBoards session, MatchState persisted) {
             this.store = store;
@@ -67,6 +70,7 @@ public final class BountyServer {
         ServerTickEvents.END_SERVER_TICK.register(BountyServer::tickCountdown);
         ServerTickEvents.END_SERVER_TICK.register(BountyServer::tickGame);
         ServerTickEvents.END_SERVER_TICK.register(BountyServer::tickTracking);
+        ServerTickEvents.END_SERVER_TICK.register(BountyServer::tickTravel);
         ServerPlayNetworking.registerGlobalReceiver(BountyPackets.PurchaseRequest.TYPE,
                 (packet, context) -> purchase(context.player(), packet));
         ServerPlayNetworking.registerGlobalReceiver(BountyPackets.ApplyTiers.TYPE,
@@ -84,6 +88,7 @@ public final class BountyServer {
             if (world != null) {
                 world.purchaseTokens.remove(handler.player.getUUID());
                 world.tracking.remove(handler.player.getUUID());
+                world.travel.remove(handler.player.getUUID());
             }
             if (participant && countingDown(server)) cancelCountdown(server);
         });
@@ -157,11 +162,27 @@ public final class BountyServer {
             syncWallet(server, player);
             return;
         }
+        if (world.travel.containsKey(id)) {
+            receipt(player, "이동 위치 탐색 중", false);
+            syncWallet(server, player);
+            return;
+        }
+        if (packet.product() == PurchaseRequest.EYE) {
+            if (session.snapshot().balance(id).compareTo(java.math.BigInteger.valueOf(SessionBoards.EYE_PRICE)) < 0)
+                receipt(player, "골드가 부족합니다", false);
+            else if (!SafeTravel.eligible(player) || world.travel.size() >= 2)
+                receipt(player, "지금은 이동할 수 없습니다 · 차감 없음", false);
+            else {
+                world.travel.put(id, new Travel(packet.match(), new SafeTravel.Search(player)));
+                receipt(player, "엔더의 눈 · 안전한 위치 탐색 중", true);
+            }
+            syncWallet(server, player);
+            return;
+        }
         var result = switch (packet.product()) {
             case PurchaseRequest.REFRESH -> session.refresh(id, packet.match(), packet.slot(), packet.generation(),
                     eligible(session.catalog(), player));
             case PurchaseRequest.TRACK -> session.buyTracking(id, packet.match(), packet.slot(), packet.generation());
-            case PurchaseRequest.EYE -> session.buyEye(id, packet.match(), () -> SafeTravel.move(player));
             default -> SessionBoards.Purchase.STALE;
         };
         if (result != SessionBoards.Purchase.OK) {
@@ -177,8 +198,6 @@ public final class BountyServer {
         if (packet.product() == PurchaseRequest.REFRESH) {
             sync(server, player, -1);
             receipt(player, "바운티 #" + (packet.slot() + 1) + " 교체 완료  −50 G", true);
-        } else if (packet.product() == PurchaseRequest.EYE) {
-            receipt(player, "엔더의 눈 · 이동 완료  −100 G", true);
         } else {
             var target = BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.parse(
                     board.slots().get(packet.slot()).entry().itemId()));
@@ -187,6 +206,36 @@ public final class BountyServer {
             receipt(player, "나침반 · 목표 탐색 중", true);
         }
         syncWallets(server);
+        syncRankings(server, server.getPlayerList().getPlayers());
+    }
+
+    private static void tickTravel(MinecraftServer server) {
+        var world = SESSIONS.get(server);
+        var session = session(server);
+        if (world == null || world.travel.isEmpty()) return;
+        if (session == null || session.snapshot().stage() != Stage.RUNNING) {
+            world.travel.clear(); return;
+        }
+        var iterator = world.travel.entrySet().iterator();
+        while (iterator.hasNext()) {
+            var entry = iterator.next();
+            var player = server.getPlayerList().getPlayer(entry.getKey());
+            var travel = entry.getValue();
+            if (player == null || !travel.match().equals(session.snapshot().matchId())) {
+                iterator.remove(); continue;
+            }
+            if (survival(player) && !travel.search().step(player)) continue;
+            iterator.remove();
+            var result = session.buyEye(entry.getKey(), travel.match(),
+                    () -> survival(player) && SafeTravel.move(player, travel.search().destination()));
+            if (result == SessionBoards.Purchase.OK)
+                receipt(player, "엔더의 눈 · 이동 완료  −100 G", true);
+            else if (result == SessionBoards.Purchase.INSUFFICIENT)
+                receipt(player, "골드가 부족합니다 · 차감 없음", false);
+            else receipt(player, "안전하게 이동할 수 없습니다 · 차감 없음", false);
+            syncWallets(server);
+            syncRankings(server, server.getPlayerList().getPlayers());
+        }
     }
 
     private static void tickTracking(MinecraftServer server) {
@@ -489,6 +538,7 @@ public final class BountyServer {
         if (world != null && (session == null || session.snapshot().stage() != Stage.RUNNING)) {
             world.purchaseTokens.clear();
             world.tracking.clear();
+            world.travel.clear();
         }
     }
 

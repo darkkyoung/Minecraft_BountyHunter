@@ -23,14 +23,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 
 public final class BountyClient implements ClientModInitializer {
-    private static KeyMapping fieldGuide;
+    private static KeyMapping fieldGuide, shopKey;
     private static Snapshot snapshot;
     private static boolean consumedPress;
     private static int flash;
     private static int insufficient;
     private static long gain;
     static final int CONFIRM_HOLD = 9, CONFIRM_DURATION = 24;
-    record SubmissionVisual(View completed, int age) {}
+    record SubmissionVisual(View completed, int age, boolean refresh) {}
     private static final SubmissionVisual[] submitted = new SubmissionVisual[Board.SLOT_COUNT];
     private static Rankings rankings = Rankings.empty();
 
@@ -63,6 +63,7 @@ public final class BountyClient implements ClientModInitializer {
     @Override public void onInitializeClient() {
         var category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("bountyhunter", "controls"));
         fieldGuide = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.bountyhunter.guide", InputConstants.KEY_B, category));
+        shopKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.bountyhunter.shop", InputConstants.KEY_N, category));
         ClientPlayNetworking.registerGlobalReceiver(Snapshot.TYPE, (packet, context) -> {
             if (!packet.active()) {
                 clearBoard();
@@ -75,10 +76,15 @@ public final class BountyClient implements ClientModInitializer {
             int slot = packet.submittedSlot();
             if (before != null && slot >= 0 && slot < submitted.length && packet.score() > previous
                     && packet.slots().get(slot).generation() > before.slots().get(slot).generation()) {
-                submitted[slot] = new SubmissionVisual(before.slots().get(slot), 0);
+                submitted[slot] = new SubmissionVisual(before.slots().get(slot), 0, false);
                 gain = packet.score() - previous;
                 flash = CONFIRM_DURATION;
                 // Server echoes the native 26.4 interaction swing on confirmed success.
+            } else if (before != null && slot == -1 && packet.score() == previous) {
+                for (int i = 0; i < submitted.length; i++) {
+                    if (packet.slots().get(i).generation() > before.slots().get(i).generation())
+                        submitted[i] = new SubmissionVisual(before.slots().get(i), 0, true);
+                }
             }
         });
         ClientPlayNetworking.registerGlobalReceiver(com.darkkyoung.bountyhunter.fabric.BountyPackets.MenuUi.TYPE, (packet, context) -> {
@@ -118,6 +124,11 @@ public final class BountyClient implements ClientModInitializer {
                 if (client.player != null && client.level != null && client.gui.screen() == null)
                     client.gui.setScreen(new GuideScreen());
             }
+            while (shopKey.consumeClick()) {
+                if (client.player != null && client.level != null && client.gui.screen() == null
+                        && snapshot != null && wallet != null && ClientPlayNetworking.canSend(BountyPackets.PurchaseRequest.TYPE))
+                    client.gui.setScreen(new BountyShopScreen(null, 0));
+            }
             TrackingCompass.tick(client);
             if (receiptTicks > 0) receiptTicks--;
             if (!client.options.keyUse.isDown()) consumedPress = false;
@@ -126,7 +137,7 @@ public final class BountyClient implements ClientModInitializer {
             for (int i = 0; i < submitted.length; i++) {
                 var entry = submitted[i];
                 if (entry != null) submitted[i] = entry.age() + 1 < CONFIRM_DURATION
-                        ? new SubmissionVisual(entry.completed(), entry.age() + 1) : null;
+                        ? new SubmissionVisual(entry.completed(), entry.age() + 1, entry.refresh()) : null;
             }
         });
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("bountyhunter", "hud"), BountyHud::render);
@@ -154,6 +165,7 @@ public final class BountyClient implements ClientModInitializer {
     public static int bossBarOffset(GuiGraphicsExtractor graphics) { return BountyHud.bossBarOffset(graphics); }
 
     static KeyMapping guideKey() { return fieldGuide; }
+    static KeyMapping shopKey() { return shopKey; }
 
     public static Snapshot snapshot() { return snapshot; }
     static int flash() { return flash; }

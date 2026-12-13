@@ -17,6 +17,8 @@ import net.minecraft.world.level.GameType;
 
 public final class BountyServerGameTest {
     @GameTest public void compassRangeAndLanding(GameTestHelper helper) {
+        helper.assertTrue(SafeTravel.within(2000, 0) && !SafeTravel.within(2001, 0)
+                && !SafeTravel.within(1500, 1500), "Travel radius must be circular and inclusive");
         var level = helper.getLevel();
         var target = helper.absolutePos(new net.minecraft.core.BlockPos(2, 2, 2));
         level.setBlockAndUpdate(target, net.minecraft.world.level.block.Blocks.BEACON.defaultBlockState());

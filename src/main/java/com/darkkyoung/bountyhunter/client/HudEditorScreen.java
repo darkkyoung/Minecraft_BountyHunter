@@ -56,6 +56,7 @@ final class HudEditorScreen extends Screen {
             if (HudPreferences.save(draft)) onClose();
             else saveError = true;
         });
+        if (target == Target.BOOK) moveToolbar(-(height - 69));
     }
 
     private void button(String label, int x, int buttonWidth, Runnable task) {
@@ -84,13 +85,23 @@ final class HudEditorScreen extends Screen {
         var p = placement();
         var box = previewBox();
         set(new HudPlacement(p.horizontal(), p.vertical(), p.scale() + amount)
-                .at(box.x(), box.y(), width, height, target.width, targetHeight()));
+                .at(box.x(), box.y(), width, placementHeight(), target.width, targetHeight()));
+    }
+    private int placementHeight() { return target == Target.BOOK ? height + HudPlacement.BOTTOM - 1 : height; }
+    private int toolbarTop() { return target == Target.BOOK ? 0 : height - 69; }
+    private void moveToolbar(int delta) {
+        for (var widget : children()) if (widget instanceof Button b) b.setY(b.getY() + delta);
     }
     private int targetHeight() { return target == Target.RANK ? RankHud.height(teamPreview) : target.height; }
     private String targetLabel() { return "대상: " + switch (target) {
         case BOUNTY -> "현상금"; case RANK -> "순위표"; case TIMER -> "타이머"; case BOOK -> "도감책";
     }; }
-    private void select(Target value) { target = value; targetButton.setMessage(Component.literal(targetLabel())); }
+    private void select(Target value) {
+        int old = toolbarTop();
+        target = value;
+        moveToolbar(toolbarTop() - old);
+        targetButton.setMessage(Component.literal(targetLabel()));
+    }
 
     HudPlacement.Box previewBox() { return switch (target) {
         case BOUNTY -> bountyBox(); case RANK -> rankBox(); case TIMER -> timerBox(); case BOOK -> bookBox();
@@ -104,8 +115,9 @@ final class HudEditorScreen extends Screen {
     @Override public void extractRenderState(GuiGraphicsExtractor g) {
         var box = previewBox();
         if (snapping) {
-            int cx = width / 2, cy = (height - HudPlacement.BOTTOM + HudPlacement.EDGE) / 2;
-            g.fill(cx, HudPlacement.EDGE, cx + 1, height - HudPlacement.BOTTOM, 0x99F1CD76);
+            int bottom = target == Target.BOOK ? height - 1 : height - HudPlacement.BOTTOM;
+            int cx = width / 2, cy = (bottom + HudPlacement.EDGE) / 2;
+            g.fill(cx, HudPlacement.EDGE, cx + 1, bottom, 0x99F1CD76);
             g.fill(HudPlacement.EDGE, cy, width - HudPlacement.EDGE, cy + 1, 0x99F1CD76);
         }
         BountyHud.drawPreview(minecraft, g, bountyBox());
@@ -118,17 +130,21 @@ final class HudEditorScreen extends Screen {
         g.fill(box.right() - HANDLE, box.bottom() - HANDLE, box.right(), box.bottom(), GOLD);
         g.fill(box.right() - 7, box.bottom() - 3, box.right() - 2, box.bottom() - 2, 0xFF68491D);
         g.fill(box.right() - 3, box.bottom() - 7, box.right() - 2, box.bottom() - 2, 0xFF68491D);
-        g.fill(0, height - 64, width, height, 0xEE161916);
+        int toolbar = toolbarTop();
+        g.fill(0, toolbar + 5, width, toolbar + 69, 0xEE161916);
         String label = saveError ? "저장에 실패했습니다." : "드래그 이동 · Alt 자유 이동";
-        g.text(font, label, 8, height - 62, GOLD, true);
-        g.text(font, Math.round(box.scale() * 100) + "%", 118, height - 23, 0xFFF4F1E8, true);
+        g.text(font, label, 8, toolbar + 7, GOLD, true);
+        g.text(font, Math.round(box.scale() * 100) + "%", 118, toolbar + 46, 0xFFF4F1E8, true);
         super.extractRenderState(g);
     }
 
     @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (event.isLeftMouse()) {
-            if (event.y() >= height - 69 && event.x() >= width - 76)
-                return super.mouseClicked(event, doubleClick);
+            if (event.y() >= toolbarTop() && event.y() < toolbarTop() + 69) {
+                if (super.mouseClicked(event, doubleClick)) return true;
+                // The book may sit below the normal toolbar; permit direct selection there.
+                if (!bookBox().contains(event.x(), event.y())) return false;
+            }
             boolean onBounty = bountyBox().contains(event.x(), event.y());
             boolean onRank = rankBox().contains(event.x(), event.y());
             if (!previewBox().contains(event.x(), event.y())) {
@@ -158,13 +174,13 @@ final class HudEditorScreen extends Screen {
             int baseHeight = targetHeight();
             double change = (movedX * target.width + movedY * baseHeight)
                     / (target.width * target.width + baseHeight * baseHeight);
-            set(new HudPlacement(0, 0, grabbed.scale() + change).at(grabbed.x(), grabbed.y(), width, height,
+            set(new HudPlacement(0, 0, grabbed.scale() + change).at(grabbed.x(), grabbed.y(), width, placementHeight(),
                     target.width, baseHeight));
         } else {
             var p = placement();
             set(snapping && !event.hasAltDown()
-                    ? p.snappedAt(grabbed.x() + movedX, grabbed.y() + movedY, width, height, target.width, targetHeight())
-                    : p.at(grabbed.x() + movedX, grabbed.y() + movedY, width, height, target.width, targetHeight()));
+                    ? p.snappedAt(grabbed.x() + movedX, grabbed.y() + movedY, width, placementHeight(), target.width, targetHeight())
+                    : p.at(grabbed.x() + movedX, grabbed.y() + movedY, width, placementHeight(), target.width, targetHeight()));
         }
         return true;
     }

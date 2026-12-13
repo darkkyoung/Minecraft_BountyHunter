@@ -58,6 +58,13 @@ public final class GuideClientProbe {
             double clickSx = context.computeOnClient(c -> c.getWindow().getScreenWidth() / (double) guiW);
             double clickSy = context.computeOnClient(c -> c.getWindow().getScreenHeight() / (double) guiH);
             var guideScreen = context.computeOnClient(c -> (GuideScreen) c.gui.screen());
+            context.runOnClient(client -> {
+                var nativeOrder = net.minecraft.world.item.CreativeModeTabs.searchTab().getDisplayItems().stream()
+                        .map(stack -> BuiltInRegistries.ITEM.getKey(stack.getItem()).toString()).distinct()
+                        .filter(guideScreen.visibleIds()::contains).limit(12).toList();
+                check(nativeOrder.size() == 12 && guideScreen.visibleIds().subList(0, 12).equals(nativeOrder),
+                        "Guide must follow vanilla creative search order");
+            });
             int scrollX = guideScreen.scrollbarX() + 1, scrollY = guideScreen.scrollbarY();
             drag(context, clickSx, clickSy, scrollX, scrollY + 3, scrollX, scrollY + guideScreen.scrollbarHeight() - 4);
             check(context.computeOnClient(c -> guideScreen.firstVisibleRow()) > 10, "Thin scrollbar could not be dragged");
@@ -98,6 +105,14 @@ public final class GuideClientProbe {
             var rankAfter = context.computeOnClient(c -> ((HudEditorScreen) c.gui.screen()).rankBox());
             check(rankAfter.x() > rankBefore.x() + 10 && rankAfter.scale() < rankBefore.scale(),
                     "Rank HUD did not move and resize independently");
+            context.clickScreenButton("대상: 순위표");
+            context.clickScreenButton("대상: 타이머");
+            var book = context.computeOnClient(c -> ((HudEditorScreen)c.gui.screen()).previewBox());
+            drag(context, sx, sy, book.x()+3, book.y()+3, book.x()+3, book.y()-35);
+            book = context.computeOnClient(c -> ((HudEditorScreen)c.gui.screen()).previewBox());
+            drag(context, sx, sy, book.x()+3, book.y()+3, book.x()+10, h-3);
+            var movedBook = context.computeOnClient(c -> ((HudEditorScreen)c.gui.screen()).previewBox());
+            check(movedBook.bottom() >= h-3, "Book cannot reach actual hotbar level");
             context.takeScreenshot("bountyhunter-hud-editor-dragged");
             context.clickScreenButton("저장");
             context.waitForScreen(GuideScreen.class);
@@ -147,8 +162,26 @@ public final class GuideClientProbe {
     public static void openShop(ClientGameTestContext context) {
         context.getInput().pressKey(InputConstants.KEY_B);
         context.waitForScreen(GuideScreen.class);
+        context.runOnClient(client -> {
+            var screen = (GuideScreen)client.gui.screen();
+            var expected = BountyClient.snapshot().slots().stream().map(v -> v.itemId()).toList();
+            check(screen.visibleIds().subList(0, expected.size()).equals(expected), "Active bounties must appear first");
+        });
         context.clickScreenButton("상점");
         context.waitForScreen(BountyShopScreen.class);
+    }
+
+    public static void openShopDirect(ClientGameTestContext context) {
+        context.getInput().pressKey(InputConstants.KEY_N);
+        context.waitForScreen(BountyShopScreen.class);
+    }
+
+    public static void verifyRefresh(ClientGameTestContext context, String oldId) {
+        context.runOnClient(client -> {
+            var animation = BountyClient.submission(1);
+            check(animation != null && animation.refresh() && animation.completed().itemId().equals(oldId),
+                    "Refresh should animate the old poster only");
+        });
     }
 
     public static void selectShopSlot(ClientGameTestContext context, int slot) {
@@ -159,7 +192,7 @@ public final class GuideClientProbe {
 
     public static void waitForReceipt(ClientGameTestContext context, String text) {
         context.waitFor(client -> BountyClient.receipt != null && BountyClient.receiptTicks > 0
-                && BountyClient.receipt.text().contains(text), 300);
+                && BountyClient.receipt.text().contains(text), 900);
     }
 
     public static void waitForCompass(ClientGameTestContext context) {

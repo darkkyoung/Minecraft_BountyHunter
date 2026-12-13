@@ -2,7 +2,7 @@
 
 마인크래프트 바닐라 야생 기반 멀티플레이어 현상금 수집 경쟁 모드.
 
-**26.4 Alpha 14 플레이테스트.** B로 황야 장부를 열고 경기 중 상점에서 목표를 선택하세요. 50 G로 한 칸을 교체하거나 200 G로 로드된 반경 1,000블록 안의 목표를 찾아 10초 동안 방향을 봅니다. 탐색 실패도 유료입니다. 엔더의 눈은 100 G이며 안전하게 이동한 경우에만 차감합니다. 팀 공용 잔액과 누적 순위는 별개입니다.
+**26.4 Alpha 15 검증 후보.** B는 도감, N은 상점입니다. 전체 도감은 현재 바운티를 우선하고 나머지는 바닐라 크리에이티브 순서입니다. 개인전 순위와 우승은 보유 골드, 팀전은 공용 잔액 기준입니다. 엔더의 눈은 최대 2,000블록 내 안전 이동 성공 시에만 100 G 차감합니다. 아래 Alpha 14 링크는 이전 공개판입니다.
 
 [개발 Release / BountyHunter-Setup.exe](https://github.com/darkkyoung/Minecraft_BountyHunter/releases) · [Windows 설치 및 업데이트 안내](launcher/README.md) · [자동 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/workflows/launcher.yml)
 
