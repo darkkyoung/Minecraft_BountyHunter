@@ -16,8 +16,8 @@ import java.util.random.RandomGenerator;
 
 /** Mutable aggregate confined to one server thread. Persist its immutable snapshot on world save. */
 public final class SessionBoards {
-    public static final int REFRESH_PRICE = 50, TRACK_PRICE = 100;
-    public enum Purchase { OK, INACTIVE, INSUFFICIENT, NO_ALTERNATIVES, STALE }
+    public static final int REFRESH_PRICE = 50, TRACK_PRICE = 200, EYE_PRICE = 100;
+    public enum Purchase { OK, INACTIVE, INSUFFICIENT, NO_ALTERNATIVES, NO_DESTINATION, STALE }
 
     private final Map<UUID, Integer> lastSubmission = new HashMap<>();
     private final Catalog baseCatalog;
@@ -117,22 +117,26 @@ public final class SessionBoards {
         return true;
     }
 
-    public Purchase refresh(UUID player, UUID match, Predicate<Catalog.Entry> allowed) {
+    public Purchase refresh(UUID player, UUID match, int slot, long generation, Predicate<Catalog.Entry> allowed) {
         if (!active(player, match)) return Purchase.INACTIVE;
-        if (state.balance(player).compareTo(BigInteger.valueOf(REFRESH_PRICE)) < 0) return Purchase.INSUFFICIENT;
         Board before = current(player);
+        if (slot < 0 || slot >= Board.SLOT_COUNT || before.slots().get(slot).generation() != generation) return Purchase.STALE;
+        if (state.balance(player).compareTo(BigInteger.valueOf(REFRESH_PRICE)) < 0) return Purchase.INSUFFICIENT;
         var excluded = new HashSet<String>();
-        before.slots().forEach(slot -> excluded.add(slot.entry().itemId()));
-        if (before.slots().stream().anyMatch(slot -> slot.generation() == Long.MAX_VALUE)
-                || catalog.entries().stream().filter(allowed).filter(e -> !excluded.contains(e.itemId())).limit(3).count() < 3)
+        before.slots().forEach(row -> excluded.add(row.entry().itemId()));
+        if (generation == Long.MAX_VALUE || catalog.entries().stream().filter(allowed).allMatch(e -> excluded.contains(e.itemId())))
             return Purchase.NO_ALTERNATIVES;
-        var slots = new ArrayList<Board.Slot>();
-        for (var old : before.slots()) {
-            var item = catalog.draw(excluded, random, allowed);
-            excluded.add(item.itemId());
-            slots.add(new Board.Slot(item, old.generation() + 1));
-        }
+        var slots = new ArrayList<>(before.slots());
+        slots.set(slot, new Board.Slot(catalog.draw(excluded, random, allowed), generation + 1));
         charge(player, REFRESH_PRICE, new Board(slots, before.score()));
+        return Purchase.OK;
+    }
+
+    public Purchase buyEye(UUID player, UUID match, java.util.function.BooleanSupplier teleport) {
+        if (!active(player, match)) return Purchase.INACTIVE;
+        if (state.balance(player).compareTo(BigInteger.valueOf(EYE_PRICE)) < 0) return Purchase.INSUFFICIENT;
+        if (!teleport.getAsBoolean()) return Purchase.NO_DESTINATION;
+        charge(player, EYE_PRICE, current(player));
         return Purchase.OK;
     }
 

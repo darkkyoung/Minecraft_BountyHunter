@@ -78,6 +78,17 @@ final class BountyHud {
         if (!mc.player.isSpectator()) drawShortcut(mc, graphics, bookBox(mc, HudPreferences.layout().book(),
                 graphics.guiWidth(), graphics.guiHeight(), false));
         TrackingCompass.label(mc, graphics);
+        if (BountyClient.receiptTicks > 0) {
+            var receipt = BountyClient.receipt;
+            int alpha = Math.min(255, BountyClient.receiptTicks * 30);
+            int accent = (alpha << 24) | (receipt.success() ? 0xFFDC84 : 0xFFA287);
+            int x = graphics.guiWidth() / 2, y = graphics.guiHeight() / 2;
+            String text = fit(mc.font, receipt.text(), graphics.guiWidth() - 30);
+            int half = mc.font.width(text) / 2;
+            graphics.fill(x - half - 9, y - 9, x + half + 9, y + 9, (alpha * 9 / 10 << 24) | 0x241711);
+            graphics.fill(x - half - 7, y + 8, x + half + 7, y + 9, accent);
+            graphics.text(mc.font, text, x - half, y - 4, accent, true);
+        }
         var board = layout(mc, graphics);
         if (board != null) {
             drawBoard(mc, graphics, board, BountyClient.snapshot(), false);
@@ -200,16 +211,19 @@ final class BountyHud {
     private static void drawPoster(Minecraft mc, GuiGraphicsExtractor g, int x, int y, View view, boolean success) {
         var tier = TierPalette.of(view.tier());
         g.blitSprite(GuiPipeline.TEXTURED, POSTER, x, y, 75, 27);
-        // Retain the parchment grain underneath the tier tint, not just a colored border.
-        g.fill(x + 1, y + 1, x + 74, y + 26, success ? 0xE744915E : (tier.light() & 0xFFFFFF) | 0xCA000000);
-        g.fill(x + 3, y + 5, x + 22, y + 24, success ? 0xFF225E43 : 0xBF352A22);
+        if (success) g.fill(x + 1, y + 1, x + 74, y + 26, 0xE744915E);
+        g.fill(x + 2, y + 3, x + 23, y + 24, success ? 0xFF225E43 : tier.ink());
+        g.fill(x + 4, y + 5, x + 21, y + 22, success ? GREEN : tier.light());
+        for (int dy = 0; dy < 17; dy += 4)
+            for (int dx = (dy / 4 % 2) * 3; dx < 16; dx += 6)
+                g.fill(x + 4 + dx, y + 5 + dy, x + 6 + dx, y + 6 + dy, 0x353F2A19);
         var item = BuiltInRegistries.ITEM.getValue(Identifier.parse(view.itemId()));
         var icon = item == null ? ItemStack.EMPTY : new ItemStack(item);
         if (!icon.isEmpty()) g.item(icon, x + 4, y + 6);
         String name = view.koreanName().isEmpty() && !icon.isEmpty() ? icon.getHoverName().getString() : view.koreanName();
-        g.text(mc.font, fit(mc.font, name, 47), x + 25, y + 7, success ? WHITE : tier.ink(), false);
+        g.text(mc.font, fit(mc.font, name, 47), x + 25, y + 5, success ? WHITE : INK, false);
         String requirement = success ? "✓ 완료" : "×" + view.quantity();
-        g.text(mc.font, requirement, x + 25, y + 15, success ? WHITE : tier.ink(), false);
+        g.text(mc.font, requirement, x + 25, y + 14, success ? WHITE : tier.ink(), false);
 
         // Each badge hangs over the edge of its card by roughly a quarter.
         g.fill(x + 62, y - 2, x + 75, y + 8, tier.ink());

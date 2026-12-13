@@ -315,6 +315,7 @@ public final class ClientBootGameTest implements FabricClientGameTest {
         properties.setProperty("server-ip", "127.0.0.1");
         properties.setProperty("gamemode", "survival");
         properties.setProperty("level-name", "team-hud-verification");
+        properties.setProperty("level-type", "minecraft:flat");
         try (var server = context.worldBuilder().createServer(properties)) {
             var path = Path.of(properties.getProperty("level-name"), BountyServer.MATCH_FILE);
             server.runOnServer(s -> MatchProbeGameTest.seedTeamMatch(path, profile.id(), profile.name()));
@@ -326,10 +327,10 @@ public final class ClientBootGameTest implements FabricClientGameTest {
                 var board = BountyClient.teamRankings();
                 check(board.ownTeam() == 0 && board.teams().stream().map(t -> t.id()).toList().equals(List.of(1, 0, 2)),
                         "Team totals did not arrive in score order");
-                check(board.teams().get(1).rank() == 2 && board.teams().get(1).score().equals(BigInteger.valueOf(400)),
+                check(board.teams().get(1).rank() == 2 && board.teams().get(1).score().equals(BigInteger.valueOf(600)),
                         "Local team rank or sum is wrong");
                 check(board.members().stream().map(BountyPackets.RankRow::name).toList().equals(List.of("RedScout", profile.name()))
-                                && board.members().stream().map(BountyPackets.RankRow::score).toList().equals(List.of(250L, 150L)),
+                                && board.members().stream().map(BountyPackets.RankRow::score).toList().equals(List.of(450L, 150L)),
                         "Team roster must show only our members with individual scores");
                 check(BountyClient.rankings().rows().isEmpty(), "Team HUD received a legacy personal scoreboard");
                 client.gui.hud.getChat().clearMessages(false);
@@ -338,7 +339,7 @@ public final class ClientBootGameTest implements FabricClientGameTest {
             check(stripe(shot, 0xFFA190, 55, false).from() < shot.getWidth() / 4,
                     "Highlighted team leaderboard did not render on the left");
             context.runOnClient(client -> client.player.connection.sendCommand("bountyhunter rank"));
-            context.waitFor(client -> chat.stream().anyMatch(line -> line.getString().contains("RedScout · 250 G")), 100);
+            context.waitFor(client -> chat.stream().anyMatch(line -> line.getString().contains("RedScout · 450 G")), 100);
 
             var snapshot = context.computeOnClient(client -> BountyClient.snapshot());
             var assigned = snapshot.slots().getFirst();
@@ -352,18 +353,22 @@ public final class ClientBootGameTest implements FabricClientGameTest {
             context.waitFor(client -> {
                 var board = BountyClient.teamRankings();
                 return board != null && board.teams().getFirst().id() == 0
-                        && board.teams().getFirst().score().equals(BigInteger.valueOf(400 + assigned.reward()))
+                        && board.teams().getFirst().score().equals(BigInteger.valueOf(600 + assigned.reward()))
                         && board.members().stream().anyMatch(row -> row.player().equals(profile.id())
                                 && row.score() == 150 + assigned.reward());
             }, 100);
-            int earned = 400 + (int) assigned.reward();
+            int earned = 600 + (int) assigned.reward();
             context.waitFor(client -> BountyClient.wallet() != null && BountyClient.wallet().shared()
                     && BountyClient.wallet().gold().equals(Integer.toString(earned)), 100);
             server.runCommand("execute at " + profile.name() + " run setblock ~2 ~ ~ minecraft:cobblestone");
             GuideClientProbe.openShop(context);
             GuideClientProbe.selectShopSlot(context, 1);
-            context.clickScreenButton("방향 추적 · 100 G");
-            context.waitFor(client -> BountyClient.wallet().gold().equals(Integer.toString(earned - 100)), 100);
+            context.getInput().setCursorPos(2, 2);
+            context.waitTicks(3);
+            capture(context, "bountyhunter-frontier-shop");
+            context.clickScreenButton("200 G");
+            context.clickScreenButton("확인 200 G");
+            context.waitFor(client -> BountyClient.wallet().gold().equals(Integer.toString(earned - 200)), 100);
             GuideClientProbe.waitForCompass(context);
             context.runOnClient(client -> {
                 client.gui.toastManager().clear();
@@ -376,20 +381,36 @@ public final class ClientBootGameTest implements FabricClientGameTest {
             context.runOnClient(client -> {
                 var slots = BountyClient.snapshot().slots();
                 var wallet = BountyClient.wallet();
-                ClientPlayNetworking.send(new BountyPackets.PurchaseRequest(wallet.match(), wallet.token(), 2, slots.get(2).generation()));
+                ClientPlayNetworking.send(new BountyPackets.PurchaseRequest(wallet.match(), wallet.token(), BountyPackets.PurchaseRequest.TRACK, 2, slots.get(2).generation()));
             });
-            context.waitFor(client -> chat.stream().anyMatch(line -> line.getString().contains("꽝 ·")), 140);
-            context.waitFor(client -> BountyClient.wallet().gold().equals(Integer.toString(earned - 200)), 100);
+            GuideClientProbe.waitForReceipt(context, "꽝");
+            check(chat.stream().noneMatch(line -> line.getString().contains("꽝 ·")), "Purchase leaked into chat");
+            context.waitFor(client -> BountyClient.wallet().gold().equals(Integer.toString(earned - 400)), 100);
             var previous = context.computeOnClient(client -> BountyClient.snapshot().slots());
             context.runOnClient(client -> {
                 var wallet = BountyClient.wallet();
-                var request = new BountyPackets.PurchaseRequest(wallet.match(), wallet.token(), BountyPackets.PurchaseRequest.REFRESH, 0);
+                var request = new BountyPackets.PurchaseRequest(wallet.match(), wallet.token(),
+                        BountyPackets.PurchaseRequest.REFRESH, 1, previous.get(1).generation());
                 ClientPlayNetworking.send(request);
                 ClientPlayNetworking.send(request);
             });
-            context.waitFor(client -> BountyClient.wallet().gold().equals(Integer.toString(earned - 250))
-                    && BountyClient.snapshot().slots().stream().noneMatch(slot -> previous.stream()
-                            .anyMatch(old -> old.itemId().equals(slot.itemId()))), 100);
+            GuideClientProbe.waitForReceipt(context, "교체 완료");
+            context.waitFor(client -> BountyClient.wallet().gold().equals(Integer.toString(earned - 450))
+                    && BountyClient.snapshot().slots().get(0).equals(previous.get(0))
+                    && BountyClient.snapshot().slots().get(2).equals(previous.get(2))
+                    && !BountyClient.snapshot().slots().get(1).itemId().equals(previous.get(1).itemId()), 100);
+            capture(context, "bountyhunter-refresh-receipt");
+            var origin = context.computeOnClient(client -> client.player.position());
+            GuideClientProbe.openShop(context);
+            context.clickScreenButton("100 G");
+            context.clickScreenButton("확인 100 G");
+            GuideClientProbe.waitForReceipt(context, "이동 완료");
+            context.waitFor(client -> BountyClient.wallet().gold().equals(Integer.toString(earned - 550))
+                    && client.player.position().distanceTo(origin) > 14, 100);
+            server.runOnServer(s -> {
+                var player = s.getPlayerList().getPlayers().getFirst();
+                check(player.level().noCollision(player, player.getBoundingBox()), "Eye landed inside a block");
+            });
             check(context.computeOnClient(client -> BountyClient.teamRankings().teams().getFirst().score().intValue()) == earned,
                     "Shared gold purchases must not reduce the team ranking score");
             server.runCommand("bountyhunter end");

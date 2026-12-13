@@ -16,6 +16,25 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 
 public final class BountyServerGameTest {
+    @GameTest public void compassRangeAndLanding(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var target = helper.absolutePos(new net.minecraft.core.BlockPos(2, 2, 2));
+        level.setBlockAndUpdate(target, net.minecraft.world.level.block.Blocks.BEACON.defaultBlockState());
+        for (int distance : new int[] {1000, 1001}) {
+            var search = new DirectionSearch(level, target.offset(distance, 0, 0), Items.BEACON);
+            int steps = 0;
+            while (!search.step() && ++steps < 500) {}
+            helper.assertTrue(steps < 500 && (distance == 1000 ? target.equals(search.result()) : search.result() == null),
+                    "Sphere boundary failed at " + distance);
+        }
+        var player = helper.makeMockServerPlayerInLevel();
+        helper.assertTrue(!SafeTravel.safe(player, target), "Occupied feet are unsafe");
+        level.setBlockAndUpdate(target, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        level.setBlockAndUpdate(target.below(), net.minecraft.world.level.block.Blocks.MAGMA_BLOCK.defaultBlockState());
+        helper.assertTrue(!SafeTravel.safe(player, target), "Magma is unsafe");
+        helper.succeed();
+    }
+
     @GameTest public void blazeRodFourToTwo(GameTestHelper helper) {
         var player = helper.makeMockServerPlayerInLevel();
         player.setGameMode(GameType.SURVIVAL);

@@ -2,11 +2,11 @@
 
 마인크래프트 바닐라 야생 기반 멀티플레이어 현상금 수집 경쟁 모드.
 
-**26.4 Alpha 13 플레이테스트.** 채팅 설정에서 도감 티어를 편집하고 제한 시간을 조절합니다. B 도감에서 검색 및 소비 기능을 사용할 수 있습니다. 50 G는 자신의 바운티 세 개 교체, 100 G는 현재 차원의 로드된 주변 96블록에서 바운티 하나를 추적합니다. 팀전 지갑은 공용이며, 순위는 누적 획득 골드 기준입니다.
+**26.4 Alpha 14 플레이테스트.** B로 황야 장부를 열고 경기 중 상점에서 목표를 선택하세요. 50 G로 한 칸을 교체하거나 200 G로 로드된 반경 1,000블록 안의 목표를 찾아 10초 동안 방향을 봅니다. 탐색 실패도 유료입니다. 엔더의 눈은 100 G이며 안전하게 이동한 경우에만 차감합니다. 팀 공용 잔액과 누적 순위는 별개입니다.
 
 [개발 Release / BountyHunter-Setup.exe](https://github.com/darkkyoung/Minecraft_BountyHunter/releases) · [Windows 설치 및 업데이트 안내](launcher/README.md) · [자동 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/workflows/launcher.yml)
 
-**Minecraft 26.4 dev 53 / alpha.13.** [개발판](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-53-022775d369ee) · [Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-53-022775d369ee/BountyHunter-Setup.exe) · [배포 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49134855987) · [추적 화면](docs/screens/tracking-compass-alpha13.webp). 기존 26.4 EXE에서 업데이트 조회 후 설치하면 됩니다. 전용 서버와 클라이언트를 함께 업데이트하세요.
+**이전 Minecraft 26.4 dev 53 / alpha.13.** [개발판](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-53-022775d369ee) · [Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-53-022775d369ee/BountyHunter-Setup.exe) · [배포 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49134855987) · [추적 화면](docs/screens/tracking-compass-alpha13.webp). 기존 26.4 EXE에서 업데이트 조회 후 설치하면 됩니다. 전용 서버와 클라이언트를 함께 업데이트하세요.
 
 **이전 Minecraft 26.4 dev 50 / alpha.12.** [개발판](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-50-fb4e356657e1) · [Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-50-fb4e356657e1/BountyHunter-Setup.exe) · [배포 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49129378262) · [팀전 HUD](docs/screens/team-rank-hud-alpha12.webp). 기존 26.4 EXE에서 업데이트 조회 후 설치하면 됩니다. 전용 서버와 클라이언트를 함께 업데이트하세요.
 
