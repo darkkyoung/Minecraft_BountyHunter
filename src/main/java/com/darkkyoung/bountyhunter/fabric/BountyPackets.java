@@ -16,6 +16,7 @@ public final class BountyPackets {
     public static void register() {
         PayloadTypeRegistry.serverboundPlay().register(Submit.TYPE, Submit.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Snapshot.TYPE, Snapshot.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(MenuUi.TYPE, MenuUi.CODEC);
     }
 
     public record Submit(UUID matchId, int slot, long generation, boolean offHand) implements CustomPacketPayload {
@@ -28,6 +29,14 @@ public final class BountyPackets {
                     buf.writeBoolean(packet.offHand());
                 }, buf -> new Submit(buf.readUUID(), buf.readUnsignedByte(), buf.readVarLong(), buf.readBoolean()));
         @Override public Type<Submit> type() { return TYPE; }
+    }
+
+    /** Sent before menu lines or the first countdown title. */
+    public record MenuUi(boolean closeChat) implements CustomPacketPayload {
+        public static final Type<MenuUi> TYPE = new Type<>(Identifier.fromNamespaceAndPath("bountyhunter", "menu_ui"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, MenuUi> CODEC = StreamCodec.of(
+                (buf, packet) -> buf.writeBoolean(packet.closeChat()), buf -> new MenuUi(buf.readBoolean()));
+        @Override public Type<MenuUi> type() { return TYPE; }
     }
 
     public record View(String itemId, String koreanName, String tier, int quantity, long reward, long generation) {}

@@ -40,6 +40,7 @@ public final class BountyServer {
         private SessionBoards session;
         private boolean legacy;
         private int countdownTicks;
+        private int countdownSeconds = 5;
         private MatchState persisted;
         private boolean faulted;
 
@@ -58,8 +59,14 @@ public final class BountyServer {
         ServerLifecycleEvents.AFTER_SAVE.register((server, flush, force) -> {
             if (force || !server.overworld().noSave()) save(server);
         });
+        ServerLifecycleEvents.SERVER_STOPPING.register(BountyServer::cancelCountdown);
         ServerLifecycleEvents.SERVER_STOPPED.register(SESSIONS::remove);
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+            restoreCountdownMode(handler.player);
+            if (countingDown(server)) cancelCountdown(server);
+        });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+            restoreCountdownMode(handler.player);
             sync(server, handler.player, -1);
             BountyMenu.show(server, handler.player);
         });
@@ -72,7 +79,8 @@ public final class BountyServer {
             var session = session(server);
             if (session != null && submit(session, player, packet, server.getTickCount())) {
                 sync(server, player, packet.slot());
-                player.swing(packet.offHand() ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND, true);
+                player.swing(packet.offHand() ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND,
+                        net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
                 String name = player.getGameProfile().name();
                 command(server, "execute as " + name + " at @s run playsound minecraft:entity.experience_orb.pickup master @s ~ ~ ~ 0.8 1.4");
                 command(server, "execute as " + name + " at @s run particle minecraft:happy_villager ~ ~1 ~ 0.25 0.25 0.25 0 8 normal @s");
@@ -127,7 +135,35 @@ public final class BountyServer {
         }
     }
 
-    private static final int COUNTDOWN_SECONDS = 5;
+    // The tag travels with vanilla player data; an interrupted countdown can be
+    // recovered on login even after a crash. Only tagged survival participants change mode.
+    private static final String COUNTDOWN_TAG = "bountyhunter.countdown_survival";
+    private static void restoreCountdownMode(ServerPlayer player) {
+        if (player.getTags().contains(COUNTDOWN_TAG)) {
+            if (player.gameMode.getGameModeForPlayer() == GameType.ADVENTURE)
+                player.setGameMode(GameType.SURVIVAL);
+            player.removeTag(COUNTDOWN_TAG);
+        }
+    }
+
+    static int countdownSeconds(MinecraftServer server) {
+        var world = SESSIONS.get(server);
+        return world == null ? 5 : world.countdownSeconds;
+    }
+    static boolean setCountdownSeconds(MinecraftServer server, int seconds) {
+        var world = SESSIONS.get(server);
+        if (world == null || world.faulted || countingDown(server)
+                || world.session.snapshot().stage() != Stage.WAITING
+                || (seconds != 3 && seconds != 5 && seconds != 10)) return false;
+        world.countdownSeconds = seconds;
+        return true;
+    }
+    private static void restoreCountdownPlayers(MinecraftServer server, SessionBoards session) {
+        for (var id : session.snapshot().participants().keySet()) {
+            var player = server.getPlayerList().getPlayer(id);
+            if (player != null) restoreCountdownMode(player);
+        }
+    }
 
     static boolean countingDown(MinecraftServer server) {
         var world = SESSIONS.get(server);
@@ -139,9 +175,20 @@ public final class BountyServer {
         var session = session(server);
         if (world == null || session == null || world.countdownTicks != 0 ||
                 session.snapshot().stage() != Stage.WAITING || session.snapshot().participants().isEmpty()
-                || !allReady(server, session)) return false;
-        world.countdownTicks = COUNTDOWN_SECONDS * 20;
-        countdownTitle(server, session, COUNTDOWN_SECONDS);
+                || !allReady(server, session, false)) return false;
+        world.countdownTicks = world.countdownSeconds * 20;
+        try {
+            for (var id : session.snapshot().participants().keySet()) {
+                var player = server.getPlayerList().getPlayer(id);
+                if (!player.addTag(COUNTDOWN_TAG)) throw new IllegalStateException("Could not mark countdown participant");
+                player.setGameMode(GameType.ADVENTURE);
+                BountyMenu.clearMenu(player, true);
+            }
+        } catch (RuntimeException failure) {
+            cancelCountdown(server);
+            return false;
+        }
+        countdownTitle(server, session, world.countdownSeconds);
         return true;
     }
 
@@ -149,6 +196,7 @@ public final class BountyServer {
         var world = SESSIONS.get(server);
         if (world == null || world.countdownTicks <= 0) return false;
         world.countdownTicks = 0;
+        restoreCountdownPlayers(server, world.session);
         for (var id : world.session.snapshot().participants().keySet()) {
             var player = server.getPlayerList().getPlayer(id);
             if (player != null) command(server, "title " + player.getGameProfile().name() + " clear");
@@ -156,10 +204,12 @@ public final class BountyServer {
         return true;
     }
 
-    private static boolean allReady(MinecraftServer server, SessionBoards session) {
+    private static boolean allReady(MinecraftServer server, SessionBoards session, boolean countdown) {
         return session.snapshot().participants().keySet().stream().allMatch(id -> {
             var player = server.getPlayerList().getPlayer(id);
-            return player != null && player.isAlive() && survival(player) && canPlay(player);
+            return player != null && player.isAlive() && canPlay(player) && (countdown
+                    ? player.getTags().contains(COUNTDOWN_TAG) && player.gameMode.getGameModeForPlayer() == GameType.ADVENTURE
+                    : survival(player));
         });
     }
 
@@ -167,20 +217,24 @@ public final class BountyServer {
         var world = SESSIONS.get(server);
         if (world == null || world.countdownTicks <= 0) return;
         var session = session(server);
-        if (session == null || session.snapshot().stage() != Stage.WAITING || !allReady(server, session)) {
+        if (session == null || session.snapshot().stage() != Stage.WAITING || !allReady(server, session, true)) {
             cancelCountdown(server);
             server.getPlayerList().getPlayers().forEach(p -> p.sendSystemMessage(Component.literal("[바운티 헌터] 참가 상태가 변경되어 시작을 취소했습니다.")));
             return;
         }
         int remaining = --world.countdownTicks;
         if (remaining == 0) {
-            if (!session.start(id -> eligible(session.catalog(), server.getPlayerList().getPlayer(id)))) return;
+            restoreCountdownPlayers(server, session);
+            try {
+                if (!session.start(id -> eligible(session.catalog(), server.getPlayerList().getPlayer(id)))) return;
+            } catch (RuntimeException failure) {
+                LoggerFactory.getLogger("bountyhunter").error("Game start failed", failure);
+                server.getPlayerList().getPlayers().forEach(p -> p.sendSystemMessage(Component.literal("[바운티 헌터] 게임 시작 실패 · /bountyhunter")));
+                return;
+            }
+            // No menu or chat announcement after closing the countdown screen.
             syncAll(server);
             countdownTitle(server, session, 0);
-            server.getPlayerList().getPlayers().forEach(p -> {
-                p.sendSystemMessage(Component.literal("[바운티 헌터] 경기 시작 · " + session.snapshot().participants().size() + "명"));
-                BountyMenu.show(server, p);
-            });
         } else if (remaining % 20 == 0) {
             countdownTitle(server, session, remaining / 20);
         }
@@ -188,7 +242,7 @@ public final class BountyServer {
 
     private static void countdownTitle(MinecraftServer server, SessionBoards session, int second) {
         // AllBlocks BlockRaceSetupManager: five gold numbers, ascending pling, green start.
-        float pitch = switch (second) { case 5 -> 0.65F; case 4 -> 0.78F; case 3 -> 0.93F; case 2 -> 1.10F; case 1 -> 1.30F; default -> 1.65F; };
+        float pitch = switch (second) { case 5 -> 0.65F; case 4 -> 0.78F; case 3 -> 0.93F; case 2 -> 1.10F; case 1 -> 1.30F; case 0 -> 1.65F; default -> 0.65F; };
         String title = second == 0 ? "시작!" : Integer.toString(second);
         String color = second == 0 ? "green" : "gold";
         for (var id : session.snapshot().participants().keySet()) {

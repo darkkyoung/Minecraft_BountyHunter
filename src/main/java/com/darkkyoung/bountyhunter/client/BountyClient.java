@@ -42,8 +42,14 @@ public final class BountyClient implements ClientModInitializer {
             if (packet.submittedSlot() >= 0 && packet.score() > previous) {
                 gain = packet.score() - previous;
                 flash = 12;
-                context.client().gameRenderer.itemInHandRenderer.itemUsed(pendingHand);
+                // Server echoes the native 26.4 interaction swing on confirmed success.
             }
+        });
+        ClientPlayNetworking.registerGlobalReceiver(com.darkkyoung.bountyhunter.fabric.BountyPackets.MenuUi.TYPE, (packet, context) -> {
+            var client = context.client();
+            client.gui.hud.getChat().clearMessages(false);
+            if (packet.closeChat() && client.gui.screen() instanceof net.minecraft.client.gui.screens.ChatScreen)
+                client.gui.setScreen(null);
         });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> reset());
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
