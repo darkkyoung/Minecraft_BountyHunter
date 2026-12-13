@@ -5,6 +5,8 @@ import java.io.IOException;
 import javax.imageio.ImageIO;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 
 public final class GuideClientProbe {
     private GuideClientProbe() {}
@@ -12,6 +14,15 @@ public final class GuideClientProbe {
     public static void verify(ClientGameTestContext context) {
         var original = context.computeOnClient(client -> HudPreferences.get());
         try {
+            context.runOnClient(client -> {
+                client.gui.toastManager().clear();
+                client.gui.hud.getChat().clearMessages(false);
+                for (var entry : GuideCatalog.ENTRIES) {
+                    var id = Identifier.parse(entry.id());
+                    check(BuiltInRegistries.ITEM.containsKey(id), "Missing 26.4 item icon: " + id);
+                }
+            });
+            context.waitTicks(2);
             var bookShot = context.takeScreenshot("bountyhunter-book-hotbar");
             var image = ImageIO.read(bookShot.toFile());
             boolean found = false;
@@ -23,6 +34,8 @@ public final class GuideClientProbe {
             context.getInput().pressKey(InputConstants.KEY_B);
             context.waitForScreen(GuideScreen.class);
             context.clickScreenButton("A");
+            context.getInput().setCursorPos(2, 2);
+            context.waitTicks(2);
             context.takeScreenshot("bountyhunter-field-guide-a");
             context.clickScreenButton("편집");
             context.waitForScreen(HudEditorScreen.class);
