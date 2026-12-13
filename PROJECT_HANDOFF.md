@@ -5,6 +5,8 @@
 - 서버와 클라이언트를 함께 업데이트한다. 구매 패킷 purchase_v2는 상품과 슬롯을 구분하며 기존 지갑 및 매치 저장 v3를 유지한다. 대체 후보나 안전한 도착지가 없으면 무료다. 나침반은 탐색 실패 시에도 과금한다.
 - 다음 검증은 여러 PC의 동시 구매와 장거리 추적 시 서버 틱 지연 측정이다.
 
+- [dev 57 / Alpha 14](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-57-a49c13707b1d) · [PR #15](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/15) · [PR 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49139870320) · [배포 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49140348669) · 소스 `a49c13707b1d07157d941a950c6172b6fab80436`
+
 ## 2026-12-14 — 26.4 Alpha 13 도감·소비·추적
 
 - 매치 저장 v3는 플레이어별 소비 장부를 보존하며 v1/v2의 초기 소비는 0이다. Alpha 13 이상 양쪽에서 지갑·편집·추적을 사용한다. 추적은 현재 차원의 로드된 96블록 반경 내 블록·대표 광석·드롭·내용물이 이미 정해진 보관함이며 실패해도 비용은 환불하지 않는다.

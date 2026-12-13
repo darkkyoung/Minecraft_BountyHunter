@@ -6,6 +6,12 @@
 
 [개발 Release / BountyHunter-Setup.exe](https://github.com/darkkyoung/Minecraft_BountyHunter/releases) · [Windows 설치 및 업데이트 안내](launcher/README.md) · [자동 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/workflows/launcher.yml)
 
+**Minecraft 26.4** · [dev 57 / Alpha 14](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-57-a49c13707b1d) · [Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-57-a49c13707b1d/BountyHunter-Setup.exe) · [배포 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49140348669)
+
+기존 26.4 런처에서 업데이트를 조회하고 서버와 클라이언트를 함께 업데이트하세요.
+
+실제 Fabric 테스트 화면 · [도감](docs/screens/frontier-guide-alpha14.webp) · [상점](docs/screens/frontier-shop-alpha14.webp) · [나침반](docs/screens/frontier-compass-alpha14.webp) · [교체 결과](docs/screens/frontier-refresh-alpha14.webp)
+
 **이전 Minecraft 26.4 dev 53 / alpha.13.** [개발판](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-53-022775d369ee) · [Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-53-022775d369ee/BountyHunter-Setup.exe) · [배포 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49134855987) · [추적 화면](docs/screens/tracking-compass-alpha13.webp). 기존 26.4 EXE에서 업데이트 조회 후 설치하면 됩니다. 전용 서버와 클라이언트를 함께 업데이트하세요.
 
 **이전 Minecraft 26.4 dev 50 / alpha.12.** [개발판](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-50-fb4e356657e1) · [Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-50-fb4e356657e1/BountyHunter-Setup.exe) · [배포 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49129378262) · [팀전 HUD](docs/screens/team-rank-hud-alpha12.webp). 기존 26.4 EXE에서 업데이트 조회 후 설치하면 됩니다. 전용 서버와 클라이언트를 함께 업데이트하세요.

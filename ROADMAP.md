@@ -4,6 +4,8 @@
 
 - 서부극 도감과 상점, 선택 교체, 나침반 및 안전 이동을 검증한다. 다음 확인 대상은 다인 환경에서 팀원이 동시에 구매할 때의 표시와 탐색 지연이다.
 
+- [dev 57 / Alpha 14](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-57-a49c13707b1d) · [PR #15](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/15) · [PR 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49139870320) · [배포 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49140348669) · 소스 `a49c13707b1d07157d941a950c6172b6fab80436`
+
 ## 2026-12-14 — 26.4 Alpha 13 도감·소비·추적
 
 - 팀 공용 지갑과 획득 순위 분리, 50 G 새로고침과 100 G 추적, 검색 가능한 티어 편집 도감 및 타이머 HUD를 검증하고 공개한다.

@@ -5,6 +5,11 @@
 - AI로 생성한 황야 장부와 잡화점 텍스처를 적용했다. 티어색은 수배지의 아이콘 뒤에만 깔고 테두리를 두껍게 했다. 상점은 가격 클릭 후 한 번 더 확인하며 결과는 중앙 자막과 효과음으로 표시한다.
 - Java 25 로컬 컴파일과 핵심 단위 테스트 19개 통과. 서버·클라이언트 및 Windows 결과는 Actions에서 별도 확인한다.
 
+- [PR #15](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/15) · [PR 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49139870320) · [배포 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49140348669) · [dev 57 / Alpha 14](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-57-a49c13707b1d) · 배포 SHA `a49c13707b1d07157d941a950c6172b6fab80436`
+- 전용 서버에서 1,000블록 포함·1,001블록 제외, 실제 Fabric 클라이언트에서 목표 선택과 구매 확인·공용 잔액·중복 교체 차단·이동·나침반 표시·꽝을 확인했다. Windows 런처와 공개 업데이트 검사를 통과했다. 사용자 PC에서의 효과음 청취와 여러 독립 클라이언트 동시 플레이는 별도다.
+- JAR SHA-256 `eca03a67c0acc23d3bbf576f4da47fff1ac7b51608abd9acae6eae4c0e2fff79` · EXE SHA-256 `640f0952e640e2c37cf76f5fed550c88e980a753f3869dc65b0ffbf10aa53695`
+- [도감](docs/screens/frontier-guide-alpha14.webp) · [상점](docs/screens/frontier-shop-alpha14.webp) · [나침반](docs/screens/frontier-compass-alpha14.webp) · [교체 결과](docs/screens/frontier-refresh-alpha14.webp)
+
 ## 2026-12-14 — 26.4 Alpha 13 도감·소비·추적
 
 - 도감 기반 티어 편집·검색·활성 카드 색 강조, 채팅 설정의 인라인 타이머, 패턴 수배지, 도감 책 슬롯 및 독립 타이머 편집을 추가했다. 개인·공용 팀 잔액을 순위와 분리하고 50 G 목록 교체, 100 G 3D 나침반 추적을 구현했다. 세대·구매 토큰·운영 권한은 서버에서 검증한다.

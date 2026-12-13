@@ -9,3 +9,8 @@
 생성 프롬프트:
 
 > Use case: stylized-concept. Asset type: a single tiny decorative game GUI sprite for a Minecraft-style bounty catalog header. Centered isolated antique gold-stamped dark chestnut field journal, bound with a narrow rust red strap and one subdued golden coin seal. Orthographic front three-quarter, coarse crisp 16-bit pixel art, simple bold silhouette readable at 24 pixels, dark umber outlines, flat colors, limited palette. Subject occupies most of frame with padding all around. Transparent background, no shadow outside the silhouette, no text, no numbers, no interface, no additional objects.
+
+
+Alpha 14 Fabric 테스트 서버에 접속한 클라이언트의 실제 화면이다. 대기 중에는 상점이 비활성화된다.
+
+[도감](screens/frontier-guide-alpha14.webp) · [상점](screens/frontier-shop-alpha14.webp) · [나침반](screens/frontier-compass-alpha14.webp) · [교체 결과](screens/frontier-refresh-alpha14.webp)
