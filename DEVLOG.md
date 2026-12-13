@@ -3,6 +3,8 @@
 ## 2026-12-14 — 26.4 Alpha 12 팀 순위 HUD
 - 팀전 HUD에 서버가 합산한 전체 팀 순위와 우리 팀 배지를 배치하고, 아래에 우리 팀원 얼굴·이름·개인 점수를 표시한다. 동점은 같은 순위를 받으며 합계 계산과 승패 규칙은 그대로다. 기존 개인전 HUD와 이전 클라이언트의 개인 순위 폴백을 유지한다.
 - 한 화면에 최대 5명(본인 포함), 나머지는 /bountyhunter rank로 페이지 조회한다. 실제 Fabric 클라이언트의 렌더링 및 제출 후 순위 역전 검증을 추가했다.
+- [PR #13](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/13) · [PR CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49128990200) · [main CI/공개 Windows 업데이트](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49129378262) · 배포 SHA `fb4e356657e16eb41630e11acef47e3d912cb3ca` · [개발판](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-50-fb4e356657e1).
+- 로컬 Java 25 컴파일 및 단위 테스트 18개, 전용 서버 GameTest·패키지 부트, 실제 Fabric 클라이언트의 팀 순위 렌더링·제출 후 역전·종료 초기화, Windows 런처와 기존 EXE 업데이트를 검증했다. 여러 독립 사용자 PC에서의 시야 확인은 별도다. JAR SHA-256 `a1b53b2b8744e6b3d3afb29598a4b18bbad9b2d35285757a3e6f81150fe86685`, EXE SHA-256 `dfee650876176b370d07029752e716368fc2a9c5c8741efd080d7bed3e041570`.
 
 
 ## 2026-12-14 — 26.4 Alpha 11 개발판 공개 (dev 48)

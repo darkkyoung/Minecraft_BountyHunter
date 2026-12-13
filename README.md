@@ -2,11 +2,13 @@
 
 마인크래프트 바닐라 야생 기반 멀티플레이어 현상금 수집 경쟁 모드.
 
-**26.4 Alpha 11 플레이테스트.** 방장이나 관리자가 채팅에서 시간 프리셋·커스텀으로 설정한 뒤 시작합니다. 상단 수배지 3개와 왼쪽 개인 순위표를 표시합니다. B 도감의 **UI 편집**에서 두 패널을 따로 배치하고 크기를 조정할 수 있습니다.
+**26.4 Alpha 12 플레이테스트.** 방장이나 관리자가 채팅에서 설정한 뒤 시작합니다. 왼쪽 HUD는 개인전에서 개인 순위, 팀전에서 전체 팀 합계와 우리 팀 순위 및 팀원별 점수를 표시합니다. B 도감의 **UI 편집**에서 현상금과 순위표의 위치와 크기를 조절합니다.
 
 [개발 Release / BountyHunter-Setup.exe](https://github.com/darkkyoung/Minecraft_BountyHunter/releases) · [Windows 설치 및 업데이트 안내](launcher/README.md) · [자동 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/workflows/launcher.yml)
 
-**Minecraft 26.4 dev 48 / alpha.11.** [개발판](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-48-456f635e773d) · [Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-48-456f635e773d/BountyHunter-Setup.exe) · [배포 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49127183073) · [수배지와 순위](docs/screens/wanted-hud-alpha11.webp) · [B 도감](docs/screens/field-guide-alpha11.webp). 기존 26.4 EXE에서 업데이트 조회 후 설치하면 됩니다.
+**Minecraft 26.4 dev 50 / alpha.12.** [개발판](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-50-fb4e356657e1) · [Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-50-fb4e356657e1/BountyHunter-Setup.exe) · [배포 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49129378262) · [팀전 HUD](docs/screens/team-rank-hud-alpha12.webp). 기존 26.4 EXE에서 업데이트 조회 후 설치하면 됩니다. 전용 서버와 클라이언트를 함께 업데이트하세요.
+
+**이전 Minecraft 26.4 dev 48 / alpha.11.** [개발판](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-48-456f635e773d) · [Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-48-456f635e773d/BountyHunter-Setup.exe) · [배포 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49127183073) · [수배지와 순위](docs/screens/wanted-hud-alpha11.webp) · [B 도감](docs/screens/field-guide-alpha11.webp). 기존 26.4 EXE에서 업데이트 조회 후 설치하면 됩니다.
 
 **이전 Minecraft 26.4 dev 45 / alpha.10.** [Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-45-887694afb4fa/BountyHunter-Setup.exe) · [개발판](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-45-887694afb4fa) · [배포 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49123593800) · [Windows 실행 화면](docs/screens/bounty-trail-launcher-alpha10.webp). 새 배너와 전용 프로필 아이콘을 적용하려면 새 EXE를 받으세요. 기존 26.4 EXE에서도 모드 JAR 업데이트는 가능합니다.
 
