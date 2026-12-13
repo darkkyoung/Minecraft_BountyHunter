@@ -130,6 +130,15 @@ public final class GuideClientProbe {
         });
     }
 
+    public static void waitForFlight(ClientGameTestContext context) {
+        context.waitFor(client -> BountyClient.submission(0) != null
+                && BountyClient.submission(0).age() >= BountyClient.CONFIRM_HOLD + 3, 50);
+    }
+
+    public static void waitForAcceptanceDone(ClientGameTestContext context) {
+        context.waitFor(client -> BountyClient.submission(0) == null, 50);
+    }
+
     private static void drag(ClientGameTestContext context, double sx, double sy, int fromX, int fromY, int toX, int toY) {
         var input = context.getInput();
         input.setCursorPos(fromX * sx, fromY * sy);

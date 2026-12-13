@@ -165,7 +165,7 @@ public final class ClientBootGameTest implements FabricClientGameTest {
                         .setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item, held)));
                 context.waitFor(client -> client.player != null && client.player.getMainHandItem().is(item)
                         && client.player.getMainHandItem().getCount() == held, 100);
-                context.getInput().holdKeyFor(options -> options.keyUse, 8);
+                context.getInput().holdKeyFor(options -> options.keyUse, 2);
                 context.waitFor(client -> BountyClient.snapshot().score() == assigned.reward()
                         && client.player.getMainHandItem().getCount() == heldAfter, 100);
                 GuideClientProbe.verifyAcceptance(context, assigned.itemId());
@@ -178,6 +178,10 @@ public final class ClientBootGameTest implements FabricClientGameTest {
                 server.runOnServer(s -> check(s.getPlayerList().getPlayers().getFirst().getMainHandItem().getCount() == heldAfter,
                         "Exact submission count on dedicated server"));
                 context.runOnClient(client -> client.gui.toastManager().clear());
+                context.takeScreenshot("bountyhunter-submission-confirmed");
+                GuideClientProbe.waitForFlight(context);
+                context.takeScreenshot("bountyhunter-submission-paper-flight");
+                GuideClientProbe.waitForAcceptanceDone(context);
                 assertHudRendered(context, "bountyhunter-phase2-submission");
 
                 // 854x480 caps the effective GUI scale at two; resize the actual window first.

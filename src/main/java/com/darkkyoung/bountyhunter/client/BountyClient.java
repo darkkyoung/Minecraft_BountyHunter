@@ -27,7 +27,7 @@ public final class BountyClient implements ClientModInitializer {
     private static int flash;
     private static int insufficient;
     private static long gain;
-    static final int CONFIRM_HOLD = 6, CONFIRM_DURATION = 22;
+    static final int CONFIRM_HOLD = 9, CONFIRM_DURATION = 24;
     record SubmissionVisual(View completed, int age) {}
     private static final SubmissionVisual[] submitted = new SubmissionVisual[Board.SLOT_COUNT];
     private static Rankings rankings = Rankings.empty();

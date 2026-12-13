@@ -173,16 +173,23 @@ final class BountyHud {
         if (!icon.isEmpty()) g.item(icon, x + 4, y + 5);
         String name = view.koreanName().isEmpty() && !icon.isEmpty() ? icon.getHoverName().getString() : view.koreanName();
         var font = mc.font;
-        g.text(font, fit(font, name, 48), x + 24, y + 5, success ? WHITE : INK, false);
         var pose = g.pose();
         pose.pushMatrix();
         try {
+            pose.translate(x + 24, y + 6);
+            pose.scale(0.90f);
+            g.text(font, fit(font, name, 53), 0, 0, success ? WHITE : INK, false);
+        } finally { pose.popMatrix(); }
+        pose.pushMatrix();
+        try {
             pose.translate(x + 24, y + 17);
-            pose.scale(0.83f);
             String requirement = success ? "✓ 완료" : view.tier() + " ×" + view.quantity();
-            g.text(font, fit(font, requirement, 31), 0, 0, success ? WHITE : tier.ink(), false);
-            g.text(font, fit(font, String.format(Locale.ROOT, "%,d G", view.reward()), 28),
-                    32, 0, success ? WHITE : 0xFF4B3118, false);
+            String reward = String.format(Locale.ROOT, "%,d G", view.reward());
+            int rewardWidth = font.width(reward), lineWidth = font.width(requirement) + 3 + rewardWidth;
+            float scale = Math.min(0.83f, 47f / lineWidth);
+            pose.scale(scale);
+            g.text(font, requirement, 0, 0, success ? WHITE : tier.ink(), false);
+            g.text(font, reward, (int) (47f / scale) - rewardWidth, 0, success ? WHITE : 0xFF4B3118, false);
         } finally { pose.popMatrix(); }
     }
 
