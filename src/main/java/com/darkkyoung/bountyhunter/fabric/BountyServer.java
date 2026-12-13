@@ -62,8 +62,9 @@ public final class BountyServer {
         ServerLifecycleEvents.SERVER_STOPPING.register(BountyServer::cancelCountdown);
         ServerLifecycleEvents.SERVER_STOPPED.register(SESSIONS::remove);
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+            boolean participant = handler.player.getTags().contains(COUNTDOWN_TAG);
             restoreCountdownMode(handler.player);
-            if (countingDown(server)) cancelCountdown(server);
+            if (participant && countingDown(server)) cancelCountdown(server);
         });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             restoreCountdownMode(handler.player);

@@ -15,7 +15,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.GameType;
 
 public final class BountyClient implements ClientModInitializer {
@@ -24,7 +23,6 @@ public final class BountyClient implements ClientModInitializer {
     private static boolean consumedPress;
     private static int flash;
     private static int insufficient;
-    private static InteractionHand pendingHand = InteractionHand.MAIN_HAND;
     private static long gain;
     static long gain() { return gain; }
 
@@ -103,7 +101,6 @@ public final class BountyClient implements ClientModInitializer {
             insufficient = 25;
         } else {
             insufficient = 0;
-            pendingHand = offHand ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
             ClientPlayNetworking.send(new Submit(snapshot.matchId(), slot, target.generation(), offHand));
         }
         return true;

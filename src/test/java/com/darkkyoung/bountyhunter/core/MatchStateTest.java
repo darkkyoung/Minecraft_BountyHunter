@@ -35,6 +35,17 @@ final class MatchStateTest {
         return new Board.Submission(slot.entry().itemId(), slot.entry().quantity(), 0, slot.generation());
     }
 
+    @Test void participantMayLeaveOnlyBeforeStart() {
+        var match = create(catalog(10));
+        assertTrue(match.register(A, "Alpha"));
+        assertTrue(match.unregister(A));
+        assertFalse(match.unregister(A));
+        assertFalse(match.start());
+        assertTrue(match.register(A, "Alpha"));
+        assertTrue(match.start());
+        assertFalse(match.unregister(A));
+    }
+
     @Test void transitionsTiesRanksAndNewMatchRejectsRequestsFromOldMatch() {
         var match = create(catalog(10));
         var oldId = match.snapshot().matchId();

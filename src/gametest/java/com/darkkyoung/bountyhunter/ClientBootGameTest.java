@@ -90,12 +90,19 @@ public final class ClientBootGameTest implements FabricClientGameTest {
                 double guiScale = context.computeOnClient(client -> client.getWindow().getGuiScale());
                 check(Math.abs(vanillaFirst / guiScale - 13) <= 2 && vanillaSecond > vanillaFirst,
                         "Inactive game moved or reordered vanilla boss bars");
+                context.getInput().pressKey(options -> options.keyChat);
+                context.waitForScreen(ChatScreen.class);
                 server.runCommand("bountyhunter start");
-                server.runOnServer(s -> check(MatchProbeGameTest.snapshot(s).stage() == Stage.WAITING, "Countdown must not start the board immediately"));
+                server.runOnServer(s -> {
+                    check(MatchProbeGameTest.snapshot(s).stage() == Stage.WAITING, "Countdown must not start the board immediately");
+                    check(s.getPlayerList().getPlayers().getFirst().gameMode.getGameModeForPlayer() == GameType.ADVENTURE, "Countdown must use Adventure");
+                });
+                context.waitFor(client -> client.gui.screen() == null && client.gameMode.getPlayerMode() == GameType.ADVENTURE, 60);
                 context.waitTicks(20);
                 check(context.computeOnClient(client -> BountyClient.snapshot() == null), "Board appeared before countdown completed");
                 context.takeScreenshot("bountyhunter-five-second-countdown");
                 context.waitFor(client -> BountyClient.snapshot() != null, 240);
+                context.waitFor(client -> client.gameMode.getPlayerMode() == GameType.SURVIVAL && client.gui.screen() == null, 60);
                 initial = context.computeOnClient(client -> BountyClient.snapshot());
                 check(initial.slots().size() == 3 && initial.score() == 0, "Initial HUD state");
                 context.waitTicks(10);
@@ -281,14 +288,19 @@ public final class ClientBootGameTest implements FabricClientGameTest {
         context.runOnClient(client -> chat.clear());
         try (var world = context.worldBuilder().adjustSettings(settings -> settings.setAllowCommands(false)).create()) {
             world.getConnection().waitForChunksRender();
-            context.waitFor(client -> action(chat, "/bountyhunter join") != null, 160);
-            context.runOnClient(client -> MenuClick.perform(action(chat, "/bountyhunter join"), client));
+            context.waitFor(client -> action(chat, "/bountyhunter setup") != null, 160);
+            context.getInput().pressKey(options -> options.keyChat);
+            context.waitForScreen(ChatScreen.class);
+            context.runOnClient(client -> MenuClick.perform(action(chat, "/bountyhunter setup"), client));
+            context.waitFor(client -> action(chat, "/bountyhunter host countdown 5") != null, 120);
             context.waitFor(client -> action(chat, "/bountyhunter host start") != null, 120);
             context.runOnClient(client -> {
                 check(!available(client.player.connection, "start"), "Cheats should still be disabled");
                 MenuClick.perform(action(chat, "/bountyhunter host start"), client);
             });
-            context.waitFor(client -> BountyClient.snapshot() != null, 160);
+            context.waitFor(client -> client.gui.screen() == null && client.gameMode.getPlayerMode() == GameType.ADVENTURE, 60);
+            context.waitFor(client -> BountyClient.snapshot() != null && client.gameMode.getPlayerMode() == GameType.SURVIVAL, 160);
+            context.runOnClient(client -> client.player.connection.sendCommand("bountyhunter"));
             context.waitFor(client -> action(chat, "/bountyhunter host end") != null, 120);
             context.runOnClient(client -> MenuClick.perform(action(chat, "/bountyhunter host end"), client));
             context.waitFor(client -> action(chat, "/bountyhunter host reset") != null, 120);
