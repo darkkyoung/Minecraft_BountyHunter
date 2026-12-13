@@ -11,35 +11,108 @@ import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
-/** Only an already loaded landing with standing room and a walkable exit is a sale. */
+/** Bounded random travel: generate at most three destination chunks asynchronously. */
 final class SafeTravel {
+    static final int RADIUS = 2000, MIN_DISTANCE = 16;
     private SafeTravel() {}
 
-    static boolean move(ServerPlayer player) {
-        if (player.isPassenger() || player.isVehicle() || player.isSleeping() || player.isFallFlying()) return false;
-        var level = player.level();
-        var random = level.getRandom();
-        for (int i = 0; i < 80; i++) {
-            int dx = random.nextInt(193) - 96, dz = random.nextInt(193) - 96;
-            int r2 = dx * dx + dz * dz;
-            if (r2 < 16 * 16 || r2 > 96 * 96) continue;
-            int x = player.getBlockX() + dx, z = player.getBlockZ() + dz;
-            var chunk = level.getChunkSource().getChunkNow(x >> 4, z >> 4);
-            if (chunk == null || (x & 15) < 2 || (x & 15) > 13 || (z & 15) < 2 || (z & 15) > 13) continue;
-            boolean nether = level.dimension().equals(Level.NETHER);
-            int top = nether ? 124 : chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) + 1;
-            int bottom = nether ? Math.max(8, level.getMinY() + 1) : top;
-            for (int y = top; y >= bottom; y--) {
-                var pos = new BlockPos(x, y, z);
-                if (!safe(player, pos)) continue;
-                if (!player.teleportTo(level, x + 0.5, y, z + 0.5, Set.of(), player.getYRot(), player.getXRot(), false))
-                    return false;
-                player.setDeltaMovement(Vec3.ZERO);
-                player.resetFallDistance();
-                return true;
+    static boolean eligible(ServerPlayer player) {
+        return player.isAlive() && !player.isPassenger() && !player.isVehicle()
+                && !player.isSleeping() && !player.isFallFlying();
+    }
+
+    static final class Search {
+        private final ServerLevel level;
+        private final BlockPos origin;
+        private java.util.concurrent.CompletableFuture<?> pending;
+        private int x, z, attempts, age, pendingAge;
+        private BlockPos destination;
+        Search(ServerPlayer player) { level = player.level(); origin = player.blockPosition(); }
+        BlockPos destination() { return destination; }
+        boolean step(ServerPlayer player) {
+            if (player.level() != level || !eligible(player)) return true;
+            if (++age > 600) return true;
+            if (pending != null) {
+                if (!pending.isDone()) {
+                    if (++pendingAge < 180) return false;
+                    // Do not cancel the shared generation future.
+                    pending = null;
+                } else {
+                    if (!pending.isCompletedExceptionally() && !pending.isCancelled()) {
+                        destination = find(player, x, z, origin);
+                        if (destination != null) return true;
+                    }
+                    pending = null;
+                }
             }
+            var random = level.getRandom();
+            while (attempts < 3) {
+                boolean sampled = false;
+                for (int n = 0; n < 80; n++) {
+                    int dx = random.nextInt(RADIUS * 2 + 1) - RADIUS;
+                    int dz = random.nextInt(RADIUS * 2 + 1) - RADIUS;
+                    if (!within(dx, dz)) continue;
+                    x = origin.getX() + dx;
+                    z = origin.getZ() + dz;
+                    if (!interior(x, z) || !level.getWorldBorder().isWithinBounds(new BlockPos(x, origin.getY(), z))) continue;
+                    sampled = true;
+                    break;
+                }
+                if (!sampled) break;
+                attempts++;
+                if (level.getChunkSource().getChunkNow(x >> 4, z >> 4) != null) {
+                    destination = find(player, x, z, origin);
+                    if (destination != null) return true;
+                    continue;
+                }
+                pending = level.getChunkSource().getChunkFuture(x >> 4, z >> 4,
+                        net.minecraft.world.level.chunk.status.ChunkStatus.FULL, true);
+                pendingAge = 0;
+                return false;
+            }
+            // If the long-distance samples were water or unsafe, try nearby loaded land.
+            for (int i = 0; i < 80; i++) {
+                int dx = random.nextInt(193) - 96, dz = random.nextInt(193) - 96;
+                if (!within(dx, dz)) continue;
+                destination = find(player, origin.getX() + dx, origin.getZ() + dz, origin);
+                if (destination != null) return true;
+            }
+            return true;
         }
-        return false;
+    }
+
+    static boolean within(int dx, int dz) {
+        long distance = (long) dx * dx + (long) dz * dz;
+        return distance >= MIN_DISTANCE * MIN_DISTANCE && distance <= RADIUS * RADIUS;
+    }
+
+    private static boolean interior(int x, int z) {
+        return (x & 15) >= 2 && (x & 15) <= 13 && (z & 15) >= 2 && (z & 15) <= 13;
+    }
+
+    private static BlockPos find(ServerPlayer player, int x, int z, BlockPos origin) {
+        var level = player.level();
+        if (!interior(x, z)) return null;
+        var chunk = level.getChunkSource().getChunkNow(x >> 4, z >> 4);
+        if (chunk == null) return null;
+        boolean nether = level.dimension().equals(Level.NETHER);
+        int top = nether ? 124 : chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) + 1;
+        int bottom = nether ? Math.max(8, level.getMinY() + 1) : top;
+        for (int y = top; y >= bottom; y--) {
+            var pos = new BlockPos(x, y, z);
+            if (pos.distSqr(origin) <= (double) RADIUS * RADIUS && safe(player, pos)) return pos;
+        }
+        return null;
+    }
+
+    static boolean move(ServerPlayer player, BlockPos pos) {
+        if (pos == null || !eligible(player) || !safe(player, pos)) return false;
+        var level = player.level();
+        if (!player.teleportTo(level, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5,
+                Set.of(), player.getYRot(), player.getXRot(), false)) return false;
+        player.setDeltaMovement(Vec3.ZERO);
+        player.resetFallDistance();
+        return true;
     }
 
     static boolean safe(ServerPlayer player, BlockPos pos) {

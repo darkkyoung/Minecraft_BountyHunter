@@ -20,7 +20,7 @@ final class BountyShopScreen extends Screen {
     private final Offer[] offers = {
         new Offer(PurchaseRequest.TRACK, "나침반", SessionBoards.TRACK_PRICE, "선택 목표 방향을 10초간 표시", new ItemStack(Items.COMPASS)),
         new Offer(PurchaseRequest.REFRESH, "새로고침", SessionBoards.REFRESH_PRICE, "선택한 바운티 한 칸만 교체", ItemStack.EMPTY),
-        new Offer(PurchaseRequest.EYE, "엔더의 눈", SessionBoards.EYE_PRICE, "무작위 안전 지점으로 순간이동", new ItemStack(Items.ENDER_EYE))
+        new Offer(PurchaseRequest.EYE, "엔더의 눈", SessionBoards.EYE_PRICE, "2,000블록 내 안전 지점으로 이동", new ItemStack(Items.ENDER_EYE))
     };
     private final Screen parent;
     private final BountyPackets.Snapshot board = BountyClient.snapshot();
