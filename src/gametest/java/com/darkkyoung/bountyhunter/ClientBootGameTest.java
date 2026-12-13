@@ -118,14 +118,16 @@ public final class ClientBootGameTest implements FabricClientGameTest {
                 server.runCommand("bossbar remove bountyhunter:primary");
                 server.runCommand("bossbar remove bountyhunter:secondary");
 
-                // Non-target vanilla use must still emit its normal packet and consume the snowball.
+                // Pick a non-target projectile for this random catalog.
+                var projectile = List.of(Items.SNOWBALL, Items.EGG, Items.EXPERIENCE_BOTTLE, Items.SPLASH_POTION).stream()
+                        .filter(it -> initial.indexOf(BuiltInRegistries.ITEM.getKey(it).toString()) < 0).findFirst().orElseThrow();
                 server.runOnServer(s -> {
                     var player = s.getPlayerList().getPlayers().getFirst();
                     player.setGameMode(GameType.SURVIVAL);
-                    player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SNOWBALL, 3));
+                    player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(projectile, 3));
                 });
                 context.waitFor(client -> client.player != null
-                        && client.player.getMainHandItem().is(Items.SNOWBALL)
+                        && client.player.getMainHandItem().is(projectile)
                         && client.player.getMainHandItem().getCount() == 3, 100);
                 context.getInput().pressKey(options -> options.keyUse);
                 context.waitFor(client -> client.player != null && client.player.getMainHandItem().getCount() == 2, 100);

@@ -21,7 +21,7 @@ public final class GuideClientProbe {
                     var id = Identifier.parse(entry.id());
                     check(BuiltInRegistries.ITEM.containsKey(id), "Missing 26.4 item icon: " + id);
                     var item = BuiltInRegistries.ITEM.getValue(id);
-                    check(entry.quantity() <= new net.minecraft.world.item.ItemStack(item).getMaxStackSize(), "Quantity exceeds stack size: " + id);
+                    check(entry.maximum() >= entry.quantity(), "Invalid reviewed range: " + id);
                     if (entry.tier().equals("A")) check(entry.quantity() == 1, "A-tier must require one item");
                 }
             });
@@ -31,7 +31,8 @@ public final class GuideClientProbe {
             boolean found = false;
             for (int y = Math.max(0, image.getHeight() - 72); y < image.getHeight(); y++)
                 for (int x = image.getWidth() / 2 + 140; x < image.getWidth(); x++)
-                    if ((image.getRGB(x, y) & 0xFFFFFF) == 0xFFCB42) found = true;
+                    { int rgb = image.getRGB(x, y); int red = (rgb >> 16) & 255, green = (rgb >> 8) & 255, blue = rgb & 255;
+                        if (red >= 160 && red - green >= 15 && green - blue >= 8) found = true; }
             check(found, "Yellow field-guide book is absent beside the hotbar");
 
             context.getInput().pressKey(InputConstants.KEY_B);

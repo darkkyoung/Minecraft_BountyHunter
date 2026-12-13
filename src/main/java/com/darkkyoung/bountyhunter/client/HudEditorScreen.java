@@ -65,7 +65,7 @@ final class HudEditorScreen extends Screen {
         g.fill(box.right() - 7, box.bottom() - 3, box.right() - 2, box.bottom() - 2, 0xFF68491D);
         g.fill(box.right() - 3, box.bottom() - 7, box.right() - 2, box.bottom() - 2, 0xFF68491D);
         g.fill(0, height - 64, width, height, 0xEE161916);
-        String label = saveError ? "저장에 실패했습니다." : "드래그 이동 · 비율 고정 · 정렬/스냅";
+        String label = saveError ? "저장에 실패했습니다." : "드래그 이동 · 비율 고정 · Alt 자유 이동";
         g.text(font, label, 8, height - 62, GOLD, true);
         g.text(font, Math.round(box.scale() * 100) + "%", 118, height - 23, 0xFFF4F1E8, true);
         super.extractRenderState(g);
@@ -95,7 +95,7 @@ final class HudEditorScreen extends Screen {
                     / (HudPlacement.WIDTH * HudPlacement.WIDTH + HudPlacement.HEIGHT * HudPlacement.HEIGHT);
             draft = new HudPlacement(0, 0, grabbed.scale() + change).at(grabbed.x(), grabbed.y(), width, height);
         } else {
-            draft = snapping ? draft.snappedAt(grabbed.x() + movedX, grabbed.y() + movedY, width, height)
+            draft = snapping && !event.hasAltDown() ? draft.snappedAt(grabbed.x() + movedX, grabbed.y() + movedY, width, height)
                     : draft.at(grabbed.x() + movedX, grabbed.y() + movedY, width, height);
         }
         return true;

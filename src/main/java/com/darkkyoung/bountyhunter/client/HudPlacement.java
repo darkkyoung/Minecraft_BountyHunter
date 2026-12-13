@@ -4,7 +4,7 @@ record HudPlacement(double horizontal, double vertical, double scale) {
     static final int WIDTH = 234;
     static final int HEIGHT = 42;
     static final int EDGE = 7;
-    static final int BOTTOM = 45;
+    static final int BOTTOM = 65;
     static final double MIN_SCALE = 0.65;
     static final double MAX_SCALE = 1.6;
     static final HudPlacement DEFAULT = new HudPlacement(0.5, 0, 1);

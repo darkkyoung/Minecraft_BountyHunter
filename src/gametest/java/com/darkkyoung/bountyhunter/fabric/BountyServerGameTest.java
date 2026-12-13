@@ -16,9 +16,30 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 
 public final class BountyServerGameTest {
+    @GameTest public void blazeRodFourToTwo(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        var catalog = new com.darkkyoung.bountyhunter.core.Catalog(java.util.List.of(
+                new com.darkkyoung.bountyhunter.core.Catalog.Entry("minecraft:blaze_rod", "C", 2, 400, 1),
+                new com.darkkyoung.bountyhunter.core.Catalog.Entry("minecraft:dirt", "F", 1, 10, 1),
+                new com.darkkyoung.bountyhunter.core.Catalog.Entry("minecraft:sand", "F", 1, 10, 1),
+                new com.darkkyoung.bountyhunter.core.Catalog.Entry("minecraft:stick", "F", 1, 10, 1)));
+        var id = UUID.randomUUID();
+        var board = new Board(catalog.entries().subList(0, 3).stream().map(e -> new Board.Slot(e, 1)).toList(), 0);
+        var state = new MatchState(id, MatchState.Stage.RUNNING, java.util.Map.of(player.getUUID(), new MatchState.Participant("BlazeTester", board)));
+        var session = new SessionBoards(catalog, new Random(123), state);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BLAZE_ROD, 4));
+        var packet = new Submit(id, 0, 1, false);
+        helper.assertTrue(BountyServer.submit(session, player, packet, 40), "Blaze submission must succeed");
+        helper.assertTrue(player.getMainHandItem().getCount() == 2, "Four rods minus two equals two");
+        helper.assertTrue(session.current(player.getUUID()).score() == 400, "Exact reward once");
+        helper.assertTrue(!BountyServer.submit(session, player, packet, 60) && player.getMainHandItem().getCount() == 2, "Duplicate must not consume remaining rods");
+        helper.succeed();
+    }
+
     @GameTest public void twoMockPlayersThreeSlotsAndServerInventory(GameTestHelper helper) {
         var id = UUID.randomUUID();
-        var session = new SessionBoards(PlaytestCatalog.load(), new Random(41), MatchState.waiting(id));
+        var session = new SessionBoards(PlaytestCatalog.loadBulk(), new Random(41), MatchState.waiting(id));
         var a = helper.makeMockServerPlayerInLevel();
         var b = helper.makeMockServerPlayerInLevel();
         a.setGameMode(GameType.SURVIVAL);
