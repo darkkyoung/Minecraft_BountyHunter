@@ -6,7 +6,7 @@
 
 [개발 Release / BountyHunter-Setup.exe](https://github.com/darkkyoung/Minecraft_BountyHunter/releases) · [Windows 설치 및 업데이트 안내](launcher/README.md) · [자동 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/workflows/launcher.yml)
 
-**Minecraft 26.4 개발판 / 26.3·26.4 공용 런처:** [Windows EXE 받기](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-29-79c36bec4233/BountyHunter-Setup.exe) · [개발판](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-29-79c36bec4233) · [검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49106117996). 이미 26.4 지원 EXE를 받았다면 다시 내려받을 필요가 없습니다.
+**Minecraft 26.4 dev 32 / alpha.9:** [Windows EXE 받기](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-32-390e19dd8312/BountyHunter-Setup.exe) · [개발판](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-32-390e19dd8312) · [배포 및 Windows 업데이트 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49115230687). 기존 26.4 지원 EXE를 받은 경우 **업데이트 조회 → 업데이트 설치**로 적용하세요.
 
 **검증된 Phase 1 배포:** [Windows EXE 직접 받기](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.3-5-16888aa8f23f/BountyHunter-Setup.exe) · [dev 5 / alpha.2](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.3-5-16888aa8f23f) · [처음 받은 EXE로 업데이트한 Windows 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/46850765806). EXE SHA-256: `27948209eaafa8c8b7192de587a00303b616da0ff34d45837e0a53cbf92687bd`. 게임을 실행하면 `/bountyhunter version`이 모드·Minecraft·Loader의 로드된 버전을 표시합니다.
 
@@ -26,8 +26,8 @@
 
 - 26.4에서는 월드에 접속하면 채팅에 바운티 헌터 메뉴가 표시됩니다. 채팅을 열고 **[참가 등록]**을 누르거나 `/bountyhunter`로 메뉴를 다시 열 수 있습니다. 싱글플레이 월드 소유자는 바닐라 치트 설정을 바꾸지 않고 메뉴에서 경기를 운영할 수 있습니다.
 
-- 핫바 오른쪽 **B**로 도감을 엽니다. 바닐라 인벤토리처럼 회색 패널 안에 실제 아이템 아이콘과 티어별 보상 초안을 표시합니다. 아이콘을 가리키면 이름·보상·제출량을 봅니다. 우하단 **편집**에서 HUD를 드래그하고 모서리로 크기를 조절한 뒤 저장할 수 있습니다. [도감 머리말 장식](docs/FIELD_GUIDE_ART.md).
-- 경기 시작 명령은 5초 카운트다운을 실행합니다. 진행 중 현상금 3개는 화면 상단 중앙의 어두운 인벤토리형 패널 하나에 표시됩니다. 제작법 알림이 떠도 사라지지 않고, 화면이 좁아 겹칠 때만 잠깐 알림 아래로 이동합니다. 보스 체력바는 현상금 목록 아래에 표시됩니다.
+- 핫바 오른쪽 **B**로 도감을 엽니다. 바닐라 인벤토리처럼 회색 패널 안에 실제 아이템 아이콘과 티어별 보상 초안을 표시합니다. 아이콘을 가리키면 이름·보상·제출량을 봅니다. 우하단 **편집**에서 HUD를 드래그하고 모서리로 크기를 조절한 뒤 저장할 수 있습니다. [실제 B키 도감](docs/screens/field-guide-inventory.webp) · [도감 머리말 장식](docs/FIELD_GUIDE_ART.md).
+- 경기 시작 명령은 5초 카운트다운을 실행합니다. 진행 중 현상금 3개는 화면 상단 중앙의 어두운 인벤토리형 패널 하나에 표시됩니다. 제작법 알림이 떠도 사라지지 않고, 화면이 좁아 겹칠 때만 잠깐 알림 아래로 이동합니다. 보스 체력바는 현상금 목록 아래에 표시됩니다. [실제 HUD](docs/screens/bounty-hud-inventory.png).
 - 생존 모드에서만 제출할 수 있습니다. 주 손이 비어 있을 때만 보조 손으로 제출할 수 있어, 주 손의 비대상 아이템은 바닐라대로 사용됩니다. 우클릭을 누르고 있는 동안 한 번만 제출하며 대상 아이템은 동시에 설치·사용되지 않습니다. 수량이 부족하면 HUD에 안내합니다.
 - 테스트용 아이템 8종만 등장합니다. 새 경기는 32/64개 제출 및 F=10/E=30 G를 적용합니다. 나머지 후보의 수량과 티어·등장 정책은 검토 초안입니다. 진행 중이던 경기는 이전 카탈로그를 유지합니다.
 - 정상 저장·종료 후 같은 월드에 다시 접속하면 슬롯과 점수, 경기 상태를 다시 불러옵니다. 강제 종료 직전 진행의 복원은 보장하지 않습니다.

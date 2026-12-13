@@ -86,3 +86,5 @@
 - 경기 시작은 5초 서버 틱 카운트다운 이후에만 보드 활성화; 참가 등록 잠금, 준비 상태 변경 및 종료 명령에 의한 취소. 기존 인벤토리·월드 시간·게임 모드는 바꾸지 않는다. 재시작 시 카운트다운은 대기로 복귀한다.
 - 신규 경기의 활성 8종은 32/64개와 F=10/E=30 G 적용. 212개 도감은 수량 초안이며 생존·스택 크기·단계 제한 등 미승인 항목은 서버 추첨에 추가하지 않는다. 이전 경기의 저장 카탈로그는 별도 보존하고 새 경기부터 신규 카탈로그를 적용한다.
 - [PR #10](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/10)의 실제 클라이언트 검증에 HUD 테두리·배경과 도감 바탕·장부 스프라이트 검사를 추가했다. 사용자 PC에서는 밝은 지형 위 대비 및 작은 GUI 배율의 글자 가독성을 별도로 확인한다. 랜덤 제출량 범위는 미확정으로 이번 UI 변경에는 포함하지 않는다.
+
+- 배포 SHA `390e19dd8312388641d1e61668225b0dcafabd4b`, [26.4 dev 32 / alpha.9](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-32-390e19dd8312). [PR 검사](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49114854513)와 [main 공개 패키지·기존 Windows 런처 업데이트 검사](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49115230687) 통과. 실제 26.4 Fabric 캡처는 [HUD](docs/screens/bounty-hud-inventory.png)와 [B 도감](docs/screens/field-guide-inventory.webp) 참조.
