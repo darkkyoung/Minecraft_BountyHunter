@@ -1,5 +1,10 @@
 # Bounty Hunter — 개발 로드맵
 
+## 2026-12-13 — 26.4 Alpha 10 공개 (dev 45)
+
+- [Minecraft 26.4 dev 45 / alpha.10](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-45-887694afb4fa) 공개. 티어 카탈로그·경기 설정·팀 배정·제한 시간·추적 삽화·프로필 아이콘을 [검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49123593800)했다. 실제 PC 2인 팀전, 시간 초기화 ON 체감과 획득 밸런스는 Phase 4/5로 계속 확인한다.
+
+
 ## 2026-12-13 — Alpha 10 런처 및 공식 프로필 아이콘
 
 - 26.4 Alpha 10에 접속자 자동 참가, 팀과 경기 설정, 삽화 배너, 공식 런처의 전용 프로필 아이콘을 포함한다. 자동 검사 완료 및 공개 검증을 개발일지에 기록하고, 두 사용자 PC 멀티플레이와 밸런스 플레이테스트는 별도다.

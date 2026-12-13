@@ -12,7 +12,7 @@ BountyHunter-Setup.exe, Windows x64, self-contained .NET WPF. 공식 Minecraft L
 mod ID bountyhunter를 JAR 메타데이터로 식별한다. 새 설치는 mods/bountyhunter-managed.jar; 기존 단일 설치 파일의 안전한 이름을 유지한다. 다른 모드, saves/config, 공식 프로필, 인증 정보, 기존 BedDefense 관리 폴더를 변경하지 않는다. 같은 gameDir을 공유하는 동일 버전 프로필에도 적용된다. 서로 다른 지원 Minecraft 버전이 같은 gameDir을 사용하면 차단하고 전용 게임 폴더를 안내한다. 중복·비호환·실행 중·경로 이탈/정션·동시 설치 및 검증 실패는 적용 전에 차단한다.
 
 기존 모드 업데이트는 .bountyhunter-existing 상태/백업/잠금/저널에 한정한다. HTTPS allowlist, 길이/SHA-256, JAR ID/버전/의존성 검사 후 staging. 원자적 교체, 복구 저널, 재실행 시 미완료 복구 및 외부 파일 변경 감지. 실패한 다운로드와 업데이트는 기존 JAR을 보존한다. 기존 환경 의존성을 자동 업그레이드하지 않는다.
-독립 설치 시 전용 instances/BountyHunter_<MC>, 별도 버전/프로필 및 소유 범위. 사용자 기존 게임 파일 이동·삭제 금지.
+독립 설치 시 전용 instances/BountyHunter_<MC>, 별도 버전/프로필 및 소유 범위. 사용자 기존 게임 파일 이동·삭제 금지. Alpha 10부터 전용 프로필만 기존 기본 Emerald 표시를 내장 장부 PNG로 이관한다. 일반·Microsoft Store 프로필 JSON을 같은 백업/복구 절차로 처리한다. 기타 기존 Fabric 프로필과 사용자가 고른 다른 전용 프로필 아이콘은 그대로 둔다.
 
 ## 배포
 

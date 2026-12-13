@@ -6,7 +6,9 @@
 
 [개발 Release / BountyHunter-Setup.exe](https://github.com/darkkyoung/Minecraft_BountyHunter/releases) · [Windows 설치 및 업데이트 안내](launcher/README.md) · [자동 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/workflows/launcher.yml)
 
-**Minecraft 26.4 dev 32 / alpha.9:** [Windows EXE 받기](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-32-390e19dd8312/BountyHunter-Setup.exe) · [개발판](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-32-390e19dd8312) · [배포 및 Windows 업데이트 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49115230687). 기존 26.4 지원 EXE를 받은 경우 **업데이트 조회 → 업데이트 설치**로 적용하세요.
+**Minecraft 26.4 dev 45 / alpha.10.** [Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-45-887694afb4fa/BountyHunter-Setup.exe) · [개발판](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-45-887694afb4fa) · [배포 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49123593800) · [Windows 실행 화면](docs/screens/bounty-trail-launcher-alpha10.webp). 새 배너와 전용 프로필 아이콘을 적용하려면 새 EXE를 받으세요. 기존 26.4 EXE에서도 모드 JAR 업데이트는 가능합니다.
+
+**이전 Minecraft 26.4 dev 32 / alpha.9:** [Windows EXE 받기](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-32-390e19dd8312/BountyHunter-Setup.exe) · [개발판](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-32-390e19dd8312) · [배포 및 Windows 업데이트 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49115230687). 기존 26.4 지원 EXE를 받은 경우 **업데이트 조회 → 업데이트 설치**로 적용하세요.
 
 **검증된 Phase 1 배포:** [Windows EXE 직접 받기](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.3-5-16888aa8f23f/BountyHunter-Setup.exe) · [dev 5 / alpha.2](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.3-5-16888aa8f23f) · [처음 받은 EXE로 업데이트한 Windows 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/46850765806). EXE SHA-256: `27948209eaafa8c8b7192de587a00303b616da0ff34d45837e0a53cbf92687bd`. 게임을 실행하면 `/bountyhunter version`이 모드·Minecraft·Loader의 로드된 버전을 표시합니다.
 

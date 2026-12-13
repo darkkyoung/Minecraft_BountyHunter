@@ -1,5 +1,12 @@
 # 개발일지
 
+## 2026-12-13 — 26.4 Alpha 10 공개 (dev 45)
+
+- [PR #11](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/11) · [PR CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49123249129) · 배포 SHA `887694afb4fa1129f0092968d9055a513a2312fe` · [main 배포와 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49123593800) · [dev 45 / alpha.10](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-45-887694afb4fa).
+- 서버 GameTest 4개, JAR 재현성·패키지 부트, 실제 Fabric 클라이언트, Windows Core 134개 확인과 WPF 라이트/다크 22개 레이아웃, 공개 EXE 검증과 기존 공개 EXE 업그레이드 통과. [Windows 실행 화면](docs/screens/bounty-trail-launcher-alpha10.webp). [JAR](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-45-887694afb4fa/bountyhunter-0.1.0-alpha.10%2B26.4.jar) SHA-256 `7ef3a9375f6a4d3df92d3a684b484a8cb02f592fc06d17dd823acca059fed223`, [EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-45-887694afb4fa/BountyHunter-Setup.exe) SHA-256 `773f2822417d9f96c1edcae0537e4c41078f00d6c80bcc281388b60e9d806ba0`.
+- 실제 로그인된 공식 런처 아이콘 표시, 독립 사용자 PC 2대에서 팀전 및 장시간 획득 밸런스는 자동 CI와 별개다.
+
+
 ## 2026-12-13 — Alpha 10 런처 및 공식 프로필 아이콘
 
 - AI 삽화의 새 Windows 배너를 1440×288으로 최적화하고, 제목과 안내는 WPF 텍스트로 렌더링한다. 전용 프로필 기본 에메랄드만 장부 PNG로 이관하고 기존 Fabric 프로필과 사용자 지정 아이콘은 그대로 둔다. 26.4 명령 등록은 Brigadier 문자열 대신 Minecraft의 직렬화 가능한 StringArgument를 사용해 서버·클라이언트가 같은 명령 트리를 읽도록 수정했다. [PR #11](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/11)에서 검증 후 공개한다.
