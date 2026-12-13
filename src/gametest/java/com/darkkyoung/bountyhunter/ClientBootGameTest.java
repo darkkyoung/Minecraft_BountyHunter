@@ -1,6 +1,8 @@
 package com.darkkyoung.bountyhunter;
 
 import com.darkkyoung.bountyhunter.client.BountyClient;
+import com.mojang.authlib.GameProfile;
+import java.math.BigInteger;
 import com.darkkyoung.bountyhunter.client.GuideClientProbe;
 import com.darkkyoung.bountyhunter.core.MatchState.Stage;
 import com.darkkyoung.bountyhunter.fabric.BountyServer;
@@ -55,6 +57,7 @@ public final class ClientBootGameTest implements FabricClientGameTest {
         properties.setProperty("server-ip", "127.0.0.1");
         properties.setProperty("gamemode", "survival");
         properties.setProperty("level-name", "phase3-bounty-verification");
+        GameProfile profile;
         BountyPackets.Snapshot initial;
         BountyPackets.Snapshot completed;
         int heldAfter;
@@ -62,6 +65,7 @@ public final class ClientBootGameTest implements FabricClientGameTest {
             try (var connection = server.connect()) {
                 connection.waitForChunksRender();
                 context.waitFor(client -> client.player != null && available(client.player.connection, "join"), 200);
+                profile = context.computeOnClient(client -> client.player.getGameProfile());
                 context.waitFor(client -> action(chat, "/bountyhunter setup") != null, 120);
                 context.getInput().pressKey(options -> options.keyChat);
                 context.waitForScreen(ChatScreen.class);
@@ -302,7 +306,59 @@ public final class ClientBootGameTest implements FabricClientGameTest {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+        testTeamHud(context, profile, chat);
         testLocalHost(context, chat);
+    }
+
+    private static void testTeamHud(ClientGameTestContext context, GameProfile profile, List<Component> chat) {
+        var properties = new Properties();
+        properties.setProperty("server-ip", "127.0.0.1");
+        properties.setProperty("gamemode", "survival");
+        properties.setProperty("level-name", "team-hud-verification");
+        try (var server = context.worldBuilder().createServer(properties)) {
+            var path = Path.of(properties.getProperty("level-name"), BountyServer.MATCH_FILE);
+            server.runOnServer(s -> MatchProbeGameTest.seedTeamMatch(path, profile.id(), profile.name()));
+        }
+        try (var server = reopen(context, properties); var connection = server.connect()) {
+            connection.waitForChunksRender();
+            context.waitFor(client -> BountyClient.snapshot() != null && BountyClient.teamRankings() != null, 200);
+            context.runOnClient(client -> {
+                var board = BountyClient.teamRankings();
+                check(board.ownTeam() == 0 && board.teams().stream().map(t -> t.id()).toList().equals(List.of(1, 0, 2)),
+                        "Team totals did not arrive in score order");
+                check(board.teams().get(1).rank() == 2 && board.teams().get(1).score().equals(BigInteger.valueOf(400)),
+                        "Local team rank or sum is wrong");
+                check(board.members().stream().map(BountyPackets.RankRow::name).toList().equals(List.of("RedScout", profile.name()))
+                                && board.members().stream().map(BountyPackets.RankRow::score).toList().equals(List.of(250L, 150L)),
+                        "Team roster must show only our members with individual scores");
+                check(BountyClient.rankings().rows().isEmpty(), "Team HUD received a legacy personal scoreboard");
+                client.gui.hud.getChat().clearMessages(false);
+            });
+            var shot = capture(context, "bountyhunter-team-rankings");
+            check(stripe(shot, 0xFFA190, 55, false).from() < shot.getWidth() / 4,
+                    "Highlighted team leaderboard did not render on the left");
+            context.runOnClient(client -> client.player.connection.sendCommand("bountyhunter rank"));
+            context.waitFor(client -> chat.stream().anyMatch(line -> line.getString().contains("RedScout · 250 G")), 100);
+
+            var snapshot = context.computeOnClient(client -> BountyClient.snapshot());
+            var assigned = snapshot.slots().getFirst();
+            var item = BuiltInRegistries.ITEM.getValue(Identifier.parse(assigned.itemId()));
+            server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst()
+                    .setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item, assigned.quantity())));
+            context.waitFor(client -> client.player.getMainHandItem().is(item)
+                    && client.player.getMainHandItem().getCount() == assigned.quantity(), 100);
+            context.runOnClient(client -> ClientPlayNetworking.send(
+                    new BountyPackets.Submit(snapshot.matchId(), 0, assigned.generation(), false)));
+            context.waitFor(client -> {
+                var board = BountyClient.teamRankings();
+                return board != null && board.teams().getFirst().id() == 0
+                        && board.teams().getFirst().score().equals(BigInteger.valueOf(400 + assigned.reward()))
+                        && board.members().stream().anyMatch(row -> row.player().equals(profile.id())
+                                && row.score() == 150 + assigned.reward());
+            }, 100);
+            server.runCommand("bountyhunter end");
+            context.waitFor(client -> BountyClient.snapshot() == null && BountyClient.teamRankings() == null, 100);
+        }
     }
 
     private static void testLocalHost(ClientGameTestContext context, List<Component> chat) {

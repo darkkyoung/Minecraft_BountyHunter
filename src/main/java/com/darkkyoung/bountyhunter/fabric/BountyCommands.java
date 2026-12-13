@@ -1,11 +1,13 @@
 package com.darkkyoung.bountyhunter.fabric;
 
 import com.darkkyoung.bountyhunter.BountyHunter;
+import java.util.List;
 import com.darkkyoung.bountyhunter.core.MatchState;
 import com.darkkyoung.bountyhunter.core.MatchRules;
 import java.util.UUID;
 import com.darkkyoung.bountyhunter.core.MatchState.Stage;
 import com.darkkyoung.bountyhunter.core.SessionBoards;
+import com.darkkyoung.bountyhunter.core.TeamLeaderboard;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.stream.Collectors;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -203,10 +205,25 @@ final class BountyCommands {
         if (session == null) return unavailable(source);
         var state = session.snapshot();
         if (state.stage() == Stage.WAITING) return fail(source, "경기가 시작되면 순위를 볼 수 있습니다.");
-        if(state.rules().teamCount()>0) {
-            ok(source,"바운티 헌터 팀 순위");
-            for(var team:state.teamStandings()) ok(source,MatchRules.teamName(team.team())+"팀 · "+team.score()+" G");
-            if(source.getPlayer()!=null) source.getPlayer().sendSystemMessage(menuLink());
+        if (state.rules().teamCount() > 0) {
+            var board = TeamLeaderboard.of(state);
+            var player = source.getPlayer();
+            Integer own = player == null ? null : state.rules().teams().get(player.getUUID());
+            var members = own == null ? List.<MatchState.Standing>of() : board.membersOf(own);
+            int offset = (page - 1) * PAGE;
+            if (page > 1 && offset >= members.size()) return fail(source, "해당 팀원 목록 페이지가 없습니다.");
+            ok(source, "바운티 헌터 팀 순위");
+            for (var team : board.teams()) {
+                ok(source, team.rank() + "위 · " + MatchRules.teamName(team.id()) + "팀 · " + team.score() + " G"
+                        + (java.util.Objects.equals(own, team.id()) ? " · 우리 팀" : ""));
+            }
+            if (!members.isEmpty()) {
+                int pages = (members.size() + PAGE - 1) / PAGE;
+                ok(source, "우리 팀원 (" + page + "/" + pages + ")");
+                members.stream().skip(offset).limit(PAGE).forEach(s -> ok(source, s.name() + " · " + s.score() + " G"));
+                if (page < pages) ok(source, "다음 목록: /bountyhunter rank " + (page + 1));
+            }
+            if (player != null) player.sendSystemMessage(menuLink());
             return 1;
         }
         var standings = state.standings();

@@ -1,7 +1,10 @@
 package com.darkkyoung.bountyhunter.client;
 
+import com.darkkyoung.bountyhunter.core.MatchRules;
 import com.darkkyoung.bountyhunter.fabric.BountyPackets.RankRow;
 import com.darkkyoung.bountyhunter.fabric.BountyPackets.Rankings;
+import com.darkkyoung.bountyhunter.fabric.BountyPackets.TeamRankings;
+import java.math.BigInteger;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -15,10 +18,20 @@ import net.minecraft.network.chat.Component;
 final class RankHud {
     private static final int W = HudPlacement.RANK_WIDTH;
     private static final int ROW = 13, HEADER = 16;
+    private static final int TEAM_ROW = 11, MEMBER_ROW = 12, SECTION = 14, FOOTER = 11;
     private static final int GOLD = 0xFFF1CD76;
     private RankHud() {}
 
-    static void draw(Minecraft mc, GuiGraphicsExtractor g, HudPlacement.Box box, Rankings packet, boolean preview) {
+    static int height(TeamRankings teams) {
+        return teams == null ? HudPlacement.RANK_HEIGHT : HEADER + teams.teams().size() * TEAM_ROW + SECTION
+                + teams.members().size() * MEMBER_ROW + (teams.hidden() > 0 ? FOOTER : 0) + 1;
+    }
+
+    static void draw(Minecraft mc, GuiGraphicsExtractor g, HudPlacement.Box box, Rankings packet, TeamRankings teams, boolean preview) {
+        if (teams != null) {
+            drawTeam(mc, g, box, teams);
+            return;
+        }
         var rows = packet.rows();
         UUID local = mc.player == null ? new UUID(0, 0) : mc.player.getUUID();
         if (rows.isEmpty() && preview) rows = List.of(new RankRow(1, local, "사냥꾼", 1250),
@@ -64,6 +77,79 @@ final class RankHud {
         } finally {
             pose.popMatrix();
         }
+    }
+
+    private static void drawTeam(Minecraft mc, GuiGraphicsExtractor g, HudPlacement.Box box, TeamRankings packet) {
+        UUID local = mc.player == null ? new UUID(0, 0) : mc.player.getUUID();
+        var own = packet.teams().stream().filter(team -> team.id() == packet.ownTeam()).findFirst().orElseThrow();
+        var pose = g.pose();
+        pose.pushMatrix();
+        try {
+            pose.translate(box.x(), box.y());
+            pose.scale(box.scale());
+            int accent = teamColor(own.id());
+            g.fill(0, 0, W, height(packet), 0xEC241B19);
+            g.fill(0, 0, W, 1, accent);
+            g.fill(0, 1, W, HEADER - 1, 0xFA3B2A20);
+            g.fill(0, HEADER - 1, W, HEADER, 0xFF9A7544);
+            g.text(mc.font, "팀 현상금 순위", 6, 4, GOLD, true);
+            String badge = "우리 팀 " + (packet.teams().stream().filter(row -> row.rank() == own.rank()).count() > 1 ? "공동 " : "")
+                    + own.rank() + "위";
+            g.text(mc.font, badge, W - 6 - mc.font.width(badge), 4, accent, false);
+
+            int y = HEADER;
+            for (var row : packet.teams()) {
+                boolean ours = row.id() == own.id();
+                int color = teamColor(row.id());
+                g.fill(1, y, W - 1, y + TEAM_ROW, ours ? 0xFF4A3924 : 0xFF2D2220);
+                if (ours) g.fill(1, y, 3, y + TEAM_ROW, color);
+                g.text(mc.font, marked(row.rank() + "위", ours ? 1 : 4), 6, y + 2, color, false);
+                g.text(mc.font, MatchRules.teamName(row.id()) + "팀", 29, y + 2, color, false);
+                String score = scoreText(mc, row.score(), " G");
+                g.text(mc.font, score, W - 6 - mc.font.width(score), y + 2, ours ? accent : 0xFFE9D8B9, false);
+                y += TEAM_ROW;
+            }
+
+            g.fill(0, y, W, y + SECTION, 0xFA3B2A20);
+            g.fill(1, y, W - 1, y + 1, 0xFF9A7544);
+            g.text(mc.font, "우리 팀원 · 개인 점수", 6, y + 4, GOLD, false);
+            y += SECTION;
+            for (int i = 0; i < packet.members().size(); i++) {
+                var member = packet.members().get(i);
+                boolean me = member.player().equals(local);
+                g.fill(1, y, W - 1, y + MEMBER_ROW, me ? 0xFF4A3924 : i % 2 == 0 ? 0xFF2D2220 : 0xFF382823);
+                if (me) g.fill(1, y, 3, y + MEMBER_ROW, accent);
+                var info = mc.getConnection() == null ? null : mc.getConnection().getPlayerInfo(member.player());
+                var skin = info != null ? info.getSkin() : DefaultPlayerSkin.get(member.player());
+                PlayerFaceExtractor.extractRenderState(g, skin, 6, y + 1, 9);
+                String score = scoreText(mc, BigInteger.valueOf(member.score()), "");
+                int scoreX = W - 6 - mc.font.width(score);
+                g.text(mc.font, BountyHud.fit(mc.font, member.name(), scoreX - 24),
+                        19, y + 2, me ? accent : 0xFFE7DCCE, false);
+                g.text(mc.font, score, scoreX, y + 2, me ? accent : 0xFFE9D8B9, false);
+                y += MEMBER_ROW;
+            }
+            if (packet.hidden() > 0)
+                g.text(mc.font, BountyHud.fit(mc.font, "+" + packet.hidden() + "명 · /bountyhunter rank", W - 12),
+                        6, y + 2, 0xFFDBBC94, false);
+        } finally {
+            pose.popMatrix();
+        }
+    }
+
+    private static String scoreText(Minecraft mc, BigInteger value, String suffix) {
+        String exact = String.format(Locale.ROOT, "%,d", value) + suffix;
+        return mc.font.width(exact) <= 56 ? exact : String.format(Locale.ROOT, "%.1e", value.doubleValue()) + suffix;
+    }
+
+    private static int teamColor(int team) {
+        return switch (team) {
+            case 0 -> 0xFFFFA190;
+            case 1 -> 0xFF9DC8FF;
+            case 2 -> 0xFFADE2AA;
+            case 3 -> 0xFFFFE29B;
+            default -> GOLD;
+        };
     }
 
     private static Component marked(String text, int rank) {

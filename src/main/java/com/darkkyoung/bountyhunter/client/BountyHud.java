@@ -80,13 +80,22 @@ final class BountyHud {
         if (board != null) {
             drawBoard(mc, graphics, board, BountyClient.snapshot(), false);
             var rankPlacement = HudPreferences.layout().rankings();
-            var rank = rankPlacement.box(graphics.guiWidth(), graphics.guiHeight(), HudPlacement.RANK_WIDTH, HudPlacement.RANK_HEIGHT);
+            var teams = BountyClient.teamRankings();
+            int rankHeight = RankHud.height(teams);
+            var rank = rankPlacement.box(graphics.guiWidth(), graphics.guiHeight(), HudPlacement.RANK_WIDTH, rankHeight);
             if (rankPlacement.equals(HudPlacement.DEFAULT_RANK) && rank.x() < board.right() && rank.right() > board.x()
                     && rank.y() < board.bottom() && rank.bottom() > board.y()) {
                 int limit = graphics.guiHeight() - HudPlacement.BOTTOM - rank.height();
-                rank = rank.atY(Math.min(limit, board.bottom() + 4));
+                if (teams != null && limit < board.bottom() + 4 && graphics.guiHeight() - HudPlacement.BOTTOM > board.bottom() + 4) {
+                    int available = graphics.guiHeight() - HudPlacement.BOTTOM - board.bottom() - 4;
+                    // Keep the new leaderboard below a wide bounty board at high GUI scales.
+                    rank = rankPlacement.box(graphics.guiWidth(), available + HudPlacement.EDGE + HudPlacement.BOTTOM,
+                            HudPlacement.RANK_WIDTH, rankHeight).atY(board.bottom() + 4);
+                } else {
+                    rank = rank.atY(Math.min(limit, board.bottom() + 4));
+                }
             }
-            RankHud.draw(mc, graphics, rank, BountyClient.rankings(), false);
+            RankHud.draw(mc, graphics, rank, BountyClient.rankings(), teams, false);
         }
     }
 

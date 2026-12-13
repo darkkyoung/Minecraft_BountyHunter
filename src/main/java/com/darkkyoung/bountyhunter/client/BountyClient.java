@@ -3,6 +3,7 @@ package com.darkkyoung.bountyhunter.client;
 import com.darkkyoung.bountyhunter.fabric.BountyPackets.Snapshot;
 import com.darkkyoung.bountyhunter.fabric.BountyPackets.Submit;
 import com.darkkyoung.bountyhunter.fabric.BountyPackets.Rankings;
+import com.darkkyoung.bountyhunter.fabric.BountyPackets.TeamRankings;
 import com.darkkyoung.bountyhunter.fabric.BountyPackets.View;
 import com.darkkyoung.bountyhunter.core.Board;
 import net.fabricmc.api.ClientModInitializer;
@@ -32,7 +33,10 @@ public final class BountyClient implements ClientModInitializer {
     private static final SubmissionVisual[] submitted = new SubmissionVisual[Board.SLOT_COUNT];
     private static Rankings rankings = Rankings.empty();
 
+    private static TeamRankings teamRankings;
+
     public static Rankings rankings() { return rankings; }
+    public static TeamRankings teamRankings() { return teamRankings; }
     static SubmissionVisual submission(int slot) { return submitted[slot]; }
     static long gain() { return gain; }
 
@@ -64,7 +68,14 @@ public final class BountyClient implements ClientModInitializer {
                 client.gui.setScreen(null);
         });
         ClientPlayNetworking.registerGlobalReceiver(com.darkkyoung.bountyhunter.fabric.BountyPackets.TierConfig.TYPE,(packet,context)->GuideCatalog.setOverrides(packet.tiers()));
-        ClientPlayNetworking.registerGlobalReceiver(Rankings.TYPE, (packet, context) -> rankings = packet);
+        ClientPlayNetworking.registerGlobalReceiver(Rankings.TYPE, (packet, context) -> {
+            rankings = packet;
+            teamRankings = null;
+        });
+        ClientPlayNetworking.registerGlobalReceiver(TeamRankings.TYPE, (packet, context) -> {
+            teamRankings = packet;
+            rankings = Rankings.empty();
+        });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> reset());
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (fieldGuide.consumeClick()) {
@@ -92,6 +103,7 @@ public final class BountyClient implements ClientModInitializer {
     private static void clearBoard() {
         snapshot = null;
         rankings = Rankings.empty();
+        teamRankings = null;
         java.util.Arrays.fill(submitted, null);
         flash = 0;
         insufficient = 0;
