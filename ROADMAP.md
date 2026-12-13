@@ -3,6 +3,7 @@
 ## 2026-12-14 — 26.4 Alpha 13 도감·소비·추적
 
 - 팀 공용 지갑과 획득 순위 분리, 50 G 새로고침과 100 G 추적, 검색 가능한 티어 편집 도감 및 타이머 HUD를 검증하고 공개한다.
+- [26.4 dev 53 / Alpha 13](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-53-022775d369ee) · [배포 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49134855987).
 
 ## 2026-12-14 — 26.4 Alpha 12 팀전 HUD
 - 2~4팀 합계·공동 순위·우리 팀 강조와 우리 팀원 개인 점수를 같은 HUD에 표시한다. 개인전 회귀와 팀전의 접속·제출·종료 동기화를 자동 검증한다.

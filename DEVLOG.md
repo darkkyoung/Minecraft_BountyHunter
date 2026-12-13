@@ -3,6 +3,8 @@
 ## 2026-12-14 — 26.4 Alpha 13 도감·소비·추적
 
 - 도감 기반 티어 편집·검색·활성 카드 색 강조, 채팅 설정의 인라인 타이머, 패턴 수배지, 도감 책 슬롯 및 독립 타이머 편집을 추가했다. 개인·공용 팀 잔액을 순위와 분리하고 50 G 목록 교체, 100 G 3D 나침반 추적을 구현했다. 세대·구매 토큰·운영 권한은 서버에서 검증한다.
+- [PR #14](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/14) · [PR CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49134409183) · [main CI/공개 Windows 업데이트](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49134855987) · 배포 SHA `022775d369eeeef2ae96e2cacf3ac839d9d6357b` · [개발판](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-53-022775d369ee).
+- 로컬 Java 25 컴파일 및 집중 단위 테스트 19개, 실제 Fabric 클라이언트의 도감 편집 저장·검색·공용 잔액·구매 재전송 차단·추적 바늘 렌더·꽝 차감, Windows 런처 및 이전 EXE 업그레이드를 검증했다. 실제 사용자 PC 경험은 별도다. JAR SHA-256 `64327b7c5c4e282b5480fe784adb48a4faa697ce1611b2c54161ae6d7b298436`. EXE SHA-256 `b5a692a86a18525b68540ac4997ef0b0f2d5866a6f976fe2b62aadb01da1f81b`.
 
 ## 2026-12-14 — 26.4 Alpha 12 팀 순위 HUD
 - 팀전 HUD에 서버가 합산한 전체 팀 순위와 우리 팀 배지를 배치하고, 아래에 우리 팀원 얼굴·이름·개인 점수를 표시한다. 동점은 같은 순위를 받으며 합계 계산과 승패 규칙은 그대로다. 기존 개인전 HUD와 이전 클라이언트의 개인 순위 폴백을 유지한다.
