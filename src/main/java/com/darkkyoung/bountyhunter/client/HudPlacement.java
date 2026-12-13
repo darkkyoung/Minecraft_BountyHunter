@@ -2,7 +2,7 @@ package com.darkkyoung.bountyhunter.client;
 
 record HudPlacement(double horizontal, double vertical, double scale) {
     static final int WIDTH = 234;
-    static final int HEIGHT = 38;
+    static final int HEIGHT = 42;
     static final int EDGE = 7;
     static final int BOTTOM = 45;
     static final double MIN_SCALE = 0.65;

@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
@@ -17,7 +18,8 @@ import net.minecraft.world.item.ItemStack;
 /** Compact, read-only creative-inventory grid, following the AllBlocks codex slot layout. */
 final class GuideScreen extends Screen {
     private static final int CELL = 20, MAX_COLUMNS = 12, MAX_ROWS = 7;
-    private static final int TEXT = 0xFF3B2818, MUTED = 0xFF78644C;
+    private static final int SLOT = 18, TEXT = 0xFF262626, MUTED = 0xFF454545;
+    private static final Identifier FIELD_JOURNAL = Identifier.fromNamespaceAndPath("bountyhunter", "field_journal");
     private final Map<String, ItemStack> icons = new HashMap<>();
     private final List<Button> tabs = new ArrayList<>();
     private List<GuideCatalog.Entry> entries = GuideCatalog.ENTRIES;
@@ -73,32 +75,28 @@ final class GuideScreen extends Screen {
     @Override public void extractBackground(GuiGraphicsExtractor g) { g.fill(0, 0, width, height, 0x99000000); }
 
     @Override public void extractRenderState(GuiGraphicsExtractor g) {
-        int x = panelLeft, y = panelTop, right = x + panelWidth, bottom = y + panelHeight;
-        // Parchment/slot palette from the AllBlocks codex, with a compact vanilla-like inset.
-        g.fill(x, y, right, bottom, 0xFF49362A);
-        g.fill(x + 1, y + 1, right - 1, bottom - 1, 0xFFE4CFA7);
-        g.fill(x + 2, y + 2, right - 2, y + 3, 0xFFFFE9BF);
-        g.fill(x + 2, bottom - 3, right - 2, bottom - 2, 0xFF947B5B);
-        g.text(font, "현상금 도감", x + 8, y + 6, TEXT, false);
+        int x = panelLeft, y = panelTop, bottom = y + panelHeight;
+        var palette = InventoryFrame.Palette.INVENTORY;
+        InventoryFrame.panel(g, x, y, panelWidth, panelHeight, palette);
+        g.blitSprite(GuiPipeline.TEXTURED, FIELD_JOURNAL, x + 7, y + 3, 20, 20);
+        g.text(font, "현상금 도감", x + 30, y + 5, TEXT, false);
         String payment = tier.matches("[A-F]") ? tier + " · " + number(GuideCatalog.reward(tier)) + " G" : "티어별 보상";
-        g.text(font, payment, x + 8, y + 15, MUTED, false);
-        int first = page * capacity(), gridX = x + (panelWidth - columns * CELL) / 2, gridY = y + 43;
+        g.text(font, payment, x + 30, y + 14, MUTED, false);
+        int first = page * capacity(), gridX = x + (panelWidth - columns * CELL) / 2 + 1, gridY = y + 43;
         for (int cell = 0; cell < capacity(); cell++) {
             int left = gridX + CELL * (cell % columns), top = gridY + CELL * (cell / columns);
             int index = first + cell;
-            g.fill(left, top, left + 19, top + 19, 0xFF8C775D);
-            g.fill(left + 1, top + 1, left + 19, top + 19, 0xFFF7E7C7);
-            g.fill(left + 1, top + 1, left + 18, top + 18, 0xFFBAA58A);
+            boolean hover = index < entries.size()
+                    && g.mouseX() >= left && g.mouseX() < left + SLOT && g.mouseY() >= top && g.mouseY() < top + SLOT;
+            InventoryFrame.slot(g, left, top, SLOT, palette, hover);
             if (index >= entries.size()) continue;
             var entry = entries.get(index);
-            boolean hover = g.mouseX() >= left && g.mouseX() < left + 19 && g.mouseY() >= top && g.mouseY() < top + 19;
-            if (hover) g.fill(left + 1, top + 1, left + 18, top + 18, 0xFFF9E8BD);
             var icon = icons.computeIfAbsent(entry.id(), id -> {
                 var item = BuiltInRegistries.ITEM.getValue(Identifier.parse(id));
                 return item == null ? ItemStack.EMPTY : new ItemStack(item);
             });
             if (!icon.isEmpty()) g.item(icon, left + 1, top + 1);
-            g.fill(left + 1, top + 17, left + 18, top + 18, tierColor(entry.tier()));
+            g.fill(left + 2, top + SLOT - 1, left + SLOT - 2, top + SLOT, tierColor(entry.tier()));
             if (hover) {
                 var lines = new ArrayList<Component>();
                 lines.add(Component.literal(entry.name()));

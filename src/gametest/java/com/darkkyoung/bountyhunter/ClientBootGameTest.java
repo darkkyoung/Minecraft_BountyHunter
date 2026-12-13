@@ -358,7 +358,11 @@ public final class ClientBootGameTest implements FabricClientGameTest {
     }
 
     private static Stripe assertCentered(BufferedImage image) {
-        // The frameless HUD has no contiguous decorative stripe; find its gold centered title.
+        var frame = stripe(image, 0x9A9BA0, 150, false);
+        check(Math.abs(frame.from() + frame.to() + 1 - image.getWidth()) <= 4, "HUD border is not centered");
+        int bodyColor = image.getRGB(frame.from() + 18, frame.y() + 4) & 0xFFFFFF;
+        check(bodyColor == 0x303136, "HUD is missing its opaque inventory background");
+        // Check the title independently of the shared panel.
         int minX = image.getWidth(), maxX = -1, firstY = -1;
         for (int y = 0; y < image.getHeight() / 2; y++) {
             int row = 0;
@@ -374,7 +378,7 @@ public final class ClientBootGameTest implements FabricClientGameTest {
         }
         check(firstY >= 0 && maxX - minX > 45, "Missing compact HUD title");
         check(Math.abs(minX + maxX - image.getWidth()) <= 22, "Bounty title is not centered");
-        return new Stripe(minX, maxX, firstY);
+        return frame;
     }
 
     private static void assertHudRendered(ClientGameTestContext context, String name) {
@@ -387,7 +391,7 @@ public final class ClientBootGameTest implements FabricClientGameTest {
         double scale = context.computeOnClient(client -> client.getWindow().getGuiScale());
         int first = stripe(image, 0xEC3500, 96, false).y();
         int second = stripe(image, 0x7B00EC, 96, false).y();
-        check(first > board.y() + 36 * scale, "First boss bar overlaps the bounty panel");
+        check(first > board.y() + 40 * scale, "First boss bar overlaps the bounty panel");
         check(second - first == vanillaSecond - vanillaFirst, "Second boss bar lost its vanilla spacing");
         return image;
     }

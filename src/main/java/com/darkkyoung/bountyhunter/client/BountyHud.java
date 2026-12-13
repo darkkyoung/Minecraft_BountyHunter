@@ -21,7 +21,7 @@ import net.minecraft.world.item.ItemStack;
 final class BountyHud {
     private static final int GOLD = 0xFFF1CD76;
     private static final int WHITE = 0xFFF6F4E9;
-    private static final int MUTED = 0xFFBEBDB1;
+    private static final int REWARD = 0xFFE9D9AA;
     private static final int GREEN = 0xFF99E49D;
     private static final int TOAST_GAP = 5;
     private static final int VANILLA_BOSS_WIDTH = 182;
@@ -115,27 +115,31 @@ final class BountyHud {
     }
 
     private static void drawContents(Minecraft mc, GuiGraphicsExtractor graphics, Snapshot snapshot, boolean preview) {
-        // BedDefense-style frameless HUD: shadowed text and actual item icons only.
         int width = HudPlacement.WIDTH;
+        var palette = InventoryFrame.Palette.HUD;
+        InventoryFrame.panel(graphics, 0, 0, width, HudPlacement.HEIGHT, palette);
+        graphics.fill(3, 13, width - 3, 14, palette.dark);
         var font = mc.font;
         boolean insufficient = !preview && BountyClient.insufficient();
         boolean submitted = !preview && BountyClient.flash() > 0;
         String score = String.format(Locale.ROOT, "%,d G", snapshot.score());
-        String title = fit(font, (insufficient ? "수량 부족" : "BOUNTY HUNTER") + " · " + score, width - 2);
-        graphics.text(font, title, (width - font.width(title)) / 2, 0, GOLD, true);
+        String title = fit(font, (insufficient ? "수량 부족" : "BOUNTY HUNTER") + " · " + score, width - 8);
+        graphics.text(font, title, (width - font.width(title)) / 2, 4, GOLD, true);
         int cellWidth = width / Board.SLOT_COUNT;
         for (int i = 0; i < Board.SLOT_COUNT; i++) {
             var view = snapshot.slots().get(i);
             int left = i * cellWidth;
             boolean success = submitted && i == snapshot.submittedSlot();
             int color = success ? GREEN : GuideScreen.tierColor(view.tier());
+            if (i > 0) graphics.fill(left, 16, left + 1, 38, palette.inset);
+            InventoryFrame.slot(graphics, left + 4, 18, 18, palette, false);
             var item = BuiltInRegistries.ITEM.getValue(Identifier.parse(view.itemId()));
-            if (item != null) graphics.item(new ItemStack(item), left + 2, 13);
-            graphics.text(font, fit(font, view.koreanName(), cellWidth - 21), left + 20, 11, WHITE, true);
+            if (item != null) graphics.item(new ItemStack(item), left + 5, 19);
+            graphics.text(font, fit(font, view.koreanName(), cellWidth - 27), left + 25, 15, WHITE, true);
             String requirement = view.tier() + " ×" + view.quantity();
-            graphics.text(font, fit(font, requirement, cellWidth - 21), left + 20, 20, color, true);
+            graphics.text(font, fit(font, requirement, cellWidth - 27), left + 25, 23, color, true);
             String reward = String.format(Locale.ROOT, "%,d G", view.reward());
-            graphics.text(font, fit(font, reward, cellWidth - 21), left + 20, 29, color, true);
+            graphics.text(font, fit(font, reward, cellWidth - 27), left + 25, 31, success ? GREEN : REWARD, true);
         }
     }
 
