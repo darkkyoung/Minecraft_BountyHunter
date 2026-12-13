@@ -1,6 +1,10 @@
 package com.darkkyoung.bountyhunter.fabric;
 
 import com.darkkyoung.bountyhunter.core.Board;
+import com.darkkyoung.bountyhunter.core.Catalog;
+import java.util.function.Predicate;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.level.Level;
 import com.darkkyoung.bountyhunter.core.MatchState;
 import com.darkkyoung.bountyhunter.core.MatchState.Stage;
 import com.darkkyoung.bountyhunter.core.MatchStore;
@@ -66,7 +70,13 @@ public final class BountyServer {
             if (server.getPlayerList().getPlayer(player.getUUID()) != player
                     || !canPlay(player)) return;
             var session = session(server);
-            if (session != null && submit(session, player, packet, server.getTickCount())) sync(server, player, packet.slot());
+            if (session != null && submit(session, player, packet, server.getTickCount())) {
+                sync(server, player, packet.slot());
+                player.swing(packet.offHand() ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND, true);
+                String name = player.getGameProfile().name();
+                command(server, "execute as " + name + " at @s run playsound minecraft:entity.experience_orb.pickup master @s ~ ~ ~ 0.8 1.4");
+                command(server, "execute as " + name + " at @s run particle minecraft:happy_villager ~ ~1 ~ 0.25 0.25 0.25 0 8 normal @s");
+            }
         });
     }
 
@@ -82,9 +92,15 @@ public final class BountyServer {
             } catch (IOException mismatch) {
                 // Only the known previous catalog is a valid fallback; corruption remains fatal.
                 if (!"Match catalog mismatch".equals(mismatch.getMessage())) throw mismatch;
-                catalog = PlaytestCatalog.loadLegacy();
+                catalog = PlaytestCatalog.loadBulk();
                 store = new MatchStore(file, catalog);
-                state = store.load();
+                try { state = store.load(); }
+                catch (IOException bulkMismatch) {
+                    if (!"Match catalog mismatch".equals(bulkMismatch.getMessage())) throw bulkMismatch;
+                    catalog = PlaytestCatalog.loadLegacy();
+                    store = new MatchStore(file, catalog);
+                    state = store.load();
+                }
                 legacy = true;
             }
             var world = new WorldMatch(store, new SessionBoards(catalog, new Random(), state), state);
@@ -158,7 +174,7 @@ public final class BountyServer {
         }
         int remaining = --world.countdownTicks;
         if (remaining == 0) {
-            if (!session.start()) return;
+            if (!session.start(id -> eligible(session.catalog(), server.getPlayerList().getPlayer(id)))) return;
             syncAll(server);
             countdownTitle(server, session, 0);
             server.getPlayerList().getPlayers().forEach(p -> {
@@ -235,7 +251,29 @@ public final class BountyServer {
         ItemStack held = packet.offHand() ? player.getOffhandItem() : main;
         if (held.isEmpty()) return false;
         return session.submit(player.getUUID(), packet.matchId(), new Board.Submission(itemId(held), held.getCount(),
-                packet.slot(), packet.generation()), tick, held::shrink);
+                packet.slot(), packet.generation()), tick, held::shrink, eligible(session.catalog(), player));
+    }
+
+    // Draw-time progression gate. Existing assignments remain valid after travel.
+    private static Predicate<Catalog.Entry> eligible(Catalog catalog, ServerPlayer player) {
+        if (!catalog.expanded()) return e -> true;
+        var possessed = new java.util.HashSet<String>();
+        if (player != null) {
+            var inventory = player.getInventory();
+            for (int i = 0; i < inventory.getContainerSize(); i++) {
+                var stack = inventory.getItem(i);
+                if (!stack.isEmpty()) possessed.add(itemId(stack));
+            }
+        }
+        boolean nether = player != null && player.level().dimension().equals(Level.NETHER);
+        boolean end = player != null && player.level().dimension().equals(Level.END);
+        return e -> {
+            String condition = catalog.condition(e);
+            if (condition.equals("오버월드") || condition.equals("해당 바이옴/목재 확보")) return true;
+            if (condition.startsWith("네더") && nether) return true;
+            if (condition.startsWith("엔드 접근") && end) return true;
+            return possessed.contains(e.itemId());
+        };
     }
 
     static boolean survival(ServerPlayer player) {
@@ -256,7 +294,7 @@ public final class BountyServer {
             case "minecraft:stick" -> "막대기";
             case "minecraft:coal" -> "석탄";
             case "minecraft:iron_ingot" -> "철 주괴";
-            default -> id;
+            default -> "";
         };
     }
 }
