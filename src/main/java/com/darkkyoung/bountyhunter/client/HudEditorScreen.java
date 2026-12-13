@@ -42,8 +42,10 @@ final class HudEditorScreen extends Screen {
         g.fill(0, 0, width, height, 0x44000000);
     }
 
+    HudPlacement.Box previewBox() { return draft.box(width, height); }
+
     @Override public void extractRenderState(GuiGraphicsExtractor g) {
-        var box = draft.box(width, height);
+        var box = previewBox();
         BountyHud.drawPreview(minecraft, g, box);
         g.fill(box.x() - 1, box.y() - 1, box.right() + 1, box.y(), GOLD);
         g.fill(box.x() - 1, box.bottom(), box.right() + 1, box.bottom() + 1, GOLD);
@@ -59,7 +61,7 @@ final class HudEditorScreen extends Screen {
 
     @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (event.isLeftMouse()) {
-            var box = draft.box(width, height);
+            var box = previewBox();
             if (box.contains(event.x(), event.y())) {
                 grabbed = box;
                 pointerX = event.x();

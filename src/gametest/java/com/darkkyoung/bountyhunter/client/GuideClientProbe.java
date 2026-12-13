@@ -34,7 +34,8 @@ public final class GuideClientProbe {
             var anchor = HudPlacement.DEFAULT.box(w, h);
             drag(context, sx, sy, anchor.x() + 20, anchor.y() + 9,
                     anchor.x() + 20 + 100, anchor.y() + 9 + 30);
-            var moved = HudPlacement.DEFAULT.at(anchor.x() + 100, anchor.y() + 30, w, h).box(w, h);
+            var moved = context.computeOnClient(c -> ((HudEditorScreen) c.gui.screen()).previewBox());
+            check(moved.x() > anchor.x() + 70 && moved.y() > anchor.y() + 20, "Mouse did not move preview: " + moved);
             drag(context, sx, sy, moved.right() - 5, moved.bottom() - 5,
                     moved.right() - 55, moved.bottom() - 12);
             context.takeScreenshot("bountyhunter-hud-editor-dragged");
@@ -42,7 +43,8 @@ public final class GuideClientProbe {
             context.waitForScreen(GuideScreen.class);
             context.runOnClient(client -> {
                 var live = HudPreferences.get();
-                check(live.horizontal() > 0.7 && live.vertical() > 0.1 && live.scale() < 0.95, "Real mouse move or resize was not committed");
+                check(live.horizontal() > 0.7 && live.vertical() > 0.1 && live.scale() < 0.95,
+                        "Real mouse move or resize was not committed: " + live);
                 var path = FabricLoader.getInstance().getConfigDir().resolve("bountyhunter-hud.properties");
                 check(live.equals(HudPreferences.load(path)), "Save did not round-trip");
             });
@@ -65,11 +67,13 @@ public final class GuideClientProbe {
     private static void drag(ClientGameTestContext context, double sx, double sy, int fromX, int fromY, int toX, int toY) {
         var input = context.getInput();
         input.setCursorPos(fromX * sx, fromY * sy);
-        input.holdMouse(0);
-        context.waitTick();
+        context.waitTicks(2);
+        input.holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(2);
         input.setCursorPos(toX * sx, toY * sy);
+        context.waitTicks(2);
+        input.releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
         context.waitTick();
-        input.releaseMouse(0);
     }
 
     private static void check(boolean value, String message) {
