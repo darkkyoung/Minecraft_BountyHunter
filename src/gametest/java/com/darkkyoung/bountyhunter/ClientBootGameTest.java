@@ -361,11 +361,19 @@ public final class ClientBootGameTest implements FabricClientGameTest {
             context.waitFor(client -> BountyClient.wallet() != null && BountyClient.wallet().shared()
                     && BountyClient.wallet().gold().equals(Integer.toString(earned)), 100);
             server.runCommand("execute at " + profile.name() + " run setblock ~2 ~ ~ minecraft:cobblestone");
+            context.runOnClient(client -> {
+                client.gui.toastManager().clear();
+                client.gui.hud.getChat().clearMessages(false);
+            });
             GuideClientProbe.openShop(context);
             GuideClientProbe.selectShopSlot(context, 1);
             context.getInput().setCursorPos(2, 2);
             context.waitTicks(3);
             capture(context, "bountyhunter-frontier-shop");
+            context.clickScreenButton("50 G");
+            context.waitTicks(2);
+            check(context.computeOnClient(client -> BountyClient.wallet().gold().equals(Integer.toString(earned))),
+                    "Choosing a product must not spend gold before confirmation");
             context.clickScreenButton("200 G");
             context.clickScreenButton("확인 200 G");
             context.waitFor(client -> BountyClient.wallet().gold().equals(Integer.toString(earned - 200)), 100);

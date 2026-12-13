@@ -142,10 +142,15 @@ public final class BountyServer {
         UUID id = player.getUUID();
         if (server.getPlayerList().getPlayer(id) != player || world == null || session == null
                 || session.snapshot().stage() != Stage.RUNNING || !session.snapshot().matchId().equals(packet.match())
-                || !packet.token().equals(world.purchaseTokens.get(id)) || !player.isAlive() || !survival(player)) return;
+                || !packet.token().equals(world.purchaseTokens.get(id))) return;
         world.purchaseTokens.put(id, UUID.randomUUID());
         var board = session.current(id);
         if (board == null || !ServerPlayNetworking.canSend(player, BountyPackets.Receipt.TYPE)) return;
+        if (!player.isAlive() || !survival(player)) {
+            receipt(player, "생존 모드에서만 구매할 수 있습니다", false);
+            syncWallet(server, player);
+            return;
+        }
         if (packet.product() == PurchaseRequest.TRACK && (world.tracking.containsKey(id) || world.tracking.size() >= 16
                 || !ServerPlayNetworking.canSend(player, BountyPackets.Tracking.TYPE))) {
             receipt(player, "탐색 중입니다 · 잠시 후 다시 시도하세요", false);
@@ -179,7 +184,7 @@ public final class BountyServer {
                     board.slots().get(packet.slot()).entry().itemId()));
             ServerPlayNetworking.send(player, new BountyPackets.Tracking(packet.match(), "", net.minecraft.core.BlockPos.ZERO));
             world.tracking.put(id, new DirectionSearch(player.level(), player.blockPosition(), target));
-            receipt(player, "나침반 · 탐색 중  −200 G", true);
+            receipt(player, "나침반 · 목표 탐색 중", true);
         }
         syncWallets(server);
     }

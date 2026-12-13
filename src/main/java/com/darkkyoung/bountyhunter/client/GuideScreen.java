@@ -101,7 +101,7 @@ final class GuideScreen extends Screen {
                     ClientPlayNetworking.send(new BountyPackets.ApplyTiers(editMatch, Map.copyOf(draft)));
                 minecraft.gui.setScreen(null);
             });
-            command("취소", panelLeft + panelWidth - 162, footer, 48, this::onClose);
+            command("취소", panelLeft + panelWidth - 112, footer, 48, this::onClose);
         }
         command("×", panelLeft + panelWidth - 28, panelTop + 9, 18, this::onClose);
         refreshEntries();

@@ -79,7 +79,8 @@ final class BountyShopScreen extends Screen {
     @Override public void extractRenderState(GuiGraphicsExtractor g) {
         g.blitSprite(GuiPipeline.TEXTURED, SHOP, left, top, WIDTH, HEIGHT);
         g.text(font, Component.literal("현상금 상점").withStyle(net.minecraft.ChatFormatting.BOLD), left + 18, top + 77, GOLD, true);
-        String wallet = BountyHud.fit(font, BountyClient.balanceLabel(), 145);
+        g.text(font, "바운티 선택", left + 86, top + 77, 0xFFBBCEC2, false);
+        String wallet = BountyHud.fit(font, BountyClient.balanceLabel(), 130);
         g.text(font, wallet, left + WIDTH - 18 - font.width(wallet), top + 77, GOLD, true);
         for (int i = 0; i < offers.length; i++) {
             var offer = offers[i];
@@ -92,11 +93,11 @@ final class BountyShopScreen extends Screen {
             g.text(font, offer.detail(), x + 27, y + 14, 0xFFF6EEDB, false);
         }
         String hint = !slots[0].active ? "목록이 바뀌었습니다. 상점을 다시 열어 주세요."
-                : confirm == 0 ? "로드된 1,000블록 안에 없으면 꽝 · 환불 불가"
+                : confirm == 0 ? "로드된 반경 1,000블록 내에 없으면 꽝 · 환불 불가"
                 : confirm == 1 ? "선택한 " + (selected + 1) + "번 바운티만 바꿉니다"
                 : confirm == 2 ? "안전한 곳이 없으면 골드를 차감하지 않습니다"
                 : "나침반 · 로드된 반경 1,000블록 내 탐색 / 없으면 꽝";
-        g.text(font, hint, left + (WIDTH - font.width(hint)) / 2, top + 208, 0xFFEFD19B, false);
+        g.text(font, hint, left + (WIDTH - font.width(hint)) / 2, top + 206, 0xFFEFD19B, false);
         super.extractRenderState(g);
     }
 

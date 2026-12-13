@@ -78,17 +78,6 @@ final class BountyHud {
         if (!mc.player.isSpectator()) drawShortcut(mc, graphics, bookBox(mc, HudPreferences.layout().book(),
                 graphics.guiWidth(), graphics.guiHeight(), false));
         TrackingCompass.label(mc, graphics);
-        if (BountyClient.receiptTicks > 0) {
-            var receipt = BountyClient.receipt;
-            int alpha = Math.min(255, BountyClient.receiptTicks * 30);
-            int accent = (alpha << 24) | (receipt.success() ? 0xFFDC84 : 0xFFA287);
-            int x = graphics.guiWidth() / 2, y = graphics.guiHeight() / 2;
-            String text = fit(mc.font, receipt.text(), graphics.guiWidth() - 30);
-            int half = mc.font.width(text) / 2;
-            graphics.fill(x - half - 9, y - 9, x + half + 9, y + 9, (alpha * 9 / 10 << 24) | 0x241711);
-            graphics.fill(x - half - 7, y + 8, x + half + 7, y + 9, accent);
-            graphics.text(mc.font, text, x - half, y - 4, accent, true);
-        }
         var board = layout(mc, graphics);
         if (board != null) {
             drawBoard(mc, graphics, board, BountyClient.snapshot(), false);
@@ -113,6 +102,18 @@ final class BountyHud {
             if (wallet != null && wallet.seconds() >= 0)
                 drawTimer(mc, graphics, HudPreferences.layout().timer().box(graphics.guiWidth(), graphics.guiHeight(),
                         HudPlacement.TIMER_WIDTH, HudPlacement.TIMER_HEIGHT), wallet.seconds());
+        }
+        if (BountyClient.receiptTicks > 0) {
+            graphics.nextStratum();
+            var receipt = BountyClient.receipt;
+            int alpha = Math.min(255, BountyClient.receiptTicks * 30);
+            int accent = (alpha << 24) | (receipt.success() ? 0xFFDC84 : 0xFFA287);
+            int x = graphics.guiWidth() / 2, y = graphics.guiHeight() / 2;
+            String text = fit(mc.font, receipt.text(), graphics.guiWidth() - 30);
+            int half = mc.font.width(text) / 2;
+            graphics.fill(x - half - 9, y - 9, x + half + 9, y + 9, (alpha * 9 / 10 << 24) | 0x241711);
+            graphics.fill(x - half - 7, y + 8, x + half + 7, y + 9, accent);
+            graphics.text(mc.font, text, x - half, y - 4, accent, true);
         }
     }
 
@@ -221,13 +222,13 @@ final class BountyHud {
         var icon = item == null ? ItemStack.EMPTY : new ItemStack(item);
         if (!icon.isEmpty()) g.item(icon, x + 4, y + 6);
         String name = view.koreanName().isEmpty() && !icon.isEmpty() ? icon.getHoverName().getString() : view.koreanName();
-        g.text(mc.font, fit(mc.font, name, 47), x + 25, y + 5, success ? WHITE : INK, false);
+        g.text(mc.font, fit(mc.font, name, 47), x + 25, y + 7, success ? WHITE : INK, false);
         String requirement = success ? "✓ 완료" : "×" + view.quantity();
-        g.text(mc.font, requirement, x + 25, y + 14, success ? WHITE : tier.ink(), false);
+        g.text(mc.font, requirement, x + 25, y + 16, success ? WHITE : tier.ink(), false);
 
         // Each badge hangs over the edge of its card by roughly a quarter.
-        g.fill(x + 62, y - 2, x + 75, y + 8, tier.ink());
-        g.text(mc.font, view.tier(), x + 68 - mc.font.width(view.tier()) / 2, y, tier.light(), false);
+        g.fill(x + 62, y - 3, x + 75, y + 7, tier.ink());
+        g.text(mc.font, view.tier(), x + 68 - mc.font.width(view.tier()) / 2, y - 2, tier.light(), false);
         String reward = String.format(Locale.ROOT, "%,d G", view.reward());
         int rewardWidth = mc.font.width(reward) + 4;
         g.fill(x + 75 - rewardWidth, y + 22, x + 75, y + 32, success ? 0xFF225E43 : tier.ink());
