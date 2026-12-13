@@ -106,21 +106,27 @@ final class MatchStateTest {
         var rules = MatchRules.DEFAULT.mode(2).assign(A, 0).assign(B, 0).assign(C, 1);
         var state = new MatchState(new UUID(0, 53), Stage.RUNNING, java.util.Map.of(
                 A, new MatchState.Participant("Alice", new Board(slots, 0)),
-                B, new MatchState.Participant("Bob", new Board(slots, 160)),
-                C, new MatchState.Participant("Cy", new Board(slots, 300))), rules, 30);
+                B, new MatchState.Participant("Bob", new Board(slots, 360)),
+                C, new MatchState.Participant("Cy", new Board(slots, 500))), rules, 30);
         var match = new SessionBoards(catalog, new Random(43), state);
-        assertEquals(SessionBoards.Purchase.NO_ALTERNATIVES, match.refresh(A, state.matchId(), e -> false));
-        assertEquals(java.math.BigInteger.valueOf(160), match.snapshot().balance(A));
-        assertEquals(SessionBoards.Purchase.OK, match.refresh(A, state.matchId(), e -> true));
+        assertEquals(SessionBoards.Purchase.NO_ALTERNATIVES, match.refresh(A, state.matchId(), 0, slots.getFirst().generation(), e -> false));
+        assertEquals(java.math.BigInteger.valueOf(360), match.snapshot().balance(A));
+        assertEquals(SessionBoards.Purchase.OK, match.refresh(A, state.matchId(), 0, slots.getFirst().generation(), e -> true));
         var next = match.current(A);
-        assertTrue(next.slots().stream().noneMatch(row -> slots.stream().anyMatch(old -> old.entry().itemId().equals(row.entry().itemId()))));
+        assertEquals(slots.subList(1, 3), next.slots().subList(1, 3));
+        assertEquals(slots.getFirst().generation() + 1, next.slots().getFirst().generation());
+        assertTrue(slots.stream().noneMatch(old -> old.entry().itemId().equals(next.slots().getFirst().entry().itemId())));
+        assertEquals(SessionBoards.Purchase.STALE, match.refresh(A, state.matchId(), 0, slots.getFirst().generation(), e -> true));
+        assertEquals(SessionBoards.Purchase.NO_DESTINATION, match.buyEye(B, state.matchId(), () -> false));
+        assertEquals(java.math.BigInteger.valueOf(310), match.snapshot().balance(A));
+        assertEquals(SessionBoards.Purchase.OK, match.buyEye(B, state.matchId(), () -> true));
         assertEquals(SessionBoards.Purchase.STALE, match.buyTracking(A, state.matchId(), 0, slots.getFirst().generation()));
         assertEquals(SessionBoards.Purchase.OK, match.buyTracking(A, state.matchId(), 0, next.slots().getFirst().generation()));
-        assertEquals(SessionBoards.Purchase.INSUFFICIENT, match.refresh(B, state.matchId(), e -> true));
+        assertEquals(SessionBoards.Purchase.INSUFFICIENT, match.refresh(B, state.matchId(), 0, slots.getFirst().generation(), e -> true));
         match.tickSecond();
         assertEquals(java.math.BigInteger.TEN, match.snapshot().balance(B));
-        assertEquals(java.math.BigInteger.valueOf(300), match.snapshot().balance(C));
-        assertEquals(java.math.BigInteger.valueOf(160), match.snapshot().teamStandings().getLast().score());
+        assertEquals(java.math.BigInteger.valueOf(500), match.snapshot().balance(C));
+        assertEquals(java.math.BigInteger.valueOf(360), match.snapshot().teamStandings().getLast().score());
         var store = new MatchStore(folder.resolve("shared-wallet.dat"), catalog);
         store.write(match.snapshot());
         assertEquals(match.snapshot(), store.load());

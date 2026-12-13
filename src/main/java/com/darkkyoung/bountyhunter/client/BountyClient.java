@@ -37,6 +37,9 @@ public final class BountyClient implements ClientModInitializer {
     private static TeamRankings teamRankings;
     private static BountyPackets.Wallet wallet;
 
+    static BountyPackets.Receipt receipt;
+    static int receiptTicks;
+
     public static BountyPackets.Wallet wallet() { return wallet; }
     static String balanceLabel() {
         return wallet == null ? "— G" : (wallet.shared() ? "팀 공용 " : "") +
@@ -45,10 +48,10 @@ public final class BountyClient implements ClientModInitializer {
     static boolean canPurchase(int price) {
         return wallet != null && new java.math.BigInteger(wallet.gold()).compareTo(java.math.BigInteger.valueOf(price)) >= 0;
     }
-    static boolean purchase(int index, long generation) {
+    static boolean purchase(int product, int index, long generation) {
         if (wallet == null || snapshot == null || !snapshot.matchId().equals(wallet.match())
                 || !ClientPlayNetworking.canSend(BountyPackets.PurchaseRequest.TYPE)) return false;
-        ClientPlayNetworking.send(new BountyPackets.PurchaseRequest(wallet.match(), wallet.token(), index, generation));
+        ClientPlayNetworking.send(new BountyPackets.PurchaseRequest(wallet.match(), wallet.token(), product, index, generation));
         return true;
     }
 
@@ -97,6 +100,13 @@ public final class BountyClient implements ClientModInitializer {
             if (snapshot != null && packet.match().equals(snapshot.matchId()) && packet.gold().matches("[0-9]{1,22}"))
                 wallet = packet;
         });
+        ClientPlayNetworking.registerGlobalReceiver(BountyPackets.Receipt.TYPE, (packet, context) -> {
+            receipt = packet;
+            receiptTicks = 44;
+            var player = context.client().player;
+            if (player != null) player.playSound(packet.success() ? net.minecraft.sounds.SoundEvents.EXPERIENCE_ORB_PICKUP
+                    : net.minecraft.sounds.SoundEvents.VILLAGER_NO, 0.8f, packet.success() ? 1.25f : 0.95f);
+        });
         ClientPlayNetworking.registerGlobalReceiver(BountyPackets.Tracking.TYPE, (packet, context) -> {
             if (packet.dimension().isEmpty()) TrackingCompass.clear(); else TrackingCompass.start(packet);
         });
@@ -109,6 +119,7 @@ public final class BountyClient implements ClientModInitializer {
                     client.gui.setScreen(new GuideScreen());
             }
             TrackingCompass.tick(client);
+            if (receiptTicks > 0) receiptTicks--;
             if (!client.options.keyUse.isDown()) consumedPress = false;
             if (flash > 0) flash--;
             if (insufficient > 0) insufficient--;
@@ -130,6 +141,8 @@ public final class BountyClient implements ClientModInitializer {
     private static void clearBoard() {
         snapshot = null;
         wallet = null;
+        receipt = null;
+        receiptTicks = 0;
         TrackingCompass.clear();
         rankings = Rankings.empty();
         teamRankings = null;

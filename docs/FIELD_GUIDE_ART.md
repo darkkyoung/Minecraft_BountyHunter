@@ -1,6 +1,10 @@
 # 현상금 도감 장부 스프라이트
 
-[field_journal.png](../src/main/resources/assets/bountyhunter/textures/gui/sprites/field_journal.png)는 AI로 생성한 원본에서 투명 여백을 정리하고 최근접 보간으로 줄인 20×20 PNG다. B키 도감 머리말에만 표시한다. 패널, 텍스트, 아이템, 티어 상태와 버튼은 게임의 GUI가 그리므로 해상도와 조작이 이 이미지에 의존하지 않는다.
+## Alpha 14 아트
+
+게임 GUI 스프라이트 경로에 새로 생성한 두 그림을 560px 폭의 PNG로 패키징한다. frontier_ledger는 가죽 장부와 황야의 기수, frontier_shop은 줄무늬 차양의 서부 잡화점과 청록색 진열대를 담는다. 글자와 가격, 상품 및 목표 아이콘은 실행 중에 표시한다. 장부 검색과 티어 편집, 상점 구매는 같은 가죽·황동 버튼을 사용한다.
+
+[field_journal.png](../src/main/resources/assets/bountyhunter/textures/gui/sprites/field_journal.png)는 AI로 생성한 원본에서 투명 여백을 정리하고 최근접 보간으로 줄인 20×20 PNG다. 단축바 옆에 표시한다. 패널, 텍스트, 아이템, 티어 상태와 버튼은 게임의 GUI가 그리므로 해상도와 조작이 이 이미지에 의존하지 않는다.
 
 생성 프롬프트:
 

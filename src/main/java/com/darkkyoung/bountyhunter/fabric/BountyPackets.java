@@ -23,6 +23,7 @@ public final class BountyPackets {
         PayloadTypeRegistry.clientboundPlay().register(TierConfig.TYPE, TierConfig.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Rankings.TYPE, Rankings.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(TeamRankings.TYPE, TeamRankings.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(Receipt.TYPE, Receipt.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Wallet.TYPE, Wallet.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Tracking.TYPE, Tracking.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(OpenGuide.TYPE, OpenGuide.CODEC);
@@ -157,17 +158,25 @@ public final class BountyPackets {
         @Override public Type<Wallet> type() { return TYPE; }
     }
 
-    public record PurchaseRequest(UUID match, UUID token, int slot, long generation) implements CustomPacketPayload {
-        public static final int REFRESH = -1;
-        public static final Type<PurchaseRequest> TYPE = new Type<>(Identifier.fromNamespaceAndPath("bountyhunter", "purchase_v1"));
+    public record Receipt(String text, boolean success) implements CustomPacketPayload {
+        public static final Type<Receipt> TYPE = new Type<>(Identifier.fromNamespaceAndPath("bountyhunter", "receipt_v1"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Receipt> CODEC = StreamCodec.of(
+                (buf, p) -> { buf.writeUtf(p.text(), 80); buf.writeBoolean(p.success()); },
+                buf -> new Receipt(buf.readUtf(80), buf.readBoolean()));
+        @Override public Type<Receipt> type() { return TYPE; }
+    }
+
+    public record PurchaseRequest(UUID match, UUID token, int product, int slot, long generation) implements CustomPacketPayload {
+        public static final int TRACK = 0, REFRESH = 1, EYE = 2;
+        public static final Type<PurchaseRequest> TYPE = new Type<>(Identifier.fromNamespaceAndPath("bountyhunter", "purchase_v2"));
         public static final StreamCodec<RegistryFriendlyByteBuf, PurchaseRequest> CODEC = StreamCodec.of(
-                (buf, p) -> { buf.writeUUID(p.match()); buf.writeUUID(p.token()); buf.writeByte(p.slot()); buf.writeVarLong(p.generation()); },
-                buf -> new PurchaseRequest(buf.readUUID(), buf.readUUID(), buf.readByte(), buf.readVarLong()));
+                (buf, p) -> { buf.writeUUID(p.match()); buf.writeUUID(p.token()); buf.writeByte(p.product()); buf.writeByte(p.slot()); buf.writeVarLong(p.generation()); },
+                buf -> new PurchaseRequest(buf.readUUID(), buf.readUUID(), buf.readByte(), buf.readByte(), buf.readVarLong()));
         @Override public Type<PurchaseRequest> type() { return TYPE; }
     }
 
     public record Tracking(UUID match, String dimension, net.minecraft.core.BlockPos position) implements CustomPacketPayload {
-        public static final int TICKS = 300;
+        public static final int TICKS = 200;
         public static final Type<Tracking> TYPE = new Type<>(Identifier.fromNamespaceAndPath("bountyhunter", "tracking_v1"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Tracking> CODEC = StreamCodec.of(
                 (buf, p) -> { buf.writeUUID(p.match()); buf.writeUtf(p.dimension(), 128); buf.writeBlockPos(p.position()); },

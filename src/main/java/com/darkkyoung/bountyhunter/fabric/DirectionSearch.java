@@ -1,8 +1,8 @@
 package com.darkkyoung.bountyhunter.fabric;
 
-import java.util.ArrayList;
+import java.util.PriorityQueue;
 import java.util.Comparator;
-import java.util.List;
+
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -17,58 +17,50 @@ import net.minecraft.world.phys.AABB;
 
 /** Incremental read-only search. It never generates or force-loads a chunk. */
 final class DirectionSearch {
-    static final int RADIUS = 96;
+    static final int RADIUS = 1000;
     private static final int CELLS_PER_TICK = 8192;
     private record Section(int x, int y, int z, int distance) {}
     private final ServerLevel level;
     private final BlockPos origin;
     private final Predicate<BlockState> matches;
-    private final List<Section> order;
+    private final Item item;
+    private final PriorityQueue<Section> order = new PriorityQueue<>(Comparator.comparingInt(Section::distance));
+    private int ring, edge;
     private int best = RADIUS * RADIUS + 1;
     private BlockPos nearest;
-    private int next, cell;
+    private int cell;
 
     DirectionSearch(ServerLevel level, BlockPos origin, Item item) {
         this.level = level;
         this.origin = origin.immutable();
         matches = state -> !state.isAir() && (state.getBlock().asItem() == item || sourceBlock(item, state));
-        var areas = new ArrayList<Section>();
-        for (int x = (origin.getX() - RADIUS) >> 4; x <= (origin.getX() + RADIUS) >> 4; x++) {
-            for (int z = (origin.getZ() - RADIUS) >> 4; z <= (origin.getZ() + RADIUS) >> 4; z++) {
-                var chunk = level.getChunkSource().getChunkNow(x, z);
-                if (chunk == null) continue;
-                for (var entry : chunk.getBlockEntities().entrySet()) {
-                    var entity = entry.getValue();
-                    if (!(entity instanceof Container inventory) || entity.isRemoved()
-                            || (entity instanceof RandomizableContainerBlockEntity random && random.getLootTable() != null)
-                            || !isCloser(entry.getKey())) continue;
-                    for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
-                        if (inventory.getItem(slot).is(item)) { consider(entry.getKey()); break; }
-                    }
-                }
-                for (int i = 0; i < chunk.getSections().length; i++) {
-                    int y = chunk.getSectionYFromSectionIndex(i);
-                    int d = distanceToSection(origin.getX(), x) + distanceToSection(origin.getY(), y) + distanceToSection(origin.getZ(), z);
-                    if (d < best && chunk.getSection(i).maybeHas(matches)) areas.add(new Section(x, y, z, d));
-                }
-            }
-        }
-        for (var drop : level.getEntitiesOfClass(ItemEntity.class, new AABB(origin).inflate(RADIUS),
-                entry -> entry.isAlive() && entry.getItem().is(item))) consider(drop.blockPosition());
-        order = areas.stream().sorted(Comparator.comparingInt(Section::distance)).toList();
+        this.item = item;
     }
 
     ServerLevel level() { return level; }
     BlockPos result() { return nearest; }
 
+    // Walk concentric square rings. The next ring starts at least 16 * completedRing + 1 blocks away.
     boolean step() {
-        int budget = CELLS_PER_TICK;
+        int budget = CELLS_PER_TICK, probes = 512, loaded = 32;
         var pos = new BlockPos.MutableBlockPos();
-        while (next < order.size() && budget > 0) {
-            var area = order.get(next);
-            if (area.distance() >= best) return true;
+        while (budget > 0) {
+            if (order.isEmpty()) {
+                if (ring > 0 && ((ring - 1) * 16 + 1) * ((ring - 1) * 16 + 1) >= best) return true;
+                if (probes-- == 0 || loaded == 0) return false;
+                int dx = 0, dz = 0;
+                if (ring > 0) {
+                    int side = edge / (2 * ring), offset = edge % (2 * ring) - ring;
+                    dx = switch (side) { case 0 -> offset; case 1 -> ring; case 2 -> -offset; default -> -ring; };
+                    dz = switch (side) { case 0 -> -ring; case 1 -> offset; case 2 -> ring; default -> -offset; };
+                }
+                if (++edge >= 8 * ring) { ring++; edge = 0; }
+                if (inspect((origin.getX() >> 4) + dx, (origin.getZ() >> 4) + dz)) loaded--;
+                continue;
+            }
+            var area = order.peek();
             var chunk = level.getChunkSource().getChunkNow(area.x(), area.z());
-            if (chunk == null) { next++; cell = 0; continue; }
+            if (area.distance() >= best || chunk == null) { order.remove(); cell = 0; continue; }
             var section = chunk.getSection(chunk.getSectionIndexFromSectionY(area.y()));
             while (cell < 4096 && budget-- > 0) {
                 int x = cell & 15, z = (cell >> 4) & 15, y = cell++ >> 8;
@@ -77,9 +69,34 @@ final class DirectionSearch {
                     consider(pos);
                 }
             }
-            if (cell == 4096) { next++; cell = 0; }
+            if (cell == 4096) { order.remove(); cell = 0; }
         }
-        return next == order.size();
+        return false;
+    }
+
+    private boolean inspect(int x, int z) {
+        int horizontal = distanceToSection(origin.getX(), x) + distanceToSection(origin.getZ(), z);
+        if (horizontal >= best) return false;
+        var chunk = level.getChunkSource().getChunkNow(x, z);
+        if (chunk == null) return false;
+        var bounds = new AABB(x << 4, level.getMinY(), z << 4, (x << 4) + 16, level.getMaxY() + 1, (z << 4) + 16);
+        for (var drop : level.getEntitiesOfClass(ItemEntity.class, bounds,
+                entry -> entry.isAlive() && entry.getItem().is(item))) consider(drop.blockPosition());
+        for (var entry : chunk.getBlockEntities().entrySet()) {
+            var entity = entry.getValue();
+            if (!(entity instanceof Container inventory) || entity.isRemoved()
+                    || (entity instanceof RandomizableContainerBlockEntity random && random.getLootTable() != null)
+                    || !isCloser(entry.getKey())) continue;
+            for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+                if (inventory.getItem(slot).is(item)) { consider(entry.getKey()); break; }
+            }
+        }
+        for (int i = 0; i < chunk.getSections().length; i++) {
+            int y = chunk.getSectionYFromSectionIndex(i);
+            int distance = horizontal + distanceToSection(origin.getY(), y);
+            if (distance < best && chunk.getSection(i).maybeHas(matches)) order.add(new Section(x, y, z, distance));
+        }
+        return true;
     }
 
     private boolean isCloser(BlockPos pos) {

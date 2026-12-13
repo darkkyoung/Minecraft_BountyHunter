@@ -39,25 +39,22 @@ public final class GuideClientProbe {
             context.waitForScreen(GuideScreen.class);
             context.getInput().setCursorPos(2, 2);
             context.waitTicks(2);
-            var guide = ImageIO.read(context.takeScreenshot("bountyhunter-field-guide-inventory").toFile());
+            var guide = ImageIO.read(context.takeScreenshot("bountyhunter-field-guide-ledger").toFile());
             double scale = context.computeOnClient(client -> client.getWindow().getGuiScale());
             int guiW = context.computeOnClient(client -> client.getWindow().getGuiScaledWidth());
             int guiH = context.computeOnClient(client -> client.getWindow().getGuiScaledHeight());
-            int columns = Math.max(1, Math.min(12, (guiW - 35) / 20));
-            int rows = Math.max(1, Math.min(7, (guiH - 103) / 20));
-            int x = (guiW - Math.min(guiW - 8, Math.max(220, columns * 20 + 24))) / 2;
-            int y = (guiH - rows * 20 - 89) / 2;
-            check((guide.getRGB((int) ((x + 4) * scale), (int) ((y + 7) * scale)) & 0xFFFFFF) == 0xC6C6C6,
-                    "B-key guide lacks the inventory panel surface");
+            int x = (guiW - 274) / 2;
+            int rows = Math.min(7, ((guiH - 8) * 3 / 4 - 74) / 20);
+            int y = (guiH - (rows * 20 + 74) * 4 / 3) / 2;
             int warmPixels = 0;
-            for (int sy = (int) ((y + 4) * scale); sy < (y + 22) * scale; sy++) {
-                for (int sx = (int) ((x + 8) * scale); sx < (x + 26) * scale; sx++) {
+            for (int sy = (int) ((y + 4) * scale); sy < (y + 40) * scale; sy++) {
+                for (int sx = (int) ((x + 8) * scale); sx < (x + 52) * scale; sx++) {
                     int rgb = guide.getRGB(sx, sy);
                     int red = (rgb >> 16) & 255, green = (rgb >> 8) & 255, blue = rgb & 255;
                     if (red - green >= 15 && green - blue >= 8) warmPixels++;
                 }
             }
-            check(warmPixels >= 40, "Generated journal sprite is absent from the inventory header");
+            check(warmPixels >= 40, "Missing western ledger artwork");
             double clickSx = context.computeOnClient(c -> c.getWindow().getScreenWidth() / (double) guiW);
             double clickSy = context.computeOnClient(c -> c.getWindow().getScreenHeight() / (double) guiH);
             var guideScreen = context.computeOnClient(c -> (GuideScreen) c.gui.screen());
@@ -150,7 +147,7 @@ public final class GuideClientProbe {
     public static void openShop(ClientGameTestContext context) {
         context.getInput().pressKey(InputConstants.KEY_B);
         context.waitForScreen(GuideScreen.class);
-        context.clickScreenButton("소비 기능");
+        context.clickScreenButton("상점");
         context.waitForScreen(BountyShopScreen.class);
     }
 
@@ -158,6 +155,11 @@ public final class GuideClientProbe {
         var message = context.computeOnClient(client -> ((BountyShopScreen) client.gui.screen()).targetButton(slot)
                 .getMessage().getString());
         context.clickScreenButton(message);
+    }
+
+    public static void waitForReceipt(ClientGameTestContext context, String text) {
+        context.waitFor(client -> BountyClient.receipt != null && BountyClient.receiptTicks > 0
+                && BountyClient.receipt.text().contains(text), 300);
     }
 
     public static void waitForCompass(ClientGameTestContext context) {

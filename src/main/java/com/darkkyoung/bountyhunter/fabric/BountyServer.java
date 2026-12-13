@@ -17,6 +17,7 @@ import com.darkkyoung.bountyhunter.core.SessionBoards;
 import com.darkkyoung.bountyhunter.fabric.BountyPackets.Snapshot;
 import com.darkkyoung.bountyhunter.fabric.BountyPackets.Submit;
 import com.darkkyoung.bountyhunter.fabric.BountyPackets.View;
+import com.darkkyoung.bountyhunter.fabric.BountyPackets.PurchaseRequest;
 import java.io.IOException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.Map;
@@ -141,37 +142,49 @@ public final class BountyServer {
         UUID id = player.getUUID();
         if (server.getPlayerList().getPlayer(id) != player || world == null || session == null
                 || session.snapshot().stage() != Stage.RUNNING || !session.snapshot().matchId().equals(packet.match())
-                || !packet.token().equals(world.purchaseTokens.get(id)) || !player.isAlive() || !survival(player)) return;
+                || !packet.token().equals(world.purchaseTokens.get(id))) return;
         world.purchaseTokens.put(id, UUID.randomUUID());
         var board = session.current(id);
-        boolean refresh = packet.slot() == BountyPackets.PurchaseRequest.REFRESH;
-        if (board == null) return;
-        if (!refresh && (world.tracking.containsKey(id) || world.tracking.size() >= 16
+        if (board == null || !ServerPlayNetworking.canSend(player, BountyPackets.Receipt.TYPE)) return;
+        if (!player.isAlive() || !survival(player)) {
+            receipt(player, "생존 모드에서만 구매할 수 있습니다", false);
+            syncWallet(server, player);
+            return;
+        }
+        if (packet.product() == PurchaseRequest.TRACK && (world.tracking.containsKey(id) || world.tracking.size() >= 16
                 || !ServerPlayNetworking.canSend(player, BountyPackets.Tracking.TYPE))) {
-            message(player, "이미 탐색 중이거나 탐색이 혼잡합니다. 잠시 후 다시 시도하세요.");
+            receipt(player, "탐색 중입니다 · 잠시 후 다시 시도하세요", false);
             syncWallet(server, player);
             return;
         }
-        var result = refresh ? session.refresh(id, packet.match(), eligible(session.catalog(), player))
-                : session.buyTracking(id, packet.match(), packet.slot(), packet.generation());
+        var result = switch (packet.product()) {
+            case PurchaseRequest.REFRESH -> session.refresh(id, packet.match(), packet.slot(), packet.generation(),
+                    eligible(session.catalog(), player));
+            case PurchaseRequest.TRACK -> session.buyTracking(id, packet.match(), packet.slot(), packet.generation());
+            case PurchaseRequest.EYE -> session.buyEye(id, packet.match(), () -> SafeTravel.move(player));
+            default -> SessionBoards.Purchase.STALE;
+        };
         if (result != SessionBoards.Purchase.OK) {
-            message(player, switch (result) {
-                case INSUFFICIENT -> "사용 가능한 골드가 부족합니다.";
-                case NO_ALTERNATIVES -> "새 바운티 후보가 부족해 골드를 차감하지 않았습니다.";
-                default -> "바운티가 바뀌었습니다. 다시 선택하세요.";
-            });
+            receipt(player, switch (result) {
+                case INSUFFICIENT -> "골드가 부족합니다";
+                case NO_ALTERNATIVES -> "교체할 바운티 없음 · 차감 없음";
+                case NO_DESTINATION -> "안전하게 이동할 수 없습니다 · 차감 없음";
+                default -> "바운티가 바뀌었습니다 · 다시 선택하세요";
+            }, false);
             syncWallet(server, player);
             return;
         }
-        if (refresh) {
+        if (packet.product() == PurchaseRequest.REFRESH) {
             sync(server, player, -1);
-            message(player, "50 G를 사용해 내 바운티 3개를 바꿨습니다.");
+            receipt(player, "바운티 #" + (packet.slot() + 1) + " 교체 완료  −50 G", true);
+        } else if (packet.product() == PurchaseRequest.EYE) {
+            receipt(player, "엔더의 눈 · 이동 완료  −100 G", true);
         } else {
             var target = BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.parse(
                     board.slots().get(packet.slot()).entry().itemId()));
             ServerPlayNetworking.send(player, new BountyPackets.Tracking(packet.match(), "", net.minecraft.core.BlockPos.ZERO));
             world.tracking.put(id, new DirectionSearch(player.level(), player.blockPosition(), target));
-            message(player, "100 G 사용 · 현재 차원의 주변을 탐색하는 중입니다.");
+            receipt(player, "나침반 · 목표 탐색 중", true);
         }
         syncWallets(server);
     }
@@ -185,16 +198,20 @@ public final class BountyServer {
         var player = server.getPlayerList().getPlayer(next.getKey());
         var search = next.getValue();
         if (player == null) return;
-        if (player.level() != search.level()) { message(player, "차원을 이동해 추적이 종료됐습니다."); return; }
+        if (player.level() != search.level()) { receipt(player, "차원 이동 · 탐색 종료", false); return; }
         if (!search.step()) { world.tracking.putLast(next.getKey(), search); return; }
         var found = search.result();
         if (found == null) {
-            message(player, "꽝 · 현재 차원의 탐색 범위에 해당 물품이 없습니다.");
+            receipt(player, "꽝 · 탐색 범위에 목표 없음  −200 G", false);
         } else {
             ServerPlayNetworking.send(player, new BountyPackets.Tracking(session.snapshot().matchId(),
                     player.level().dimension().identifier().toString(), found));
-            message(player, "방향을 찾았습니다. 15초 동안 나침반을 확인하세요.");
+            receipt(player, "방향 발견 · 나침반 10초  −200 G", true);
         }
+    }
+
+    private static void receipt(ServerPlayer player, String text, boolean success) {
+        ServerPlayNetworking.send(player, new BountyPackets.Receipt(text, success));
     }
 
     private static void message(ServerPlayer player, String message) {
