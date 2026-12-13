@@ -100,7 +100,12 @@ final class TrackingCompass {
         String vertical = pos.y > Math.max(2, pos.horizontalDistance() * 0.24) ? " ↑"
                 : pos.y < -Math.max(2, pos.horizontalDistance() * 0.24) ? " ↓" : "";
         String label = horizontal + vertical + " · " + ((remaining + 19) / 20) + "초";
-        g.text(client.font, label, (g.guiWidth() - client.font.width(label)) / 2,
-                g.guiHeight() / 2 + 38, 0xFFFCE295, true);
+        // Keep the needle unobscured and the caption clear of the centered purchase receipt.
+        int w = client.font.width(label);
+        int x = Math.min(g.guiWidth() - w - 6, g.guiWidth() / 2 + Math.max(36, g.guiHeight() / 8));
+        int y = g.guiHeight() / 2 + g.guiHeight() / 6 - 4;
+        g.fill(x - 4, y - 3, x + w + 4, y + 11, 0xD02A1910);
+        g.fill(x - 4, y - 3, x - 3, y + 11, 0xFFF2BD67);
+        g.text(client.font, label, x, y, 0xFFFCE295, true);
     }
 }

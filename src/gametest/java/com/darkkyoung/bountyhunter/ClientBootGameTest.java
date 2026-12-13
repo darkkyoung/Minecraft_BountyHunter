@@ -384,6 +384,8 @@ public final class ClientBootGameTest implements FabricClientGameTest {
                 client.player.setXRot(0);
             });
             context.waitTicks(5);
+            GuideClientProbe.waitForAcceptanceDone(context);
+            context.waitTicks(2);
             assertCompassRender(capture(context, "bountyhunter-tracking-compass"));
 
             context.runOnClient(client -> {
