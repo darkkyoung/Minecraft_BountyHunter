@@ -1,6 +1,9 @@
 package com.darkkyoung.bountyhunter.fabric;
 
 import com.darkkyoung.bountyhunter.core.Board;
+import com.darkkyoung.bountyhunter.core.MatchState;
+import com.darkkyoung.bountyhunter.core.TeamLeaderboard;
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -19,6 +22,7 @@ public final class BountyPackets {
         PayloadTypeRegistry.clientboundPlay().register(MenuUi.TYPE, MenuUi.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(TierConfig.TYPE, TierConfig.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Rankings.TYPE, Rankings.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(TeamRankings.TYPE, TeamRankings.CODEC);
     }
 
     public record Submit(UUID matchId, int slot, long generation, boolean offHand) implements CustomPacketPayload {
@@ -85,6 +89,58 @@ public final class BountyPackets {
                 });
         public static Rankings empty() { return new Rankings(false, List.of()); }
         @Override public Type<Rankings> type() { return TYPE; }
+    }
+
+    /** Separate payload so the previous development build keeps its existing ranking codec. */
+    public record TeamRankings(int ownTeam, List<TeamLeaderboard.Team> teams, List<RankRow> members, int hidden)
+            implements CustomPacketPayload {
+        public static final int MEMBER_LIMIT = 5;
+        private static final int TOTAL_DIGITS = 22; // MAX_PLAYERS times Long.MAX_VALUE
+        public static final Type<TeamRankings> TYPE = new Type<>(Identifier.fromNamespaceAndPath("bountyhunter", "team_rankings_v1"));
+        public TeamRankings {
+            teams = List.copyOf(teams);
+            members = List.copyOf(members);
+            int teamCount = teams.size();
+            if (teamCount < 2 || teamCount > 4 || members.isEmpty() || members.size() > MEMBER_LIMIT
+                    || hidden < 0 || hidden > MatchState.MAX_PLAYERS - members.size()
+                    || teams.stream().noneMatch(row -> row.id() == ownTeam)
+                    || teams.stream().anyMatch(row -> row.id() < 0 || row.id() >= teamCount
+                            || row.rank() < 1 || row.rank() > teamCount || row.score().signum() < 0))
+                throw new IllegalArgumentException("Invalid team rankings");
+        }
+
+        public static final StreamCodec<RegistryFriendlyByteBuf, TeamRankings> CODEC = StreamCodec.of(
+                (buf, packet) -> {
+                    buf.writeByte(packet.ownTeam());
+                    buf.writeByte(packet.teams().size());
+                    for (var team : packet.teams()) {
+                        buf.writeByte(team.id());
+                        buf.writeByte(team.rank());
+                        buf.writeUtf(team.score().toString(), TOTAL_DIGITS);
+                    }
+                    buf.writeByte(packet.members().size());
+                    for (var row : packet.members()) {
+                        buf.writeUUID(row.player());
+                        buf.writeUtf(row.name(), 32);
+                        buf.writeVarLong(row.score());
+                    }
+                    buf.writeVarInt(packet.hidden());
+                }, buf -> {
+                    int ownTeam = buf.readUnsignedByte(), count = buf.readUnsignedByte();
+                    if (count < 2 || count > 4) throw new IllegalArgumentException("Invalid team count");
+                    var teams = new ArrayList<TeamLeaderboard.Team>(count);
+                    for (int i = 0; i < count; i++) {
+                        int id = buf.readUnsignedByte(), rank = buf.readUnsignedByte();
+                        teams.add(new TeamLeaderboard.Team(rank, id, new BigInteger(buf.readUtf(TOTAL_DIGITS))));
+                    }
+                    int size = buf.readUnsignedByte();
+                    if (size < 1 || size > MEMBER_LIMIT) throw new IllegalArgumentException("Invalid team member count");
+                    var members = new ArrayList<RankRow>(size);
+                    for (int i = 0; i < size; i++)
+                        members.add(new RankRow(0, buf.readUUID(), buf.readUtf(32), buf.readVarLong()));
+                    return new TeamRankings(ownTeam, teams, members, buf.readVarInt());
+                });
+        @Override public Type<TeamRankings> type() { return TYPE; }
     }
 
     public record View(String itemId, String koreanName, String tier, int quantity, long reward, long generation) {}

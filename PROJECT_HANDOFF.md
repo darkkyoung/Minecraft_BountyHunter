@@ -1,5 +1,9 @@
 # 프로젝트 인수인계
 
+## 2026-12-14 — 26.4 Alpha 12 팀전 HUD
+- 새 팀전 랭킹 패킷은 서버의 팀 합계와 우리 팀원만 담으며 최대 5명과 생략 수를 전송한다. 기존 패킷은 개인전과 이전 클라이언트에 남아 있다. 새 팀전 HUD는 서버와 클라이언트 모두 Alpha 12 이상을 설치해야 표시된다.
+
+
 ## 2026-12-14 — 26.4 Alpha 11 개발판 공개 (dev 48)
 
 - 현재 26.4 개발판 [dev 48 / alpha.11](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-48-456f635e773d) · 소스 `456f635e773df9ec7ffae093ae6d261f9cc89558` · [배포 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49127183073). 런처 EXE 변경 없이 기존 26.4용에서 업데이트 가능하다. 클라이언트 검증과 별도로 실제 사용자 2인 이상에서 순위 동기화와 화면 가독성을 확인한다.

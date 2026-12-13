@@ -76,6 +76,29 @@ final class MatchStateTest {
         }
     }
 
+    @Test void teamLeaderboardKeepsExactTotalsAndCompetitionRanks() {
+        var slots = Board.start(catalog(10), new Random(19)).slots();
+        var huge = new Board(slots, Long.MAX_VALUE);
+        var zero = new Board(slots, 0);
+        var d = new UUID(0, 4);
+        var e = new UUID(0, 5);
+        var rules = MatchRules.DEFAULT.mode(3).assign(A, 0).assign(B, 0).assign(C, 1).assign(d, 1).assign(e, 2);
+        var state = new MatchState(new UUID(0, 30), Stage.RUNNING, java.util.Map.of(
+                A, new MatchState.Participant("Alpha", huge), B, new MatchState.Participant("Bravo", huge),
+                C, new MatchState.Participant("Charlie", huge), d, new MatchState.Participant("Delta", huge),
+                e, new MatchState.Participant("Echo", zero)), rules, -1);
+
+        var view = TeamLeaderboard.of(state);
+        assertEquals(List.of(1, 1, 3), view.teams().stream().map(TeamLeaderboard.Team::rank).toList());
+        assertEquals(List.of(0, 1, 2), view.teams().stream().map(TeamLeaderboard.Team::id).toList());
+        assertEquals(java.math.BigInteger.valueOf(Long.MAX_VALUE).multiply(java.math.BigInteger.TWO), view.teams().getFirst().score());
+        assertEquals(List.of(A, B), view.membersOf(0).stream().map(MatchState.Standing::player).toList());
+        assertEquals(List.of(B), view.preview(0, B, 1).members().stream().map(MatchState.Standing::player).toList());
+        assertEquals(1, view.preview(0, B, 1).hidden());
+        assertEquals(0, view.preview(0, B, 5).hidden());
+        assertTrue(TeamLeaderboard.of(MatchState.waiting(new UUID(0, 31))).teams().isEmpty());
+    }
+
     @Test void participantMayLeaveOnlyBeforeStart() {
         var match = create(catalog(10));
         assertTrue(match.register(A, "Alpha"));

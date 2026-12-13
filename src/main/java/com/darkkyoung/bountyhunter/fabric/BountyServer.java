@@ -6,6 +6,7 @@ import java.util.function.Predicate;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.Level;
 import com.darkkyoung.bountyhunter.core.MatchState;
+import com.darkkyoung.bountyhunter.core.TeamLeaderboard;
 import com.darkkyoung.bountyhunter.core.MatchRules;
 import java.util.UUID;
 import java.util.HashMap;
@@ -355,6 +356,8 @@ public final class BountyServer {
         var state = session == null ? null : session.snapshot();
         var standing = state != null && state.stage() == Stage.RUNNING ? state.standings() :
                 java.util.List.<MatchState.Standing>of();
+        var teamBoard = state != null && state.stage() == Stage.RUNNING && state.rules().teamCount() > 0
+                ? TeamLeaderboard.of(state) : null;
         var top = standing.stream().limit(BountyPackets.Rankings.TOP).map(BountyServer::rankRow).toList();
         var tail = new HashMap<UUID, BountyPackets.RankRow>();
         for (int i = top.size(); i < standing.size(); i++) {
@@ -365,6 +368,14 @@ public final class BountyServer {
             if (!ServerPlayNetworking.canSend(player, BountyPackets.Rankings.TYPE)) continue;
             if (state == null || state.stage() != Stage.RUNNING || !state.participants().containsKey(player.getUUID())) {
                 ServerPlayNetworking.send(player, BountyPackets.Rankings.empty());
+                continue;
+            }
+            if (teamBoard != null && ServerPlayNetworking.canSend(player, BountyPackets.TeamRankings.TYPE)) {
+                int team = state.rules().teams().get(player.getUUID());
+                var preview = teamBoard.preview(team, player.getUUID(), BountyPackets.TeamRankings.MEMBER_LIMIT);
+                ServerPlayNetworking.send(player, new BountyPackets.TeamRankings(team, teamBoard.teams(),
+                        preview.members().stream().map(row -> new BountyPackets.RankRow(0, row.player(), row.name(), row.score())).toList(),
+                        preview.hidden()));
                 continue;
             }
             var rows = new java.util.ArrayList<>(top);

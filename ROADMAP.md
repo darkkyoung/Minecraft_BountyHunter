@@ -1,5 +1,9 @@
 # Bounty Hunter — 개발 로드맵
 
+## 2026-12-14 — 26.4 Alpha 12 팀전 HUD
+- 2~4팀 합계·공동 순위·우리 팀 강조와 우리 팀원 개인 점수를 같은 HUD에 표시한다. 개인전 회귀와 팀전의 접속·제출·종료 동기화를 자동 검증한다.
+
+
 ## 2026-12-14 — 26.4 Alpha 11 개발판 공개 (dev 48)
 
 - [26.4 dev 48 / Alpha 11](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-48-456f635e773d)의 수배지·도감·순위 및 커스텀 설정을 [자동 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49127183073)했다. 사용자 PC 고해상도 화면과 독립 클라이언트 2대 다인 순위 플레이테스트는 후속이다.

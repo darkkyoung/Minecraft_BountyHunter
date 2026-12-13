@@ -1,5 +1,6 @@
 package com.darkkyoung.bountyhunter.client;
 
+import com.darkkyoung.bountyhunter.fabric.BountyPackets.TeamRankings;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -10,6 +11,7 @@ final class HudEditorScreen extends Screen {
     private static final int GOLD = 0xFFF1CD76;
     private static final int HANDLE = 11;
     private final Screen parent;
+    private final TeamRankings teamPreview = BountyClient.teamRankings();
     private HudPreferences.Layout draft = HudPreferences.layout();
     private enum Target {
         BOUNTY(HudPlacement.WIDTH, HudPlacement.HEIGHT, HudPlacement.DEFAULT),
@@ -71,14 +73,15 @@ final class HudEditorScreen extends Screen {
     private HudPlacement placement() { return target == Target.BOUNTY ? draft.bounty() : draft.rankings(); }
     private void resize(double amount) {
         var p = placement();
-        set(p.resized(p.scale() + amount, width, height, target.width, target.height));
+        set(p.resized(p.scale() + amount, width, height, target.width, targetHeight()));
     }
+    private int targetHeight() { return target == Target.RANK ? RankHud.height(teamPreview) : target.height; }
     private String targetLabel() { return target == Target.BOUNTY ? "대상: 현상금" : "대상: 순위표"; }
     private void select(Target value) { target = value; targetButton.setMessage(Component.literal(targetLabel())); }
 
     HudPlacement.Box previewBox() { return target == Target.BOUNTY ? bountyBox() : rankBox(); }
     private HudPlacement.Box bountyBox() { return draft.bounty().box(width, height); }
-    HudPlacement.Box rankBox() { return draft.rankings().box(width, height, HudPlacement.RANK_WIDTH, HudPlacement.RANK_HEIGHT); }
+    HudPlacement.Box rankBox() { return draft.rankings().box(width, height, HudPlacement.RANK_WIDTH, RankHud.height(teamPreview)); }
 
     @Override public void extractRenderState(GuiGraphicsExtractor g) {
         var box = previewBox();
@@ -88,7 +91,7 @@ final class HudEditorScreen extends Screen {
             g.fill(HudPlacement.EDGE, cy, width - HudPlacement.EDGE, cy + 1, 0x99F1CD76);
         }
         BountyHud.drawPreview(minecraft, g, bountyBox());
-        RankHud.draw(minecraft, g, rankBox(), BountyClient.rankings(), true);
+        RankHud.draw(minecraft, g, rankBox(), BountyClient.rankings(), teamPreview, true);
         g.fill(box.x() - 1, box.y() - 1, box.right() + 1, box.y(), GOLD);
         g.fill(box.x() - 1, box.bottom(), box.right() + 1, box.bottom() + 1, GOLD);
         g.fill(box.right() - HANDLE, box.bottom() - HANDLE, box.right(), box.bottom(), GOLD);
@@ -126,15 +129,16 @@ final class HudEditorScreen extends Screen {
         if (resizing) {
             // Project the gesture onto the aspect-ratio diagonal. Anchor the
             // upper-left in the editor until a viewport edge limits it.
-            double change = (movedX * target.width + movedY * target.height)
-                    / (target.width * target.width + target.height * target.height);
+            int baseHeight = targetHeight();
+            double change = (movedX * target.width + movedY * baseHeight)
+                    / (target.width * target.width + baseHeight * baseHeight);
             set(new HudPlacement(0, 0, grabbed.scale() + change).at(grabbed.x(), grabbed.y(), width, height,
-                    target.width, target.height));
+                    target.width, baseHeight));
         } else {
             var p = placement();
             set(snapping && !event.hasAltDown()
-                    ? p.snappedAt(grabbed.x() + movedX, grabbed.y() + movedY, width, height, target.width, target.height)
-                    : p.at(grabbed.x() + movedX, grabbed.y() + movedY, width, height, target.width, target.height));
+                    ? p.snappedAt(grabbed.x() + movedX, grabbed.y() + movedY, width, height, target.width, targetHeight())
+                    : p.at(grabbed.x() + movedX, grabbed.y() + movedY, width, height, target.width, targetHeight()));
         }
         return true;
     }
