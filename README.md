@@ -6,7 +6,7 @@
 
 [개발 Release / BountyHunter-Setup.exe](https://github.com/darkkyoung/Minecraft_BountyHunter/releases) · [Windows 설치 및 업데이트 안내](launcher/README.md) · [자동 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/workflows/launcher.yml)
 
-**Minecraft 26.4 개발판 / 26.3·26.4 공용 런처:** [Windows EXE 받기](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-24-b385f7c88cde/BountyHunter-Setup.exe) · [개발판](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-24-b385f7c88cde) · [검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48976240278).
+**Minecraft 26.4 개발판 / 26.3·26.4 공용 런처:** [Windows EXE 받기](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-29-79c36bec4233/BountyHunter-Setup.exe) · [개발판](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-29-79c36bec4233) · [검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49106117996). 이미 26.4 지원 EXE를 받았다면 다시 내려받을 필요가 없습니다.
 
 **검증된 Phase 1 배포:** [Windows EXE 직접 받기](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.3-5-16888aa8f23f/BountyHunter-Setup.exe) · [dev 5 / alpha.2](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.3-5-16888aa8f23f) · [처음 받은 EXE로 업데이트한 Windows 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/46850765806). EXE SHA-256: `27948209eaafa8c8b7192de587a00303b616da0ff34d45837e0a53cbf92687bd`. 게임을 실행하면 `/bountyhunter version`이 모드·Minecraft·Loader의 로드된 버전을 표시합니다.
 
@@ -26,7 +26,7 @@
 
 - 26.4에서는 월드에 접속하면 채팅에 바운티 헌터 메뉴가 표시됩니다. 채팅을 열고 **[참가 등록]**을 누르거나 `/bountyhunter`로 메뉴를 다시 열 수 있습니다. 싱글플레이 월드 소유자는 바닐라 치트 설정을 바꾸지 않고 메뉴에서 경기를 운영할 수 있습니다.
 
-- 핫바 오른쪽 노란 책에 표시된 **B**를 눌러 도감을 엽니다. 도감에는 검토용 212개와 보상 초안이 표시됩니다. 도감 우하단의 **편집**에서 목록을 드래그하고 모서리 손잡이로 크기를 조절한 뒤 **저장**할 수 있습니다.
+- 핫바 오른쪽 노란 책에 표시된 **B**를 눌러 도감을 엽니다. 도감에는 검토용 212개와 보상 초안이 표시됩니다. 도감 우하단의 **편집**에서 목록을 드래그하고 모서리 손잡이로 크기를 조절한 뒤 **저장**할 수 있습니다. [실제 도감](docs/screens/field-guide.png) · [실제 HUD 편집](docs/screens/hud-editor.png).
 - 진행 중 현상금 3개는 기본으로 화면 상단 중앙에 표시됩니다. 제작법 알림이 떠도 사라지지 않고, 화면이 좁아 겹칠 때만 잠깐 알림 아래로 이동합니다. 보스 체력바는 현상금 목록 아래에 표시됩니다.
 - 생존 모드에서만 제출할 수 있습니다. 주 손이 비어 있을 때만 보조 손으로 제출할 수 있어, 주 손의 비대상 아이템은 바닐라대로 사용됩니다. 우클릭을 누르고 있는 동안 한 번만 제출하며 대상 아이템은 동시에 설치·사용되지 않습니다. 수량이 부족하면 HUD에 안내합니다.
 - 테스트용 아이템 8종만 등장합니다. 티어·수량·보상·가중치는 정식 밸런스가 아닙니다.

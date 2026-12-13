@@ -50,3 +50,5 @@ Phase 1 구현: `bountyhunter` 첫 부트 JAR와 한국어 명령, 전용 WPF �
 ## 클라이언트 도감과 HUD 편집
 
 편집은 플레이어 자신의 config/bountyhunter-hud.properties에만 저장한다. B 메뉴의 보상은 기존 서버 카탈로그와 분리된 참고 초안이다.
+
+[26.4 alpha.8 개발판](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-29-79c36bec4233) · [PR #9](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/9) · [배포 CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49106117996) · [첫 26.4 EXE 업데이트 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49106117996/job/151055910348). 배포는 `79c36bec4233a7026489d99228694abca02a25a7`에서 수행했다. 다음은 실제 플레이 캡처로 레이아웃과 가독성을 확인하고, 별도 승인 후 후보 항목의 티어·보상·등장 조건을 정식 카탈로그에 반영하는 일이다.

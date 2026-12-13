@@ -76,3 +76,5 @@
 ## 바운티 도감과 HUD 편집
 
 핫바 오른쪽에 노란 도감 책과 키를 표시한다. 기본 B로 26.4 티어 초안 212개와 제안 보상 10/30/100/400/1,800/9,000 G를 열람한다. 도감의 제안 보상은 서버 경기의 실제 지급액을 변경하지 않는다.
+
+- [PR #9](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/9), 배포 SHA `79c36bec4233a7026489d99228694abca02a25a7`, [26.4 dev prerelease](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-29-79c36bec4233), [main CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49106117996). [실제 26.4 Fabric 클라이언트](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49106117996/job/151055001541)에서 책 아이콘, 212개 실제 레지스트리 ID, B, 티어 탭, 드래그·크기 조절, 저장 뒤 디스크 재로드, 편집 취소를 확인했다. [도감](docs/screens/field-guide.png) · [편집](docs/screens/hud-editor.png). [공개 Windows 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49106117996/job/151055910348)에서 기존 26.4 지원 EXE로 JAR 업데이트와 최초 26.3 전용 EXE의 기존 업데이트를 검증했다. 사용자 PC 및 타 모드 HUD 조합 체감은 별도다.
