@@ -62,3 +62,9 @@ Phase 1 구현: `bountyhunter` 첫 부트 JAR와 한국어 명령, 전용 WPF �
 - [PR #10](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/10)의 실제 클라이언트 검증에 HUD 테두리·배경과 도감 바탕·장부 스프라이트 검사를 추가했다. 사용자 PC에서는 밝은 지형 위 대비 및 작은 GUI 배율의 글자 가독성을 별도로 확인한다. 랜덤 제출량 범위는 미확정으로 이번 UI 변경에는 포함하지 않는다.
 
 - 배포 SHA `390e19dd8312388641d1e61668225b0dcafabd4b`, [26.4 dev 32 / alpha.9](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-32-390e19dd8312). [PR 검사](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49114854513)와 [main 공개 패키지·기존 Windows 런처 업데이트 검사](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49115230687) 통과. 실제 26.4 Fabric 캡처는 [HUD](docs/screens/bounty-hud-inventory.png)와 [B 도감](docs/screens/field-guide-inventory.webp) 참조.
+
+
+## 2026-12-13 — 26.4 Full catalog / submission UX (검증 후보)
+- 승인된 티어 개정표의 1,686개 ID, 티어, 최소/최대, 상태 및 출제 조건을 `src/main/resources/bountyhunter/guide/26.4-full.tsv`로 이전. 후보 1,391개만 출제 가능, 검토 101/보류 68/제외 126은 도감만 표시한다. 런타임 레지스트리와 손 스택 한도를 검사하고 상한을 실제 스택에 맞춘다. A는 1개. 티어 먼저 추첨(F/E/D/C/B/A=25/30/25/13/6/1, 가능 티어끼리 정규화) 후 항목 및 수량 무작위. 차원/전리품 조건은 현재 차원 또는 소지 여부로 보수적으로 해금한다. 영구적인 진행도 해금과 계열 가중치 보정, 개별 생존 경로의 전수 검증은 후속 작업이다.
+- 저장된 실제 수량의 범위 검증 및 이전 두 고정 카탈로그 복원 유지. 우클릭 서버 성공 시 정확한 수량만 차감, 손 흔들기/1인칭 장비 리셋 모션, 경험치 픽업 음향과 파티클, 보상 강조. 도감과 HUD 단축키에 기존 AI 장부 스프라이트 재사용. HUD 편집 중앙/가장자리 스냅, 6방향 정렬, Alt 일시 해제, 5% 배율 조절 추가.
+- 검증 후보이며 main/공개 배포 완료를 의미하지 않는다. 실제 CI, 멀티플레이 및 사용자 PC의 디자인·밸런스 검토 필요. 새 버전이 검증될 때까지 기존 dev 32 유지.
