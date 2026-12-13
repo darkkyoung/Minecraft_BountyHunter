@@ -356,6 +356,42 @@ public final class ClientBootGameTest implements FabricClientGameTest {
                         && board.members().stream().anyMatch(row -> row.player().equals(profile.id())
                                 && row.score() == 150 + assigned.reward());
             }, 100);
+            int earned = 400 + (int) assigned.reward();
+            context.waitFor(client -> BountyClient.wallet() != null && BountyClient.wallet().shared()
+                    && BountyClient.wallet().gold().equals(Integer.toString(earned)), 100);
+            server.runCommand("execute at " + profile.name() + " run setblock ~2 ~ ~ minecraft:cobblestone");
+            GuideClientProbe.openShop(context);
+            GuideClientProbe.selectShopSlot(context, 1);
+            context.clickScreenButton("방향 추적 · 100 G");
+            context.waitFor(client -> BountyClient.wallet().gold().equals(Integer.toString(earned - 100)), 100);
+            GuideClientProbe.waitForCompass(context);
+            context.runOnClient(client -> {
+                client.gui.toastManager().clear();
+                client.gui.hud.getChat().clearMessages(false);
+                client.player.setXRot(0);
+            });
+            context.waitTicks(5);
+            assertCompassRender(capture(context, "bountyhunter-tracking-compass"));
+
+            context.runOnClient(client -> {
+                var slots = BountyClient.snapshot().slots();
+                var wallet = BountyClient.wallet();
+                ClientPlayNetworking.send(new BountyPackets.PurchaseRequest(wallet.match(), wallet.token(), 2, slots.get(2).generation()));
+            });
+            context.waitFor(client -> chat.stream().anyMatch(line -> line.getString().contains("꽝 ·")), 140);
+            context.waitFor(client -> BountyClient.wallet().gold().equals(Integer.toString(earned - 200)), 100);
+            var previous = context.computeOnClient(client -> BountyClient.snapshot().slots());
+            context.runOnClient(client -> {
+                var wallet = BountyClient.wallet();
+                var request = new BountyPackets.PurchaseRequest(wallet.match(), wallet.token(), BountyPackets.PurchaseRequest.REFRESH, 0);
+                ClientPlayNetworking.send(request);
+                ClientPlayNetworking.send(request);
+            });
+            context.waitFor(client -> BountyClient.wallet().gold().equals(Integer.toString(earned - 250))
+                    && BountyClient.snapshot().slots().stream().noneMatch(slot -> previous.stream()
+                            .anyMatch(old -> old.itemId().equals(slot.itemId()))), 100);
+            check(context.computeOnClient(client -> BountyClient.teamRankings().teams().getFirst().score().intValue()) == earned,
+                    "Shared gold purchases must not reduce the team ranking score");
             server.runCommand("bountyhunter end");
             context.waitFor(client -> BountyClient.snapshot() == null && BountyClient.teamRankings() == null, 100);
         }
@@ -382,9 +418,11 @@ public final class ClientBootGameTest implements FabricClientGameTest {
             });
             context.waitFor(client -> chat.stream().anyMatch(line -> line.getString().equals("제한 시간: 37분")), 100);
             context.runOnClient(client -> MenuClick.perform(action(chat, "/bountyhunter config timeedit 0"), client));
-            context.waitFor(client -> chat.stream().anyMatch(line -> line.getString().equals("현재: 37분")), 100);
+            context.waitFor(client -> chat.stream().anyMatch(line -> line.getString().contains("[-]  37분  [+]")), 100);
             context.runOnClient(client -> MenuClick.perform(action(chat, "/bountyhunter config timeadjust 5"), client));
-            context.waitFor(client -> chat.stream().anyMatch(line -> line.getString().equals("현재: 42분")), 100);
+            context.waitFor(client -> chat.stream().anyMatch(line -> line.getString().contains("[-]  42분  [+]")), 100);
+            context.runOnClient(client -> MenuClick.perform(action(chat, "/bountyhunter config tiers 0"), client));
+            GuideClientProbe.verifyTierSave(context);
             context.waitFor(client -> action(chat, "/bountyhunter matchui start") != null, 120);
             context.runOnClient(client -> {
                 check(!available(client.player.connection, "start"), "Cheats should still be disabled");
@@ -447,6 +485,18 @@ public final class ClientBootGameTest implements FabricClientGameTest {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+    }
+
+    private static void assertCompassRender(BufferedImage image) {
+        int matching = 0;
+        for (int y = image.getHeight() / 2 + 4; y < image.getHeight() * 3 / 4; y++) {
+            for (int x = image.getWidth() * 43 / 100; x < image.getWidth() * 57 / 100; x++) {
+                int color = image.getRGB(x, y);
+                int red = (color >> 16) & 255, green = (color >> 8) & 255, blue = color & 255;
+                if (red > 120 && red > green * 2 && red > blue * 2) matching++;
+            }
+        }
+        check(matching > 16, "The compass's red needle was not actually rendered below the crosshair");
     }
 
     private static Stripe stripe(BufferedImage image, int color, int minimum, boolean rightHalf) {

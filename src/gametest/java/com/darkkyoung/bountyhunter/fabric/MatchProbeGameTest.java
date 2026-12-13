@@ -18,7 +18,7 @@ public final class MatchProbeGameTest {
 
     public static void seedTeamMatch(Path path, UUID player, String name) {
         var catalog = PlaytestCatalog.load();
-        var ids = List.of("minecraft:dirt", "minecraft:cobblestone", "minecraft:oak_log");
+        var ids = List.of("minecraft:dirt", "minecraft:cobblestone", "minecraft:beacon");
         var slots = ids.stream().map(id -> catalog.entries().stream().filter(entry -> entry.itemId().equals(id))
                 .findFirst().map(entry -> new Board.Slot(entry, 1)).orElseThrow()).toList();
         UUID ally = new UUID(0, 11), rival = new UUID(0, 12), other = new UUID(0, 13);

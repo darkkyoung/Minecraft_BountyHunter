@@ -1,6 +1,9 @@
 package com.darkkyoung.bountyhunter.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.darkkyoung.bountyhunter.fabric.BountyPackets;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import java.util.UUID;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -9,6 +12,7 @@ import java.util.Map;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -23,6 +27,14 @@ final class GuideScreen extends Screen {
     private static final int SLOT = 18, TEXT = 0xFF262626;
     private static final Identifier FIELD_JOURNAL = Identifier.fromNamespaceAndPath("bountyhunter", "field_journal");
     private final Map<String, ItemStack> icons = new HashMap<>();
+    private final Map<String, String> searchIndex = new HashMap<>();
+    private final Map<String, String> draft = new java.util.LinkedHashMap<>();
+    private final UUID editMatch;
+    private String tierSelection;
+    private int selectedShopSlot;
+    private String query = "";
+    private EditBox search;
+    private Button shop;
     private List<GuideCatalog.Entry> source = GuideCatalog.entries();
     private List<GuideCatalog.Entry> entries = source;
     private String tier = "전체";
@@ -30,13 +42,18 @@ final class GuideScreen extends Screen {
     private double dragOffset;
     private boolean dragging;
 
-    GuideScreen() { super(Component.literal("현상금 도감")); }
+    GuideScreen() { this(null); }
+
+    GuideScreen(UUID editMatch) {
+        super(Component.literal(editMatch == null ? "현상금 도감" : "티어 표 수정"));
+        this.editMatch = editMatch;
+    }
 
     @Override protected void init() {
         columns = Math.max(1, Math.min(MAX_COLUMNS, (width - 35) / CELL));
-        rows = Math.max(1, Math.min(MAX_ROWS, (height - 84) / CELL));
+        rows = Math.max(1, Math.min(MAX_ROWS, (height - (editMatch == null ? 103 : 125)) / CELL));
         panelWidth = Math.min(width - 8, Math.max(220, columns * CELL + 24));
-        panelHeight = rows * CELL + 68;
+        panelHeight = rows * CELL + (editMatch == null ? 89 : 111);
         panelLeft = (width - panelWidth) / 2;
         panelTop = (height - panelHeight) / 2;
         firstRow = Math.min(firstRow, maxScroll());
@@ -46,9 +63,44 @@ final class GuideScreen extends Screen {
             String option = GuideCatalog.FILTERS.get(i);
             addRenderableWidget(new Tab(option, panelLeft + 8 + i * tabWidth, panelTop + 24, tabWidth - 1));
         }
+        search = new EditBox(font, panelLeft + 8, panelTop + 44, panelWidth - 16, 16, Component.literal("아이템 검색"));
+        search.setMaxLength(72);
+        search.setHint(Component.literal("아이템 이름 또는 ID 검색").withColor(0xD8CDC1));
+        search.setValue(query);
+        search.setResponder(value -> {
+            query = value;
+            firstRow = 0;
+            refreshEntries();
+        });
+        addRenderableWidget(search);
         int footer = panelTop + panelHeight - 23;
-        command("UI 편집", panelLeft + panelWidth - 64, footer, 56, () -> minecraft.gui.setScreen(new HudEditorScreen(this)));
+        if (editMatch == null) {
+            int w = 56;
+            command("UI 편집", panelLeft + panelWidth - 64, footer, w, () -> minecraft.gui.setScreen(new HudEditorScreen(this)));
+            shop = command("소비 기능", panelLeft + panelWidth - 123, footer, 55,
+                    () -> minecraft.gui.setScreen(new BountyShopScreen(this, selectedShopSlot)));
+            shop.active = BountyClient.wallet() != null;
+        } else {
+            int left = panelLeft + 8, width = (panelWidth - 16) / 7;
+            int y = footer - 21;
+            for (var value : List.of("F", "E", "D", "C", "B", "A", "기본")) {
+                command(value, left, y, width - 1, () -> {
+                    if (tierSelection != null) {
+                        draft.put(tierSelection, value.equals("기본") ? "default" : value);
+                        refreshEntries();
+                    }
+                });
+                left += width;
+            }
+            command("저장", panelLeft + panelWidth - 56, footer, 48, () -> {
+                if (!draft.isEmpty() && ClientPlayNetworking.canSend(BountyPackets.ApplyTiers.TYPE))
+                    ClientPlayNetworking.send(new BountyPackets.ApplyTiers(editMatch, Map.copyOf(draft)));
+                minecraft.gui.setScreen(null);
+            });
+            command("취소", panelLeft + panelWidth - 108, footer, 48, this::onClose);
+        }
         command("×", panelLeft + panelWidth - 24, panelTop + 4, 18, this::onClose);
+        refreshEntries();
     }
 
     private final class Tab extends Button {
@@ -82,21 +134,51 @@ final class GuideScreen extends Screen {
         refreshEntries();
     }
 
+    private String tierOf(GuideCatalog.Entry entry) {
+        var value = draft.get(entry.id());
+        if ("default".equals(value)) return GuideCatalog.base(entry.id()).tier();
+        return value == null ? entry.tier() : value;
+    }
+
+    private ItemStack icon(GuideCatalog.Entry entry) {
+        return icons.computeIfAbsent(entry.id(), id -> {
+            var item = BuiltInRegistries.ITEM.getValue(Identifier.parse(id));
+            return item == null ? ItemStack.EMPTY : new ItemStack(item);
+        });
+    }
+
+    private boolean matches(GuideCatalog.Entry entry, String needle) {
+        if (needle.isEmpty()) return true;
+        var keys = searchIndex.computeIfAbsent(entry.id(), id ->
+                GuideCatalog.searchable(entry.name()) + " | " + GuideCatalog.searchable(id)
+                + " | " + GuideCatalog.searchable(icon(entry).getHoverName().getString()));
+        return keys.contains(needle);
+    }
+
     private void refreshEntries() {
         source = GuideCatalog.entries();
-        entries = tier.equals("전체") ? source :
-                source.stream().filter(entry -> entry.tier().equals(tier)).toList();
+        String needle = GuideCatalog.searchable(query);
+        var filtered = source.stream().filter(entry -> tier.equals("전체") || tierOf(entry).equals(tier))
+                .filter(entry -> matches(entry, needle));
+        if (needle.contains(":")) filtered = filtered.sorted(java.util.Comparator.comparing(
+                (GuideCatalog.Entry entry) -> !GuideCatalog.searchable(entry.id()).equals(needle)));
+        entries = filtered.toList();
         scrollTo(firstRow);
     }
 
-    @Override public void tick() { if (source != GuideCatalog.entries()) refreshEntries(); }
+    @Override public void tick() {
+        if (source != GuideCatalog.entries()) refreshEntries();
+        if (shop != null) shop.active = BountyClient.wallet() != null;
+    }
 
     private int totalRows() { return (entries.size() + columns - 1) / columns; }
     private int maxScroll() { return Math.max(0, totalRows() - rows); }
     private void scrollTo(int value) { firstRow = Math.max(0, Math.min(maxScroll(), value)); }
     int firstVisibleRow() { return firstRow; }
+    int firstSlotX() { return panelLeft + 9; }
+    java.util.List<String> visibleIds() { return entries.stream().map(GuideCatalog.Entry::id).toList(); }
     int scrollbarX() { return panelLeft + panelWidth - 11; }
-    int scrollbarY() { return panelTop + 43; }
+    int scrollbarY() { return panelTop + 64; }
     int scrollbarHeight() { return rows * CELL - 2; }
     private int thumbHeight() {
         return maxScroll() == 0 ? scrollbarHeight()
@@ -119,10 +201,11 @@ final class GuideScreen extends Screen {
         var tint = TierPalette.of(tier);
         InventoryFrame.panel(g, x, y, panelWidth, panelHeight, palette);
         g.blitSprite(GuiPipeline.TEXTURED, FIELD_JOURNAL, x + 7, y + 3, 20, 20);
-        g.text(font, Component.literal("현상금 도감").withStyle(net.minecraft.ChatFormatting.BOLD), x + 30, y + 5, TEXT, false);
+        g.text(font, Component.literal(editMatch == null ? "현상금 도감" : "티어 표 수정").withStyle(net.minecraft.ChatFormatting.BOLD), x + 30, y + 5, TEXT, false);
         String payment = tier.matches("[A-F]") ? tier + " · " + number(GuideCatalog.reward(tier)) + " G" :
                 tier.equals("제외") ? "추첨 제외" : "티어별 보상";
         g.text(font, payment, x + 30, y + 14, tint.ink(), false);
+        var snapshot = BountyClient.snapshot();
 
         int first = firstRow * columns, gridX = x + 8, gridY = scrollbarY();
         for (int cell = 0; cell < columns * rows; cell++) {
@@ -133,11 +216,17 @@ final class GuideScreen extends Screen {
             InventoryFrame.slot(g, left, top, SLOT, palette, hover);
             if (index >= entries.size()) continue;
             var entry = entries.get(index);
-            var color = TierPalette.of(entry.tier());
-            var icon = icons.computeIfAbsent(entry.id(), id -> {
-                var item = BuiltInRegistries.ITEM.getValue(Identifier.parse(id));
-                return item == null ? ItemStack.EMPTY : new ItemStack(item);
-            });
+            int active = snapshot == null ? -1 : snapshot.indexOf(entry.id());
+            String displayedTier = active >= 0 ? snapshot.slots().get(active).tier() : tierOf(entry);
+            var color = TierPalette.of(displayedTier);
+            var icon = icon(entry);
+            if (active >= 0) {
+                g.fill(left + 1, top + 1, left + SLOT - 1, top + SLOT - 1, color.light());
+                g.fill(left + 1, top + SLOT - 4, left + SLOT - 1, top + SLOT - 1, color.rim());
+            }
+            if (entry.id().equals(tierSelection)) {
+                g.fill(left + 2, top + 2, left + SLOT - 2, top + SLOT - 2, 0xFFFFE7A7);
+            }
             g.fill(left, top, left + SLOT, top + 1, color.ink());
             g.fill(left, top + 1, left + 1, top + SLOT - 1, color.ink());
             g.fill(left + SLOT - 1, top + 1, left + SLOT, top + SLOT, color.rim());
@@ -147,8 +236,10 @@ final class GuideScreen extends Screen {
                 var lines = new ArrayList<Component>();
                 var name = icon.isEmpty() ? Component.literal(entry.name()) : icon.getHoverName();
                 lines.add(name.copy().withColor(color.light() & 0xFFFFFF));
-                lines.add(Component.literal(entry.quantity() > 0 ? entry.tier() + " · " + number(GuideCatalog.reward(entry.tier())) + " G"
+                lines.add(Component.literal(entry.quantity() > 0 ? displayedTier + " · " + number(GuideCatalog.reward(displayedTier)) + " G"
                         : "추첨 제외").withColor(color.light() & 0xFFFFFF));
+                if (active >= 0) lines.add(Component.literal("현재 내 바운티 #" + (active + 1)).withColor(color.light() & 0xFFFFFF));
+                if (editMatch != null && entry.status().equals("후보")) lines.add(Component.literal("클릭해서 편집할 항목 선택"));
                 if (entry.quantity() > 0) {
                     int cap = icon.isEmpty() ? 64 : icon.getMaxStackSize();
                     int lo = Math.min(entry.quantity(), cap), hi = Math.min(entry.maximum(), cap);
@@ -166,8 +257,14 @@ final class GuideScreen extends Screen {
             int thumb = thumbTop();
             g.fill(track, thumb, track + 4, thumb + thumbHeight(), dragging ? tint.ink() : 0xFF362D30);
             g.fill(track, thumb, track + 4, thumb + 1, tint.rim());
-            g.text(font, (firstRow + 1) + "–" + Math.min(firstRow + rows, totalRows()) + " / " + totalRows() + "줄",
+            if (editMatch == null) g.text(font, (firstRow + 1) + "–" + Math.min(firstRow + rows, totalRows()) + " / " + totalRows() + "줄",
                     x + 8, y + panelHeight - 18, TEXT, false);
+        }
+        if (entries.isEmpty()) g.text(font, "검색 결과 없음", x + 8, scrollbarY() + 4, TEXT, false);
+        if (editMatch != null) {
+            var selected = tierSelection == null ? null : GuideCatalog.base(tierSelection);
+            String label = selected == null ? "수정할 후보 클릭" : icon(selected).getHoverName().getString() + " · " + draft.size() + "개 변경";
+            g.text(font, BountyHud.fit(font, label, panelWidth - 120), x + 8, y + panelHeight - 18, TEXT, false);
         }
         super.extractRenderState(g);
     }
@@ -179,6 +276,24 @@ final class GuideScreen extends Screen {
         return super.mouseScrolled(x, y, horizontal, vertical);
     }
     @Override public boolean mouseClicked(MouseButtonEvent e, boolean doubleClick) {
+        if (e.isLeftMouse()) {
+            int gx = (int) e.x() - panelLeft - 8, gy = (int) e.y() - scrollbarY();
+            if (gx >= 0 && gy >= 0 && gx / CELL < columns && gy / CELL < rows && gx % CELL < SLOT && gy % CELL < SLOT) {
+                int index = (firstRow + gy / CELL) * columns + gx / CELL;
+                if (index < entries.size()) {
+                    var entry = entries.get(index);
+                    setFocused(null);
+                    if (editMatch != null) {
+                        if (entry.status().equals("후보")) tierSelection = entry.id();
+                    } else {
+                        var board = BountyClient.snapshot();
+                        int slot = board == null ? -1 : board.indexOf(entry.id());
+                        if (slot >= 0) selectedShopSlot = slot;
+                    }
+                    return true;
+                }
+            }
+        }
         if (maxScroll() > 0 && e.isLeftMouse() && e.x() >= scrollbarX() - 2 && e.x() < scrollbarX() + 7
                 && e.y() >= scrollbarY() && e.y() < scrollbarY() + scrollbarHeight()) {
             int top = thumbTop(), h = thumbHeight();
@@ -198,6 +313,8 @@ final class GuideScreen extends Screen {
         return super.mouseReleased(e);
     }
     @Override public boolean keyPressed(KeyEvent e) {
+        if (search != null && search.isFocused() && e.key() != InputConstants.KEY_ESCAPE)
+            return super.keyPressed(e);
         if (BountyClient.guideKey().matches(e) && !e.repeat()) { onClose(); return true; }
         switch (e.key()) {
             case InputConstants.KEY_PAGEUP -> scrollTo(firstRow - rows);

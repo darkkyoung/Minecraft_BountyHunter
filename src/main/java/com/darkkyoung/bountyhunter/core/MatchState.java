@@ -1,5 +1,6 @@
 package com.darkkyoung.bountyhunter.core;
 
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -8,7 +9,10 @@ import java.util.Objects;
 import java.util.UUID;
 
 /** A complete per-world snapshot, independent of Fabric and Minecraft. */
-public record MatchState(UUID matchId, Stage stage, Map<UUID, Participant> participants, MatchRules rules, int remainingSeconds) {
+public record MatchState(UUID matchId, Stage stage, Map<UUID, Participant> participants, MatchRules rules, int remainingSeconds, Map<UUID, BigInteger> spent) {
+    public MatchState(UUID matchId, Stage stage, Map<UUID, Participant> participants, MatchRules rules, int remainingSeconds) {
+        this(matchId, stage, participants, rules, remainingSeconds, Map.of());
+    }
     public MatchState(UUID matchId, Stage stage, Map<UUID, Participant> participants) {
         this(matchId,stage,participants,MatchRules.DEFAULT,-1);
     }
@@ -31,6 +35,21 @@ public record MatchState(UUID matchId, Stage stage, Map<UUID, Participant> parti
         if (remainingSeconds < -1 || remainingSeconds > 86400) throw new IllegalArgumentException("Invalid remaining time");
         if (stage != Stage.WAITING && !rules.ready(participants.keySet())) throw new IllegalArgumentException("Invalid team assignment");
         participants = Map.copyOf(participants);
+        spent = Map.copyOf(spent);
+        if ((stage == Stage.WAITING && !spent.isEmpty()) || !participants.keySet().containsAll(spent.keySet())
+                || spent.values().stream().anyMatch(value -> value.signum() < 0 || value.toString().length() > 22))
+            throw new IllegalArgumentException("Invalid wallet history");
+        if (!spent.isEmpty()) {
+            var balances = new java.util.HashMap<Object, BigInteger>();
+            var teams = rules.teams();
+            for (var player : participants.entrySet()) {
+                Object account = rules.teamCount() == 0 ? player.getKey() : teams.get(player.getKey());
+                balances.merge(account, BigInteger.valueOf(score(player.getValue()))
+                        .subtract(spent.getOrDefault(player.getKey(), BigInteger.ZERO)), BigInteger::add);
+            }
+            if (balances.values().stream().anyMatch(value -> value.signum() < 0))
+                throw new IllegalArgumentException("Wallet overdrawn");
+        }
         if (participants.size() > MAX_PLAYERS || (stage != Stage.WAITING && participants.isEmpty())
                 || participants.values().stream().anyMatch(p -> (p.board() == null) != (stage == Stage.WAITING)))
             throw new IllegalArgumentException("Invalid match stage or participant data");
@@ -38,6 +57,17 @@ public record MatchState(UUID matchId, Stage stage, Map<UUID, Participant> parti
 
     public static MatchState waiting(UUID matchId) {
         return new MatchState(matchId, Stage.WAITING, Map.of());
+    }
+
+    public BigInteger balance(UUID player) {
+        var participant = participants.get(player);
+        if (participant == null || participant.board() == null) return BigInteger.ZERO;
+        if (rules.teamCount() == 0) return BigInteger.valueOf(participant.board().score())
+                .subtract(spent.getOrDefault(player, BigInteger.ZERO));
+        var team = rules.teams().get(player);
+        return participants.entrySet().stream().filter(e -> Objects.equals(rules.teams().get(e.getKey()), team))
+                .map(e -> BigInteger.valueOf(score(e.getValue())).subtract(spent.getOrDefault(e.getKey(), BigInteger.ZERO)))
+                .reduce(BigInteger.ZERO, BigInteger::add);
     }
 
     public List<Standing> standings() {

@@ -1,5 +1,6 @@
 package com.darkkyoung.bountyhunter.client;
 
+import com.darkkyoung.bountyhunter.fabric.BountyPackets;
 import com.darkkyoung.bountyhunter.fabric.BountyPackets.Snapshot;
 import com.darkkyoung.bountyhunter.fabric.BountyPackets.Submit;
 import com.darkkyoung.bountyhunter.fabric.BountyPackets.Rankings;
@@ -34,6 +35,22 @@ public final class BountyClient implements ClientModInitializer {
     private static Rankings rankings = Rankings.empty();
 
     private static TeamRankings teamRankings;
+    private static BountyPackets.Wallet wallet;
+
+    public static BountyPackets.Wallet wallet() { return wallet; }
+    static String balanceLabel() {
+        return wallet == null ? "— G" : (wallet.shared() ? "팀 공용 " : "") +
+                String.format(java.util.Locale.ROOT, "%,d G", new java.math.BigInteger(wallet.gold()));
+    }
+    static boolean canPurchase(int price) {
+        return wallet != null && new java.math.BigInteger(wallet.gold()).compareTo(java.math.BigInteger.valueOf(price)) >= 0;
+    }
+    static boolean purchase(int index, long generation) {
+        if (wallet == null || snapshot == null || !snapshot.matchId().equals(wallet.match())
+                || !ClientPlayNetworking.canSend(BountyPackets.PurchaseRequest.TYPE)) return false;
+        ClientPlayNetworking.send(new BountyPackets.PurchaseRequest(wallet.match(), wallet.token(), index, generation));
+        return true;
+    }
 
     public static Rankings rankings() { return rankings; }
     public static TeamRankings teamRankings() { return teamRankings; }
@@ -76,12 +93,22 @@ public final class BountyClient implements ClientModInitializer {
             teamRankings = packet;
             rankings = Rankings.empty();
         });
+        ClientPlayNetworking.registerGlobalReceiver(BountyPackets.Wallet.TYPE, (packet, context) -> {
+            if (snapshot != null && packet.match().equals(snapshot.matchId()) && packet.gold().matches("[0-9]{1,22}"))
+                wallet = packet;
+        });
+        ClientPlayNetworking.registerGlobalReceiver(BountyPackets.Tracking.TYPE, (packet, context) -> {
+            if (packet.dimension().isEmpty()) TrackingCompass.clear(); else TrackingCompass.start(packet);
+        });
+        ClientPlayNetworking.registerGlobalReceiver(BountyPackets.OpenGuide.TYPE,
+                (packet, context) -> context.client().gui.setScreen(new GuideScreen(packet.match())));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> reset());
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (fieldGuide.consumeClick()) {
                 if (client.player != null && client.level != null && client.gui.screen() == null)
                     client.gui.setScreen(new GuideScreen());
             }
+            TrackingCompass.tick(client);
             if (!client.options.keyUse.isDown()) consumedPress = false;
             if (flash > 0) flash--;
             if (insufficient > 0) insufficient--;
@@ -102,6 +129,8 @@ public final class BountyClient implements ClientModInitializer {
 
     private static void clearBoard() {
         snapshot = null;
+        wallet = null;
+        TrackingCompass.clear();
         rankings = Rankings.empty();
         teamRankings = null;
         java.util.Arrays.fill(submitted, null);

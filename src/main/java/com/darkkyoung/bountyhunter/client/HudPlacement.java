@@ -2,7 +2,8 @@ package com.darkkyoung.bountyhunter.client;
 
 record HudPlacement(double horizontal, double vertical, double scale) {
     static final int WIDTH = 234;
-    static final int HEIGHT = 43;
+    static final int HEIGHT = 46;
+    static final int TIMER_WIDTH = 86, TIMER_HEIGHT = 14, BOOK_SIZE = 20;
     static final int RANK_WIDTH = 132;
     static final int RANK_HEIGHT = 108;
     static final int EDGE = 7;
@@ -10,6 +11,8 @@ record HudPlacement(double horizontal, double vertical, double scale) {
     static final double MIN_SCALE = 0.65;
     static final double MAX_SCALE = 1.6;
     static final HudPlacement DEFAULT = new HudPlacement(0.5, 0, 1);
+    static final HudPlacement DEFAULT_TIMER = new HudPlacement(0.5, 1, 1);
+    static final HudPlacement DEFAULT_BOOK = new HudPlacement(1, 1, 1);
     static final HudPlacement DEFAULT_RANK = new HudPlacement(0, 0.42, 0.9);
 
     HudPlacement {

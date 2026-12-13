@@ -9,7 +9,8 @@ import java.util.Properties;
 import net.fabricmc.loader.api.FabricLoader;
 
 final class HudPreferences {
-    record Layout(HudPlacement bounty, HudPlacement rankings) {
+    record Layout(HudPlacement bounty, HudPlacement rankings, HudPlacement timer, HudPlacement book) {
+        Layout(HudPlacement bounty, HudPlacement rankings) { this(bounty, rankings, HudPlacement.DEFAULT_TIMER, HudPlacement.DEFAULT_BOOK); }
         static final Layout DEFAULT = new Layout(HudPlacement.DEFAULT, HudPlacement.DEFAULT_RANK);
     }
 
@@ -39,7 +40,8 @@ final class HudPreferences {
             if (!Files.exists(path) || Files.size(path) > 4096) return Layout.DEFAULT;
             var data = new Properties();
             try (var reader = Files.newBufferedReader(path)) { data.load(reader); }
-            return new Layout(read(data, "", HudPlacement.DEFAULT), read(data, "rank.", HudPlacement.DEFAULT_RANK));
+            return new Layout(read(data, "", HudPlacement.DEFAULT), read(data, "rank.", HudPlacement.DEFAULT_RANK),
+                    read(data, "timer.", HudPlacement.DEFAULT_TIMER), read(data, "book.", HudPlacement.DEFAULT_BOOK));
         } catch (IOException | IllegalArgumentException | SecurityException invalid) {
             return Layout.DEFAULT;
         }
@@ -66,6 +68,8 @@ final class HudPreferences {
         var data = new Properties();
         properties(data, "", value.bounty());
         properties(data, "rank.", value.rankings());
+        properties(data, "timer.", value.timer());
+        properties(data, "book.", value.book());
         try {
             try (var writer = Files.newBufferedWriter(temp)) { data.store(writer, "Bounty Hunter client HUD"); }
             try { Files.move(temp, path, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING); }

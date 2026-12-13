@@ -15,7 +15,9 @@ final class HudEditorScreen extends Screen {
     private HudPreferences.Layout draft = HudPreferences.layout();
     private enum Target {
         BOUNTY(HudPlacement.WIDTH, HudPlacement.HEIGHT, HudPlacement.DEFAULT),
-        RANK(HudPlacement.RANK_WIDTH, HudPlacement.RANK_HEIGHT, HudPlacement.DEFAULT_RANK);
+        RANK(HudPlacement.RANK_WIDTH, HudPlacement.RANK_HEIGHT, HudPlacement.DEFAULT_RANK),
+        TIMER(HudPlacement.TIMER_WIDTH, HudPlacement.TIMER_HEIGHT, HudPlacement.DEFAULT_TIMER),
+        BOOK(HudPlacement.BOOK_SIZE, HudPlacement.BOOK_SIZE, HudPlacement.DEFAULT_BOOK);
 
         final int width, height;
         final HudPlacement defaultPlacement;
@@ -37,7 +39,7 @@ final class HudEditorScreen extends Screen {
     @Override protected void init() {
         grabbed = null;
         targetButton = addRenderableWidget(Button.builder(Component.literal(targetLabel()), b ->
-                select(target == Target.BOUNTY ? Target.RANK : Target.BOUNTY))
+                select(Target.values()[(target.ordinal() + 1) % Target.values().length]))
                 .bounds(width - 76, height - 69, 68, 16).build());
         button("기본값", 8, 52, () -> set(target.defaultPlacement));
         button("−", 64, 22, () -> resize(-0.05));
@@ -67,21 +69,37 @@ final class HudEditorScreen extends Screen {
     }
 
     private void set(HudPlacement value) {
-        draft = target == Target.BOUNTY ? new HudPreferences.Layout(value, draft.rankings())
-                : new HudPreferences.Layout(draft.bounty(), value);
+        draft = switch (target) {
+            case BOUNTY -> new HudPreferences.Layout(value, draft.rankings(), draft.timer(), draft.book());
+            case RANK -> new HudPreferences.Layout(draft.bounty(), value, draft.timer(), draft.book());
+            case TIMER -> new HudPreferences.Layout(draft.bounty(), draft.rankings(), value, draft.book());
+            case BOOK -> new HudPreferences.Layout(draft.bounty(), draft.rankings(), draft.timer(), value);
+        };
     }
-    private HudPlacement placement() { return target == Target.BOUNTY ? draft.bounty() : draft.rankings(); }
+    private HudPlacement placement() {
+        return switch (target) { case BOUNTY -> draft.bounty(); case RANK -> draft.rankings();
+            case TIMER -> draft.timer(); case BOOK -> draft.book(); };
+    }
     private void resize(double amount) {
         var p = placement();
-        set(p.resized(p.scale() + amount, width, height, target.width, targetHeight()));
+        var box = previewBox();
+        set(new HudPlacement(p.horizontal(), p.vertical(), p.scale() + amount)
+                .at(box.x(), box.y(), width, height, target.width, targetHeight()));
     }
     private int targetHeight() { return target == Target.RANK ? RankHud.height(teamPreview) : target.height; }
-    private String targetLabel() { return target == Target.BOUNTY ? "대상: 현상금" : "대상: 순위표"; }
+    private String targetLabel() { return "대상: " + switch (target) {
+        case BOUNTY -> "현상금"; case RANK -> "순위표"; case TIMER -> "타이머"; case BOOK -> "도감책";
+    }; }
     private void select(Target value) { target = value; targetButton.setMessage(Component.literal(targetLabel())); }
 
-    HudPlacement.Box previewBox() { return target == Target.BOUNTY ? bountyBox() : rankBox(); }
+    HudPlacement.Box previewBox() { return switch (target) {
+        case BOUNTY -> bountyBox(); case RANK -> rankBox(); case TIMER -> timerBox(); case BOOK -> bookBox();
+    }; }
     private HudPlacement.Box bountyBox() { return draft.bounty().box(width, height); }
     HudPlacement.Box rankBox() { return draft.rankings().box(width, height, HudPlacement.RANK_WIDTH, RankHud.height(teamPreview)); }
+
+    private HudPlacement.Box timerBox() { return draft.timer().box(width, height, HudPlacement.TIMER_WIDTH, HudPlacement.TIMER_HEIGHT); }
+    private HudPlacement.Box bookBox() { return BountyHud.bookBox(minecraft, draft.book(), width, height, true); }
 
     @Override public void extractRenderState(GuiGraphicsExtractor g) {
         var box = previewBox();
@@ -92,6 +110,9 @@ final class HudEditorScreen extends Screen {
         }
         BountyHud.drawPreview(minecraft, g, bountyBox());
         RankHud.draw(minecraft, g, rankBox(), BountyClient.rankings(), teamPreview, true);
+        BountyHud.drawShortcut(minecraft, g, bookBox());
+        var wallet = BountyClient.wallet();
+        BountyHud.drawTimer(minecraft, g, timerBox(), wallet == null || wallet.seconds() < 0 ? 3723 : wallet.seconds());
         g.fill(box.x() - 1, box.y() - 1, box.right() + 1, box.y(), GOLD);
         g.fill(box.x() - 1, box.bottom(), box.right() + 1, box.bottom() + 1, GOLD);
         g.fill(box.right() - HANDLE, box.bottom() - HANDLE, box.right(), box.bottom(), GOLD);
@@ -110,7 +131,12 @@ final class HudEditorScreen extends Screen {
                 return super.mouseClicked(event, doubleClick);
             boolean onBounty = bountyBox().contains(event.x(), event.y());
             boolean onRank = rankBox().contains(event.x(), event.y());
-            if (onBounty != onRank) select(onBounty ? Target.BOUNTY : Target.RANK);
+            if (!previewBox().contains(event.x(), event.y())) {
+                if (onBounty) select(Target.BOUNTY);
+                else if (onRank) select(Target.RANK);
+                else if (timerBox().contains(event.x(), event.y())) select(Target.TIMER);
+                else if (bookBox().contains(event.x(), event.y())) select(Target.BOOK);
+            }
             var box = previewBox();
             if (box.contains(event.x(), event.y())) {
                 grabbed = box;

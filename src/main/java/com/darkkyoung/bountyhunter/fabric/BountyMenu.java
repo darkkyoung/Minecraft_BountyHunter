@@ -53,7 +53,9 @@ final class BountyMenu {
             player.sendSystemMessage(line);
     }
 
-    static void setup(MinecraftServer server, ServerPlayer player) {
+    static void setup(MinecraftServer server, ServerPlayer player) { setup(server, player, false); }
+
+    private static void setup(MinecraftServer server, ServerPlayer player, boolean custom) {
         var session = BountyServer.session(server);
         if (session == null || session.snapshot().stage() != MatchState.Stage.WAITING || BountyServer.countingDown(server)) {
             show(server, player);
@@ -73,6 +75,7 @@ final class BountyMenu {
             for(int m:new int[]{0,15,30,60,90,120}) append(times,button("["+(m==0?"무제한":m+"분")+"]","config time "+m,rules.minutes()==m?ChatFormatting.GREEN:ChatFormatting.GRAY,"전체 게임 제한 시간"));
             append(times, button("[커스텀]", "config timeedit 0", ChatFormatting.AQUA, "분 단위로 제한 시간 직접 조정"));
             player.sendSystemMessage(times);
+            if (custom) showInlineTime(player, rules.minutes());
             var modes=Component.empty();
             for(int n:new int[]{0,2,3,4}) append(modes,button(n==0?"[개인전]":"[팀전 "+n+"팀]","config mode "+n,rules.teamCount()==n?ChatFormatting.GREEN:ChatFormatting.GRAY,"게임 방식 선택"));
             player.sendSystemMessage(modes);
@@ -171,20 +174,18 @@ final class BountyMenu {
         row.append(button);
     }
 
-    static void customTime(MinecraftServer server, ServerPlayer player) {
-        var session = BountyServer.session(server);
-        if (session == null) return;
-        clearMenu(player, false);
-        int minutes = session.snapshot().rules().minutes();
-        player.sendSystemMessage(Component.literal("§6§l[ 커스텀 제한 시간 ]"));
-        player.sendSystemMessage(Component.literal(minutes == 0 ? "현재: 무제한" : "현재: " + minutes + "분"));
-        var changes = Component.empty();
-        for (int delta : new int[]{-15, -5, -1, 1, 5, 15}) {
-            append(changes, button("[" + (delta > 0 ? "+" : "") + delta + "분]", "config timeadjust " + delta,
-                    ChatFormatting.AQUA, "1~1440분 사이에서 조정"));
-        }
-        player.sendSystemMessage(changes);
-        player.sendSystemMessage(directTimeInput().append("  ").append(button("[완료]", "setup", ChatFormatting.GREEN, "모드 설정으로")));
+    static void customTime(MinecraftServer server, ServerPlayer player) { setup(server, player, true); }
+
+    private static void showInlineTime(ServerPlayer player, int minutes) {
+        var row = Component.empty();
+        append(row, button("[-]", "config timeadjust -1", ChatFormatting.AQUA, "1분 감소"));
+        append(row, Component.literal(minutes == 0 ? "무제한" : minutes + "분").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+        append(row, button("[+]", "config timeadjust 1", ChatFormatting.AQUA, "1분 증가"));
+        append(row, button("[-5]", "config timeadjust -5", ChatFormatting.GRAY, "5분 감소"));
+        append(row, button("[+5]", "config timeadjust 5", ChatFormatting.GRAY, "5분 증가"));
+        append(row, directTimeInput());
+        append(row, button("[완료]", "setup", ChatFormatting.GREEN, "조절 접기"));
+        player.sendSystemMessage(row);
     }
 
     private static MutableComponent directTimeInput() {
