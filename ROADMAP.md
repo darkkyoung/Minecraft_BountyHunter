@@ -1,5 +1,10 @@
 # Bounty Hunter — 개발 로드맵
 
+## 2026-12-14 — 26.4 Alpha 11 UI 검증 후보
+
+- Phase 6 후속 작업으로 수배지 HUD, 도감 필터·스크롤, 별도 위치·크기의 개인 순위와 제출 시각 효과, 모드 설정 커스텀 시간을 구현한다. PR의 서버·클라이언트·런처 검증과 실제 다인 플레이의 가독성을 분리한다.
+
+
 ## 2026-12-13 — 26.4 Alpha 10 공개 (dev 45)
 
 - [Minecraft 26.4 dev 45 / alpha.10](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-45-887694afb4fa) 공개. 티어 카탈로그·경기 설정·팀 배정·제한 시간·추적 삽화·프로필 아이콘을 [검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49123593800)했다. 실제 PC 2인 팀전, 시간 초기화 ON 체감과 획득 밸런스는 Phase 4/5로 계속 확인한다.

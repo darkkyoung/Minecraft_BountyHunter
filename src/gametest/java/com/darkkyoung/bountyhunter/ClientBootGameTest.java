@@ -73,12 +73,14 @@ public final class ClientBootGameTest implements FabricClientGameTest {
                             && !available(connectionCommands, "reset"), "Admin commands leaked to non-OP");
                     check(BountyClient.snapshot() == null, "No HUD before start");
                     check(chat.stream().anyMatch(line -> line.getString().equals("◆ 바운티 헌터")), "Welcome title missing");
-                    check(action(chat, "/bountyhunter start") == null && action(chat, "/bountyhunter host start") == null,
+                    check(action(chat, "/bountyhunter matchui start") == null,
                             "Non-admin received a start button");
                     client.player.connection.sendCommand("bountyhunter version");
                     MenuClick.perform(action(chat, "/bountyhunter setup"), client);
+                    client.player.connection.sendCommand("bountyhunter matchui start");
                     client.gui.setScreen(null);
                 });
+                context.waitFor(client -> chat.stream().anyMatch(line -> line.getString().contains("방장 또는 서버 관리자만 게임을 운영")), 100);
                 server.runOnServer(s -> check(MatchProbeGameTest.snapshot(s).participants().isEmpty(), "Setup must not register players before start"));
                 GuideClientProbe.verify(context);
                 addBossBar(server, "primary", "red");
@@ -90,9 +92,19 @@ public final class ClientBootGameTest implements FabricClientGameTest {
                 double guiScale = context.computeOnClient(client -> client.getWindow().getGuiScale());
                 check(Math.abs(vanillaFirst / guiScale - 13) <= 2 && vanillaSecond > vanillaFirst,
                         "Inactive game moved or reordered vanilla boss bars");
+                String name = context.computeOnClient(client -> client.player.getGameProfile().name());
+                server.runCommand("op " + name);
+                context.waitFor(client -> available(client.player.connection, "start"), 100);
                 context.getInput().pressKey(options -> options.keyChat);
                 context.waitForScreen(ChatScreen.class);
-                server.runCommand("bountyhunter start");
+                context.runOnClient(client -> client.player.connection.sendCommand("bountyhunter setup"));
+                context.waitFor(client -> action(chat, "/bountyhunter matchui start") != null, 100);
+                context.runOnClient(client -> {
+                    MenuClick.perform(action(chat, "/bountyhunter matchui start"), client);
+                    check(!(client.gui.screen() instanceof net.minecraft.client.gui.screens.ConfirmScreen),
+                            "The OP's own game start button still opens vanilla permission confirmation");
+                });
+                context.waitFor(client -> client.gui.screen() == null && client.gameMode.getPlayerMode() == GameType.ADVENTURE, 60);
                 server.runOnServer(s -> {
                     check(MatchProbeGameTest.snapshot(s).stage() == Stage.WAITING, "Countdown must not start the board immediately");
                     check(MatchProbeGameTest.snapshot(s).participants().size() == s.getPlayerList().getPlayers().size(), "Every online player must be included automatically");
@@ -106,6 +118,8 @@ public final class ClientBootGameTest implements FabricClientGameTest {
                 context.waitFor(client -> client.gameMode.getPlayerMode() == GameType.SURVIVAL && client.gui.screen() == null, 60);
                 initial = context.computeOnClient(client -> BountyClient.snapshot());
                 check(initial.slots().size() == 3 && initial.score() == 0, "Initial HUD state");
+                context.waitFor(client -> BountyClient.rankings().rows().size() == 1
+                        && BountyClient.rankings().rows().getFirst().player().equals(client.player.getUUID()), 100);
                 context.waitTicks(10);
                 context.runOnClient(client -> client.gui.toastManager().clear());
                 context.waitTicks(3);
@@ -151,9 +165,12 @@ public final class ClientBootGameTest implements FabricClientGameTest {
                         .setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item, held)));
                 context.waitFor(client -> client.player != null && client.player.getMainHandItem().is(item)
                         && client.player.getMainHandItem().getCount() == held, 100);
-                context.getInput().holdKeyFor(options -> options.keyUse, 8);
+                context.getInput().holdKeyFor(options -> options.keyUse, 2);
                 context.waitFor(client -> BountyClient.snapshot().score() == assigned.reward()
                         && client.player.getMainHandItem().getCount() == heldAfter, 100);
+                GuideClientProbe.verifyAcceptance(context, assigned.itemId());
+                context.waitFor(client -> !BountyClient.rankings().rows().isEmpty()
+                        && BountyClient.rankings().rows().getFirst().score() == assigned.reward(), 100);
                 completed = context.computeOnClient(client -> BountyClient.snapshot());
                 check(completed.submittedSlot() == 0 && completed.slots().getFirst().generation() == assigned.generation() + 1,
                         "Actual use key did not replace the submitted slot");
@@ -161,6 +178,10 @@ public final class ClientBootGameTest implements FabricClientGameTest {
                 server.runOnServer(s -> check(s.getPlayerList().getPlayers().getFirst().getMainHandItem().getCount() == heldAfter,
                         "Exact submission count on dedicated server"));
                 context.runOnClient(client -> client.gui.toastManager().clear());
+                context.takeScreenshot("bountyhunter-submission-confirmed");
+                GuideClientProbe.waitForFlight(context);
+                context.takeScreenshot("bountyhunter-submission-paper-flight");
+                GuideClientProbe.waitForAcceptanceDone(context);
                 assertHudRendered(context, "bountyhunter-phase2-submission");
 
                 // 854x480 caps the effective GUI scale at two; resize the actual window first.
@@ -292,21 +313,36 @@ public final class ClientBootGameTest implements FabricClientGameTest {
             context.getInput().pressKey(options -> options.keyChat);
             context.waitForScreen(ChatScreen.class);
             context.runOnClient(client -> MenuClick.perform(action(chat, "/bountyhunter setup"), client));
-            context.waitFor(client -> action(chat, "/bountyhunter config time 60") != null, 120);
-            context.waitFor(client -> action(chat, "/bountyhunter host start") != null, 120);
+            context.waitFor(client -> action(chat, "/bountyhunter config timeedit 0") != null, 120);
+            context.runOnClient(client -> MenuClick.perform(action(chat, "/bountyhunter config timeedit 0"), client));
+            context.waitFor(client -> action(chat, "/bountyhunter config timeadjust 5") != null, 100);
+            context.runOnClient(client -> {
+                check(chat.stream().flatMap(line -> line.visitUnbounded((style, text) ->
+                                style.getClickEvent() instanceof ClickEvent.SuggestCommand suggestion
+                                      ? java.util.Optional.of(suggestion.command()) : java.util.Optional.empty(),
+                                net.minecraft.network.chat.Style.EMPTY).stream())
+                        .anyMatch("/bountyhunter config time "::equals), "Direct custom input command is missing");
+                client.player.connection.sendCommand("bountyhunter config time 37");
+            });
+            context.waitFor(client -> chat.stream().anyMatch(line -> line.getString().equals("제한 시간: 37분")), 100);
+            context.runOnClient(client -> MenuClick.perform(action(chat, "/bountyhunter config timeedit 0"), client));
+            context.waitFor(client -> chat.stream().anyMatch(line -> line.getString().equals("현재: 37분")), 100);
+            context.runOnClient(client -> MenuClick.perform(action(chat, "/bountyhunter config timeadjust 5"), client));
+            context.waitFor(client -> chat.stream().anyMatch(line -> line.getString().equals("현재: 42분")), 100);
+            context.waitFor(client -> action(chat, "/bountyhunter matchui start") != null, 120);
             context.runOnClient(client -> {
                 check(!available(client.player.connection, "start"), "Cheats should still be disabled");
-                MenuClick.perform(action(chat, "/bountyhunter host start"), client);
+                MenuClick.perform(action(chat, "/bountyhunter matchui start"), client);
             });
             context.waitFor(client -> client.gui.screen() == null && client.gameMode.getPlayerMode() == GameType.ADVENTURE, 60);
             context.waitFor(client -> BountyClient.snapshot() != null && client.gameMode.getPlayerMode() == GameType.SURVIVAL, 160);
             context.runOnClient(client -> client.player.connection.sendCommand("bountyhunter"));
-            context.waitFor(client -> action(chat, "/bountyhunter host end") != null, 120);
-            context.runOnClient(client -> MenuClick.perform(action(chat, "/bountyhunter host end"), client));
-            context.waitFor(client -> action(chat, "/bountyhunter host reset") != null, 120);
+            context.waitFor(client -> action(chat, "/bountyhunter matchui end") != null, 120);
+            context.runOnClient(client -> MenuClick.perform(action(chat, "/bountyhunter matchui end"), client));
+            context.waitFor(client -> action(chat, "/bountyhunter matchui reset") != null, 120);
             context.runOnClient(client -> {
                 check(action(chat, "/bountyhunter rank") != null, "Rank button missing after finishing");
-                MenuClick.perform(action(chat, "/bountyhunter host reset"), client);
+                MenuClick.perform(action(chat, "/bountyhunter matchui reset"), client);
                 chat.clear();
                 client.player.connection.sendCommand("bountyhunter");
             });
@@ -372,27 +408,32 @@ public final class ClientBootGameTest implements FabricClientGameTest {
     }
 
     private static Stripe assertCentered(BufferedImage image) {
-        var frame = stripe(image, 0x9A9BA0, 150, false);
+        var frame = stripe(image, 0xA07A44, 150, false);
         check(Math.abs(frame.from() + frame.to() + 1 - image.getWidth()) <= 4, "HUD border is not centered");
         int bodyColor = image.getRGB(frame.from() + 18, frame.y() + 4) & 0xFFFFFF;
-        check(bodyColor == 0x303136, "HUD is missing its opaque inventory background");
+        check(bodyColor == 0x38271D, "HUD is missing its opaque title background");
         // Check the title independently of the shared panel.
         int minX = image.getWidth(), maxX = -1, firstY = -1;
-        for (int y = 0; y < image.getHeight() / 2; y++) {
+        for (int y = frame.y() + 1; y < frame.y() + 20; y++) {
             int row = 0;
             for (int x = image.getWidth() / 5; x < image.getWidth() * 4 / 5; x++)
-                if ((image.getRGB(x, y) & 0xFFFFFF) == 0xF1CD76) row++;
+                if (titleRgb(image, x, y)) row++;
             if (firstY < 0 && row >= 5) firstY = y;
             if (firstY < 0) continue;
             if (y > firstY + 16) break;
             for (int x = image.getWidth() / 5; x < image.getWidth() * 4 / 5; x++) {
-                if ((image.getRGB(x, y) & 0xFFFFFF) != 0xF1CD76) continue;
+                if (!titleRgb(image, x, y)) continue;
                 minX = Math.min(minX, x); maxX = Math.max(maxX, x);
             }
         }
         check(firstY >= 0 && maxX - minX > 45, "Missing compact HUD title");
         check(Math.abs(minX + maxX - image.getWidth()) <= 22, "Bounty title is not centered");
         return frame;
+    }
+
+    private static boolean titleRgb(BufferedImage image, int x, int y) {
+        int color = image.getRGB(x, y) & 0xFFFFFF;
+        return color == 0xF1CD76 || color == 0x99E49D;
     }
 
     private static void assertHudRendered(ClientGameTestContext context, String name) {

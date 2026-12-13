@@ -9,14 +9,19 @@ import java.util.Properties;
 import net.fabricmc.loader.api.FabricLoader;
 
 final class HudPreferences {
-    private static final class ClientState {
-        private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("bountyhunter-hud.properties");
-        private static HudPlacement placement = load(FILE);
+    record Layout(HudPlacement bounty, HudPlacement rankings) {
+        static final Layout DEFAULT = new Layout(HudPlacement.DEFAULT, HudPlacement.DEFAULT_RANK);
     }
 
-    static HudPlacement get() { return ClientState.placement; }
+    private static final class ClientState {
+        private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("bountyhunter-hud.properties");
+        private static Layout placement = loadLayout(FILE);
+    }
 
-    static boolean save(HudPlacement value) {
+    static HudPlacement get() { return layout().bounty(); }
+    static Layout layout() { return ClientState.placement; }
+
+    static boolean save(Layout value) {
         try {
             write(ClientState.FILE, value);
             ClientState.placement = value;
@@ -27,26 +32,40 @@ final class HudPreferences {
         }
     }
 
-    static HudPlacement load(Path path) {
+    static HudPlacement load(Path path) { return loadLayout(path).bounty(); }
+
+    static Layout loadLayout(Path path) {
         try {
-            if (!Files.exists(path) || Files.size(path) > 4096) return HudPlacement.DEFAULT;
+            if (!Files.exists(path) || Files.size(path) > 4096) return Layout.DEFAULT;
             var data = new Properties();
             try (var reader = Files.newBufferedReader(path)) { data.load(reader); }
-            return new HudPlacement(Double.parseDouble(data.getProperty("horizontal", "0.5")),
-                    Double.parseDouble(data.getProperty("vertical", "0")), Double.parseDouble(data.getProperty("scale", "1")));
+            return new Layout(read(data, "", HudPlacement.DEFAULT), read(data, "rank.", HudPlacement.DEFAULT_RANK));
         } catch (IOException | IllegalArgumentException | SecurityException invalid) {
-            return HudPlacement.DEFAULT;
+            return Layout.DEFAULT;
+        }
+    }
+
+    private static HudPlacement read(Properties data, String prefix, HudPlacement fallback) {
+        try {
+            return new HudPlacement(Double.parseDouble(data.getProperty(prefix + "horizontal", Double.toString(fallback.horizontal()))),
+                    Double.parseDouble(data.getProperty(prefix + "vertical", Double.toString(fallback.vertical()))),
+                    Double.parseDouble(data.getProperty(prefix + "scale", Double.toString(fallback.scale()))));
+        } catch (IllegalArgumentException invalid) {
+            return fallback;
         }
     }
 
     static void write(Path path, HudPlacement value) throws IOException {
+        write(path, new Layout(value, HudPlacement.DEFAULT_RANK));
+    }
+
+    static void write(Path path, Layout value) throws IOException {
         var folder = path.toAbsolutePath().getParent();
         Files.createDirectories(folder);
         var temp = Files.createTempFile(folder, "bountyhunter-hud-", ".tmp");
         var data = new Properties();
-        data.setProperty("horizontal", Double.toString(value.horizontal()));
-        data.setProperty("vertical", Double.toString(value.vertical()));
-        data.setProperty("scale", Double.toString(value.scale()));
+        properties(data, "", value.bounty());
+        properties(data, "rank.", value.rankings());
         try {
             try (var writer = Files.newBufferedWriter(temp)) { data.store(writer, "Bounty Hunter client HUD"); }
             try { Files.move(temp, path, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING); }
@@ -54,5 +73,11 @@ final class HudPreferences {
         } finally {
             Files.deleteIfExists(temp);
         }
+    }
+
+    private static void properties(Properties data, String prefix, HudPlacement placement) {
+        data.setProperty(prefix + "horizontal", Double.toString(placement.horizontal()));
+        data.setProperty(prefix + "vertical", Double.toString(placement.vertical()));
+        data.setProperty(prefix + "scale", Double.toString(placement.scale()));
     }
 }

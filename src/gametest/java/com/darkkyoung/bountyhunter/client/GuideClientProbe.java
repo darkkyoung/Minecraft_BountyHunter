@@ -12,7 +12,7 @@ public final class GuideClientProbe {
     private GuideClientProbe() {}
 
     public static void verify(ClientGameTestContext context) {
-        var original = context.computeOnClient(client -> HudPreferences.get());
+        var original = context.computeOnClient(client -> HudPreferences.layout());
         try {
             context.runOnClient(client -> {
                 client.gui.toastManager().clear();
@@ -43,9 +43,9 @@ public final class GuideClientProbe {
             double scale = context.computeOnClient(client -> client.getWindow().getGuiScale());
             int guiW = context.computeOnClient(client -> client.getWindow().getGuiScaledWidth());
             int guiH = context.computeOnClient(client -> client.getWindow().getGuiScaledHeight());
-            int columns = Math.max(1, Math.min(12, (guiW - 32) / 20));
+            int columns = Math.max(1, Math.min(12, (guiW - 35) / 20));
             int rows = Math.max(1, Math.min(7, (guiH - 84) / 20));
-            int x = (guiW - Math.min(guiW - 8, Math.max(220, columns * 20 + 20))) / 2;
+            int x = (guiW - Math.min(guiW - 8, Math.max(220, columns * 20 + 24))) / 2;
             int y = (guiH - rows * 20 - 68) / 2;
             check((guide.getRGB((int) ((x + 4) * scale), (int) ((y + 7) * scale)) & 0xFFFFFF) == 0xC6C6C6,
                     "B-key guide lacks the inventory panel surface");
@@ -58,11 +58,20 @@ public final class GuideClientProbe {
                 }
             }
             check(warmPixels >= 40, "Generated journal sprite is absent from the inventory header");
+            double clickSx = context.computeOnClient(c -> c.getWindow().getScreenWidth() / (double) guiW);
+            double clickSy = context.computeOnClient(c -> c.getWindow().getScreenHeight() / (double) guiH);
+            var guideScreen = context.computeOnClient(c -> (GuideScreen) c.gui.screen());
+            int scrollX = guideScreen.scrollbarX() + 1, scrollY = guideScreen.scrollbarY();
+            drag(context, clickSx, clickSy, scrollX, scrollY + 3, scrollX, scrollY + guideScreen.scrollbarHeight() - 4);
+            check(context.computeOnClient(c -> guideScreen.firstVisibleRow()) > 10, "Thin scrollbar could not be dragged");
+            context.getInput().pressKey(InputConstants.KEY_HOME);
+            check(context.computeOnClient(c -> guideScreen.firstVisibleRow()) == 0, "Home did not reset guide scroll");
+            context.takeScreenshot("bountyhunter-field-guide-tier-scroll");
             context.clickScreenButton("A");
             context.getInput().setCursorPos(2, 2);
             context.waitTicks(2);
             context.takeScreenshot("bountyhunter-field-guide-a");
-            context.clickScreenButton("편집");
+            context.clickScreenButton("UI 편집");
             context.waitForScreen(HudEditorScreen.class);
             context.clickScreenButton("기본값");
             int w = context.computeOnClient(c -> c.getWindow().getGuiScaledWidth());
@@ -76,6 +85,14 @@ public final class GuideClientProbe {
             check(moved.x() > anchor.x() + 45 && moved.y() > anchor.y() + 20, "Mouse did not move preview: " + moved);
             drag(context, sx, sy, moved.right() - 5, moved.bottom() - 5,
                     moved.right() - 55, moved.bottom() - 12);
+            context.clickScreenButton("대상: 현상금");
+            var rankBefore = context.computeOnClient(c -> ((HudEditorScreen) c.gui.screen()).rankBox());
+            drag(context, sx, sy, rankBefore.x() + 5, rankBefore.y() + 14,
+                    rankBefore.x() + 42, rankBefore.y() + 14);
+            context.clickScreenButton("−");
+            var rankAfter = context.computeOnClient(c -> ((HudEditorScreen) c.gui.screen()).rankBox());
+            check(rankAfter.x() > rankBefore.x() + 10 && rankAfter.scale() < rankBefore.scale(),
+                    "Rank HUD did not move and resize independently");
             context.takeScreenshot("bountyhunter-hud-editor-dragged");
             context.clickScreenButton("저장");
             context.waitForScreen(GuideScreen.class);
@@ -84,9 +101,11 @@ public final class GuideClientProbe {
                 check(live.horizontal() > 0.7 && live.vertical() > 0.1 && live.scale() < 0.95,
                         "Real mouse move or resize was not committed: " + live);
                 var path = FabricLoader.getInstance().getConfigDir().resolve("bountyhunter-hud.properties");
-                check(live.equals(HudPreferences.load(path)), "Save did not round-trip");
+                check(HudPreferences.layout().equals(HudPreferences.loadLayout(path)), "Both placements did not round-trip");
+                check(HudPreferences.layout().rankings().horizontal() > 0 && HudPreferences.layout().rankings().scale() < 0.9,
+                        "Rank preferences did not save");
             });
-            context.clickScreenButton("편집");
+            context.clickScreenButton("UI 편집");
             context.waitForScreen(HudEditorScreen.class);
             var committed = context.computeOnClient(c -> HudPreferences.get());
             context.clickScreenButton("기본값");
@@ -100,6 +119,24 @@ public final class GuideClientProbe {
         } finally {
             context.runOnClient(client -> check(HudPreferences.save(original), "Could not reset gameplay test configuration"));
         }
+    }
+
+    public static void verifyAcceptance(ClientGameTestContext context, String id) {
+        context.runOnClient(client -> {
+            var visual = BountyClient.submission(0);
+            check(visual != null && visual.completed().itemId().equals(id), "Confirmed slot lost its original paper");
+            check(BountyClient.submission(1) == null && BountyClient.submission(2) == null,
+                    "Other slots started a submission animation");
+        });
+    }
+
+    public static void waitForFlight(ClientGameTestContext context) {
+        context.waitFor(client -> BountyClient.submission(0) != null
+                && BountyClient.submission(0).age() >= BountyClient.CONFIRM_HOLD + 3, 50);
+    }
+
+    public static void waitForAcceptanceDone(ClientGameTestContext context) {
+        context.waitFor(client -> BountyClient.submission(0) == null, 50);
     }
 
     private static void drag(ClientGameTestContext context, double sx, double sy, int fromX, int fromY, int toX, int toY) {

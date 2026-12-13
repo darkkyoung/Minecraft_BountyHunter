@@ -10,26 +10,41 @@ final class HudEditorScreen extends Screen {
     private static final int GOLD = 0xFFF1CD76;
     private static final int HANDLE = 11;
     private final Screen parent;
-    private HudPlacement draft = HudPreferences.get();
+    private HudPreferences.Layout draft = HudPreferences.layout();
+    private enum Target {
+        BOUNTY(HudPlacement.WIDTH, HudPlacement.HEIGHT, HudPlacement.DEFAULT),
+        RANK(HudPlacement.RANK_WIDTH, HudPlacement.RANK_HEIGHT, HudPlacement.DEFAULT_RANK);
+
+        final int width, height;
+        final HudPlacement defaultPlacement;
+        Target(int width, int height, HudPlacement defaultPlacement) {
+            this.width = width; this.height = height; this.defaultPlacement = defaultPlacement;
+        }
+    }
+    private Target target = Target.BOUNTY;
+    private Button targetButton;
     private HudPlacement.Box grabbed;
     private double pointerX, pointerY;
     private boolean resizing, saveError, snapping = true;
 
     HudEditorScreen(Screen parent) {
-        super(Component.literal("현상금 HUD 편집"));
+        super(Component.literal("UI 편집"));
         this.parent = parent;
     }
 
     @Override protected void init() {
         grabbed = null;
-        button("기본값", 8, 52, () -> draft = HudPlacement.DEFAULT);
-        button("−", 64, 22, () -> draft = draft.resized(draft.scale() - 0.05, width, height));
-        button("+", 89, 22, () -> draft = draft.resized(draft.scale() + 0.05, width, height));
+        targetButton = addRenderableWidget(Button.builder(Component.literal(targetLabel()), b ->
+                select(target == Target.BOUNTY ? Target.RANK : Target.BOUNTY))
+                .bounds(width - 76, height - 69, 68, 16).build());
+        button("기본값", 8, 52, () -> set(target.defaultPlacement));
+        button("−", 64, 22, () -> resize(-0.05));
+        button("+", 89, 22, () -> resize(0.05));
         int gap = Math.max(19, (width - 16) / 8);
         for (int i = 0; i < 3; i++) {
             final double align = i / 2.0;
-            addRenderableWidget(Button.builder(Component.literal(new String[]{"←", "↔", "→"}[i]), b -> draft = new HudPlacement(align, draft.vertical(), draft.scale())).bounds(8 + i * gap, height - 50, gap - 2, 18).build());
-            addRenderableWidget(Button.builder(Component.literal(new String[]{"↑", "↕", "↓"}[i]), b -> draft = new HudPlacement(draft.horizontal(), align, draft.scale())).bounds(8 + (i + 3) * gap, height - 50, gap - 2, 18).build());
+            addRenderableWidget(Button.builder(Component.literal(new String[]{"←", "↔", "→"}[i]), b -> set(new HudPlacement(align, placement().vertical(), placement().scale()))).bounds(8 + i * gap, height - 50, gap - 2, 18).build());
+            addRenderableWidget(Button.builder(Component.literal(new String[]{"↑", "↕", "↓"}[i]), b -> set(new HudPlacement(placement().horizontal(), align, placement().scale()))).bounds(8 + (i + 3) * gap, height - 50, gap - 2, 18).build());
         }
         addRenderableWidget(Button.builder(Component.literal("스냅"), b -> { snapping = !snapping; b.setMessage(Component.literal(snapping ? "스냅" : "자유")); }).bounds(8 + 6 * gap, height - 50, gap * 2 - 2, 18).build());
         button("취소", width - 118, 51, this::onClose);
@@ -49,7 +64,21 @@ final class HudEditorScreen extends Screen {
         g.fill(0, 0, width, height, 0x44000000);
     }
 
-    HudPlacement.Box previewBox() { return draft.box(width, height); }
+    private void set(HudPlacement value) {
+        draft = target == Target.BOUNTY ? new HudPreferences.Layout(value, draft.rankings())
+                : new HudPreferences.Layout(draft.bounty(), value);
+    }
+    private HudPlacement placement() { return target == Target.BOUNTY ? draft.bounty() : draft.rankings(); }
+    private void resize(double amount) {
+        var p = placement();
+        set(p.resized(p.scale() + amount, width, height, target.width, target.height));
+    }
+    private String targetLabel() { return target == Target.BOUNTY ? "대상: 현상금" : "대상: 순위표"; }
+    private void select(Target value) { target = value; targetButton.setMessage(Component.literal(targetLabel())); }
+
+    HudPlacement.Box previewBox() { return target == Target.BOUNTY ? bountyBox() : rankBox(); }
+    private HudPlacement.Box bountyBox() { return draft.bounty().box(width, height); }
+    HudPlacement.Box rankBox() { return draft.rankings().box(width, height, HudPlacement.RANK_WIDTH, HudPlacement.RANK_HEIGHT); }
 
     @Override public void extractRenderState(GuiGraphicsExtractor g) {
         var box = previewBox();
@@ -58,14 +87,15 @@ final class HudEditorScreen extends Screen {
             g.fill(cx, HudPlacement.EDGE, cx + 1, height - HudPlacement.BOTTOM, 0x99F1CD76);
             g.fill(HudPlacement.EDGE, cy, width - HudPlacement.EDGE, cy + 1, 0x99F1CD76);
         }
-        BountyHud.drawPreview(minecraft, g, box);
+        BountyHud.drawPreview(minecraft, g, bountyBox());
+        RankHud.draw(minecraft, g, rankBox(), BountyClient.rankings(), true);
         g.fill(box.x() - 1, box.y() - 1, box.right() + 1, box.y(), GOLD);
         g.fill(box.x() - 1, box.bottom(), box.right() + 1, box.bottom() + 1, GOLD);
         g.fill(box.right() - HANDLE, box.bottom() - HANDLE, box.right(), box.bottom(), GOLD);
         g.fill(box.right() - 7, box.bottom() - 3, box.right() - 2, box.bottom() - 2, 0xFF68491D);
         g.fill(box.right() - 3, box.bottom() - 7, box.right() - 2, box.bottom() - 2, 0xFF68491D);
         g.fill(0, height - 64, width, height, 0xEE161916);
-        String label = saveError ? "저장에 실패했습니다." : "드래그 이동 · 비율 고정 · Alt 자유 이동";
+        String label = saveError ? "저장에 실패했습니다." : "드래그 이동 · Alt 자유 이동";
         g.text(font, label, 8, height - 62, GOLD, true);
         g.text(font, Math.round(box.scale() * 100) + "%", 118, height - 23, 0xFFF4F1E8, true);
         super.extractRenderState(g);
@@ -73,6 +103,11 @@ final class HudEditorScreen extends Screen {
 
     @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (event.isLeftMouse()) {
+            if (event.y() >= height - 69 && event.x() >= width - 76)
+                return super.mouseClicked(event, doubleClick);
+            boolean onBounty = bountyBox().contains(event.x(), event.y());
+            boolean onRank = rankBox().contains(event.x(), event.y());
+            if (onBounty != onRank) select(onBounty ? Target.BOUNTY : Target.RANK);
             var box = previewBox();
             if (box.contains(event.x(), event.y())) {
                 grabbed = box;
@@ -91,12 +126,15 @@ final class HudEditorScreen extends Screen {
         if (resizing) {
             // Project the gesture onto the aspect-ratio diagonal. Anchor the
             // upper-left in the editor until a viewport edge limits it.
-            double change = (movedX * HudPlacement.WIDTH + movedY * HudPlacement.HEIGHT)
-                    / (HudPlacement.WIDTH * HudPlacement.WIDTH + HudPlacement.HEIGHT * HudPlacement.HEIGHT);
-            draft = new HudPlacement(0, 0, grabbed.scale() + change).at(grabbed.x(), grabbed.y(), width, height);
+            double change = (movedX * target.width + movedY * target.height)
+                    / (target.width * target.width + target.height * target.height);
+            set(new HudPlacement(0, 0, grabbed.scale() + change).at(grabbed.x(), grabbed.y(), width, height,
+                    target.width, target.height));
         } else {
-            draft = snapping && !event.hasAltDown() ? draft.snappedAt(grabbed.x() + movedX, grabbed.y() + movedY, width, height)
-                    : draft.at(grabbed.x() + movedX, grabbed.y() + movedY, width, height);
+            var p = placement();
+            set(snapping && !event.hasAltDown()
+                    ? p.snappedAt(grabbed.x() + movedX, grabbed.y() + movedY, width, height, target.width, target.height)
+                    : p.at(grabbed.x() + movedX, grabbed.y() + movedY, width, height, target.width, target.height));
         }
         return true;
     }

@@ -33,7 +33,7 @@ final class BountyMenu {
         var owner = BountyCommands.isLocalHost(server, player);
         if (BountyServer.countingDown(server)) {
             player.sendSystemMessage(Component.literal("◆ 바운티 헌터 · 시작 카운트다운").withStyle(ChatFormatting.GOLD));
-            if (operator || owner) player.sendSystemMessage(button("[시작 취소]", operator ? "end" : "host end", ChatFormatting.YELLOW, "카운트다운을 취소합니다"));
+            if (operator || owner) player.sendSystemMessage(button("[시작 취소]", "matchui end", ChatFormatting.YELLOW, "카운트다운을 취소합니다"));
             return;
         }
         clearMenu(player, false);
@@ -67,11 +67,11 @@ final class BountyMenu {
         player.sendSystemMessage(Component.literal("§6§l[ 바운티 헌터 · 모드 설정 ]"));
         player.sendSystemMessage(Component.literal("접속 중인 모든 플레이어가 함께 시작합니다."));
         if(operator||owner) {
-            String prefix=operator?"":"host ";
             player.sendSystemMessage(button("[티어 표 수정]","config tiers 0",ChatFormatting.AQUA,"출제 후보의 티어 변경"));
             player.sendSystemMessage(Component.literal("제한 시간: "+(rules.minutes()==0?"무제한":rules.minutes()+"분")));
             var times=Component.empty();
             for(int m:new int[]{0,15,30,60,90,120}) append(times,button("["+(m==0?"무제한":m+"분")+"]","config time "+m,rules.minutes()==m?ChatFormatting.GREEN:ChatFormatting.GRAY,"전체 게임 제한 시간"));
+            append(times, button("[커스텀]", "config timeedit 0", ChatFormatting.AQUA, "분 단위로 제한 시간 직접 조정"));
             player.sendSystemMessage(times);
             var modes=Component.empty();
             for(int n:new int[]{0,2,3,4}) append(modes,button(n==0?"[개인전]":"[팀전 "+n+"팀]","config mode "+n,rules.teamCount()==n?ChatFormatting.GREEN:ChatFormatting.GRAY,"게임 방식 선택"));
@@ -81,7 +81,7 @@ final class BountyMenu {
             append(reset,button("[ON]","config resettime on",rules.resetTime()?ChatFormatting.GREEN:ChatFormatting.GRAY,"시작할 때 아침으로 초기화"));
             append(reset,button("[OFF]","config resettime off",!rules.resetTime()?ChatFormatting.GREEN:ChatFormatting.GRAY,"현재 월드 시간 유지"));
             player.sendSystemMessage(reset);
-            player.sendSystemMessage(button("[게임 시작]",prefix+"start",ChatFormatting.GREEN,"접속 중인 모든 플레이어와 시작"));
+            player.sendSystemMessage(button("[게임 시작]","matchui start",ChatFormatting.GREEN,"접속 중인 모든 플레이어와 시작"));
         } else {
             player.sendSystemMessage(Component.literal("제한 시간: "+(rules.minutes()==0?"무제한":rules.minutes()+"분")+" · "+(rules.teamCount()==0?"개인전":"팀전 "+rules.teamCount()+"팀")));
             player.sendSystemMessage(Component.literal("§7방장 또는 서버 관리자가 게임을 설정하고 시작합니다."));
@@ -152,14 +152,13 @@ final class BountyMenu {
         if (stage != MatchState.Stage.WAITING)
             append(actions, button("[순위]", "rank", ChatFormatting.AQUA, "누적 현상금 순위"));
         if (operator || owner) {
-            String prefix = operator ? "" : "host ";
             switch (stage) {
                 case WAITING -> {
                     if (participants > 0)
-                        append(actions, button("[게임 시작]", prefix + "start", ChatFormatting.GREEN, "접속 중인 모든 플레이어와 게임을 시작합니다"));
+                        append(actions, button("[게임 시작]", "matchui start", ChatFormatting.GREEN, "접속 중인 모든 플레이어와 게임을 시작합니다"));
                 }
-                case RUNNING -> append(actions, button("[게임 종료]", prefix + "end", ChatFormatting.YELLOW, "현재 결과를 확정합니다"));
-                case FINISHED -> append(actions, button("[새 대기실]", prefix + "reset", ChatFormatting.YELLOW, "종료된 경기를 새 대기 상태로 전환합니다"));
+                case RUNNING -> append(actions, button("[게임 종료]", "matchui end", ChatFormatting.YELLOW, "현재 결과를 확정합니다"));
+                case FINISHED -> append(actions, button("[새 대기실]", "matchui reset", ChatFormatting.YELLOW, "종료된 경기를 새 대기 상태로 전환합니다"));
             }
         }
         append(actions, button("[상태]", "status", ChatFormatting.AQUA, "현재 경기 단계와 참가 여부"));
@@ -170,6 +169,28 @@ final class BountyMenu {
     private static void append(MutableComponent row, Component button) {
         if (!row.getSiblings().isEmpty()) row.append("  ");
         row.append(button);
+    }
+
+    static void customTime(MinecraftServer server, ServerPlayer player) {
+        var session = BountyServer.session(server);
+        if (session == null) return;
+        clearMenu(player, false);
+        int minutes = session.snapshot().rules().minutes();
+        player.sendSystemMessage(Component.literal("§6§l[ 커스텀 제한 시간 ]"));
+        player.sendSystemMessage(Component.literal(minutes == 0 ? "현재: 무제한" : "현재: " + minutes + "분"));
+        var changes = Component.empty();
+        for (int delta : new int[]{-15, -5, -1, 1, 5, 15}) {
+            append(changes, button("[" + (delta > 0 ? "+" : "") + delta + "분]", "config timeadjust " + delta,
+                    ChatFormatting.AQUA, "1~1440분 사이에서 조정"));
+        }
+        player.sendSystemMessage(changes);
+        player.sendSystemMessage(directTimeInput().append("  ").append(button("[완료]", "setup", ChatFormatting.GREEN, "모드 설정으로")));
+    }
+
+    private static MutableComponent directTimeInput() {
+        return Component.literal("[직접 입력]").withStyle(style -> style.withBold(true).withColor(ChatFormatting.AQUA)
+                .withClickEvent(new ClickEvent.SuggestCommand("/bountyhunter config time "))
+                .withHoverEvent(new HoverEvent.ShowText(Component.literal("1~1440분을 입력한 뒤 Enter. 예: 45"))));
     }
 
     static MutableComponent button(String label, String subcommand, ChatFormatting color, String detail) {

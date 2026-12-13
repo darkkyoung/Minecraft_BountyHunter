@@ -1,5 +1,10 @@
 # 프로젝트 인수인계
 
+## 2026-12-14 — 26.4 Alpha 11 UI 검증 후보
+
+- Alpha 11 후보의 신규 순위표는 참가자에게 상위 6명과 필요 시 본인 한 줄을 보낸다. 팀전에도 개인 점수 순위라고 표기하며 팀 우승 계산은 기존대로다. HUD 설정 파일의 예전 현상금 배치 키는 유지하고, 순위표 배치는 별도 키로 저장한다. 공개 배포 전에는 Alpha 10이 런처에서 선택된다.
+
+
 ## 2026-12-13 — 26.4 Alpha 10 공개 (dev 45)
 
 - 현재 Windows/Minecraft 26.4 개발판은 [dev 45 / alpha.10](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-45-887694afb4fa)이며 소스는 `887694afb4fa1129f0092968d9055a513a2312fe`이다. [배포 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49123593800)이 서버/클라이언트/Windows/공개 기존 EXE 업그레이드를 통과했다. [런처 화면](docs/screens/bounty-trail-launcher-alpha10.webp). 남은 것은 실제 계정으로 공식 런처 프로필 아이콘 확인, 독립 클라이언트 2대 수동/랜덤 팀 배정·재접속과 시간 제한 플레이, 티어별 제출 수량 체감이다. 26.3은 독립된 기존 개발판을 유지한다.

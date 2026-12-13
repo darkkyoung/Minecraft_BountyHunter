@@ -18,6 +18,7 @@ public final class BountyPackets {
         PayloadTypeRegistry.clientboundPlay().register(Snapshot.TYPE, Snapshot.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(MenuUi.TYPE, MenuUi.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(TierConfig.TYPE, TierConfig.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(Rankings.TYPE, Rankings.CODEC);
     }
 
     public record Submit(UUID matchId, int slot, long generation, boolean offHand) implements CustomPacketPayload {
@@ -55,6 +56,35 @@ public final class BountyPackets {
                     return new TierConfig(result);
                 });
         @Override public Type<TierConfig> type(){return TYPE;}
+    }
+
+    public record RankRow(int rank, UUID player, String name, long score) {}
+
+    /** Bounded individual standings. The final row may be the local player outside the top list. */
+    public record Rankings(boolean teams, List<RankRow> rows) implements CustomPacketPayload {
+        public static final int TOP = 6;
+        public Rankings { rows = List.copyOf(rows); }
+        public static final Type<Rankings> TYPE = new Type<>(Identifier.fromNamespaceAndPath("bountyhunter", "rankings_v1"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Rankings> CODEC = StreamCodec.of(
+                (buf, packet) -> {
+                    buf.writeBoolean(packet.teams());
+                    buf.writeVarInt(packet.rows().size());
+                    for (var row : packet.rows()) {
+                        buf.writeVarInt(row.rank());
+                        buf.writeUUID(row.player());
+                        buf.writeUtf(row.name(), 32);
+                        buf.writeVarLong(row.score());
+                    }
+                }, buf -> {
+                    boolean teams = buf.readBoolean();
+                    int size = buf.readVarInt();
+                    if (size < 0 || size > TOP + 1) throw new IllegalArgumentException("Invalid ranking size");
+                    var rows = new ArrayList<RankRow>(size);
+                    for (int i = 0; i < size; i++) rows.add(new RankRow(buf.readVarInt(), buf.readUUID(), buf.readUtf(32), buf.readVarLong()));
+                    return new Rankings(teams, rows);
+                });
+        public static Rankings empty() { return new Rankings(false, List.of()); }
+        @Override public Type<Rankings> type() { return TYPE; }
     }
 
     public record View(String itemId, String koreanName, String tier, int quantity, long reward, long generation) {}

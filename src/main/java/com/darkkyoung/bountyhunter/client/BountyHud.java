@@ -22,14 +22,15 @@ import net.minecraft.world.item.ItemStack;
 final class BountyHud {
     private static final int GOLD = 0xFFF1CD76;
     private static final int WHITE = 0xFFF6F4E9;
-    private static final int REWARD = 0xFFE9D9AA;
+    private static final int INK = 0xFF26180F;
     private static final int GREEN = 0xFF99E49D;
+    private static final Identifier POSTER = Identifier.fromNamespaceAndPath("bountyhunter", "wanted_parchment");
     private static final int TOAST_GAP = 5;
     private static final int VANILLA_BOSS_WIDTH = 182;
     private static final Snapshot PREVIEW = new Snapshot(new UUID(0, 0), List.of(
             new View("minecraft:oak_log", "참나무 원목", "F", 32, 10, 0),
-            new View("minecraft:coal", "석탄", "E", 32, 30, 0),
-            new View("minecraft:cobblestone", "조약돌", "F", 64, 10, 0)), 0, -1);
+            new View("minecraft:diamond", "다이아몬드", "C", 3, 400, 0),
+            new View("minecraft:beacon", "신호기", "A", 1, 9000, 0)), 0, -1);
 
     private BountyHud() {}
 
@@ -76,27 +77,36 @@ final class BountyHud {
         if (!visible(mc)) return;
         if (!mc.player.isSpectator()) drawShortcut(mc, graphics);
         var board = layout(mc, graphics);
-        if (board != null) drawBoard(mc, graphics, board, BountyClient.snapshot(), false);
+        if (board != null) {
+            drawBoard(mc, graphics, board, BountyClient.snapshot(), false);
+            var rankPlacement = HudPreferences.layout().rankings();
+            var rank = rankPlacement.box(graphics.guiWidth(), graphics.guiHeight(), HudPlacement.RANK_WIDTH, HudPlacement.RANK_HEIGHT);
+            if (rankPlacement.equals(HudPlacement.DEFAULT_RANK) && rank.x() < board.right() && rank.right() > board.x()
+                    && rank.y() < board.bottom() && rank.bottom() > board.y()) {
+                int limit = graphics.guiHeight() - HudPlacement.BOTTOM - rank.height();
+                rank = rank.atY(Math.min(limit, board.bottom() + 4));
+            }
+            RankHud.draw(mc, graphics, rank, BountyClient.rankings(), false);
+        }
     }
 
     private static void drawShortcut(Minecraft mc, GuiGraphicsExtractor graphics) {
-        int x = graphics.guiWidth() / 2 + 95, y = graphics.guiHeight() - 23;
+        int x = graphics.guiWidth() / 2 + 93, y = graphics.guiHeight() - 20;
         if (mc.player.getMainArm() == HumanoidArm.LEFT) {
             if (!mc.player.getOffhandItem().isEmpty()) x += 29;
             else if (mc.options.attackIndicator().get() == AttackIndicatorStatus.HOTBAR) x += 23;
         }
-        if (x + 23 > graphics.guiWidth()) return;
-        graphics.fill(x, y, x + 22, y + 22, 0xDE252417);
-        graphics.fill(x, y, x + 22, y + 1, GOLD);
-        graphics.fill(x + 4, y + 4, x + 17, y + 15, 0xFFAA691E);
-        graphics.fill(x + 5, y + 3, x + 16, y + 13, 0xFFFFCB42);
-        graphics.fill(x + 7, y + 5, x + 14, y + 11, 0xFFF1AA2D);
-        graphics.fill(x + 6, y + 12, x + 16, y + 14, 0xFFFFECB0);
-        graphics.blitSprite(GuiPipeline.TEXTURED, Identifier.fromNamespaceAndPath("bountyhunter", "field_journal"), x + 1, y + 1, 18, 18);
+        if (x + 20 > graphics.guiWidth()) return;
+        graphics.blitSprite(GuiPipeline.TEXTURED, Identifier.fromNamespaceAndPath("bountyhunter", "field_journal"), x, y, 18, 18);
         String key = BountyClient.guideKey().getTranslatedKeyMessage().getString().toUpperCase(Locale.ROOT);
         key = fit(mc.font, key, 21);
-        graphics.fill(x + 4, y + 13, x + 22, y + 22, 0xF21E1D16);
-        graphics.text(mc.font, key, x + 20 - mc.font.width(key), y + 13, WHITE, true);
+        var pose = graphics.pose();
+        pose.pushMatrix();
+        try {
+            pose.translate(x + 20, y + 12);
+            pose.scale(0.74f);
+            graphics.text(mc.font, key, -mc.font.width(key), 0, WHITE, true);
+        } finally { pose.popMatrix(); }
     }
 
     static void drawPreview(Minecraft mc, GuiGraphicsExtractor graphics, Box board) {
@@ -118,36 +128,69 @@ final class BountyHud {
 
     private static void drawContents(Minecraft mc, GuiGraphicsExtractor graphics, Snapshot snapshot, boolean preview) {
         int width = HudPlacement.WIDTH;
-        var palette = InventoryFrame.Palette.HUD;
-        InventoryFrame.panel(graphics, 0, 0, width, HudPlacement.HEIGHT, palette);
-        graphics.fill(3, 13, width - 3, 14, palette.dark);
+        graphics.fill(0, 0, width, HudPlacement.HEIGHT, 0xFC221917);
+        graphics.fill(1, 1, width - 1, 2, 0xFFA07A44);
+        graphics.fill(1, 2, width - 1, 13, 0xFF38271D);
         var font = mc.font;
         boolean insufficient = !preview && BountyClient.insufficient();
         boolean submitted = !preview && BountyClient.flash() > 0;
         String score = String.format(Locale.ROOT, "%,d G", snapshot.score());
-        String title = fit(font, (insufficient ? "수량 부족" : submitted ? "+" + BountyClient.gain() + " G" : "BOUNTY HUNTER") + " · " + score, width - 8);
-        graphics.text(font, title, (width - font.width(title)) / 2, 4, GOLD, true);
-        int cellWidth = width / Board.SLOT_COUNT;
+        String title = fit(font, (insufficient ? "수량 부족" : submitted ? "+" + BountyClient.gain() + " G" : "WANTED") + " · " + score, width - 8);
+        graphics.text(font, title, (width - font.width(title)) / 2, 4, submitted && !insufficient ? GREEN : GOLD, true);
         for (int i = 0; i < Board.SLOT_COUNT; i++) {
-            var view = snapshot.slots().get(i);
-            int left = i * cellWidth;
-            boolean success = submitted && i == snapshot.submittedSlot();
-            int color = success ? GREEN : GuideScreen.tierColor(view.tier());
-            if (i > 0) graphics.fill(left, 16, left + 1, 38, palette.inset);
-            InventoryFrame.slot(graphics, left + 4, 18, 18, palette, false);
-            if (success) {
-                graphics.fill(left + 4, 18, left + 22, 19, GREEN);
-                graphics.fill(left + 4, 35, left + 22, 36, GREEN);
-            }
-            var item = BuiltInRegistries.ITEM.getValue(Identifier.parse(view.itemId()));
-            if (item != null) graphics.item(new ItemStack(item), left + 5, 19);
-            String name = view.koreanName().isEmpty() && item != null ? new ItemStack(item).getHoverName().getString() : view.koreanName();
-            graphics.text(font, fit(font, name, cellWidth - 27), left + 25, 15, WHITE, true);
-            String requirement = view.tier() + " ×" + view.quantity();
-            graphics.text(font, fit(font, requirement, cellWidth - 27), left + 25, 23, color, true);
-            String reward = String.format(Locale.ROOT, "%,d G", view.reward());
-            graphics.text(font, fit(font, reward, cellWidth - 27), left + 25, 31, success ? GREEN : REWARD, true);
+            var effect = preview ? null : BountyClient.submission(i);
+            boolean holding = effect != null && effect.age() < BountyClient.CONFIRM_HOLD;
+            drawPoster(mc, graphics, 2 + i * 77, 14, holding ? effect.completed() : snapshot.slots().get(i), holding);
         }
+        for (int i = 0; i < Board.SLOT_COUNT; i++) {
+            var effect = preview ? null : BountyClient.submission(i);
+            if (effect == null || effect.age() < BountyClient.CONFIRM_HOLD) continue;
+            float t = (effect.age() - BountyClient.CONFIRM_HOLD + 1f)
+                    / (BountyClient.CONFIRM_DURATION - BountyClient.CONFIRM_HOLD);
+            var pose = graphics.pose();
+            graphics.nextStratum();
+            pose.pushMatrix();
+            try {
+                pose.translate(39 + i * 77 + 22 * t, 26 + 10 * t - 56 * t * t);
+                pose.rotate(0.6f * t);
+                pose.scale(1 - 0.47f * t, 1 - 0.27f * t);
+                graphics.blitSprite(GuiPipeline.TEXTURED, POSTER, -37, -14, 75, 27, Math.max(0, 1 - t));
+                int alpha = (int) (220 * (1 - t));
+                graphics.fill(-34, -12, 35, 10, (alpha << 24) | 0x318A54);
+                if (t < 0.78f) graphics.text(font, "✓", -4, -5, (Math.max(8, alpha) << 24) | 0xF3FFE6, false);
+            } finally { pose.popMatrix(); }
+        }
+    }
+
+    private static void drawPoster(Minecraft mc, GuiGraphicsExtractor g, int x, int y, View view, boolean success) {
+        var tier = TierPalette.of(view.tier());
+        g.blitSprite(GuiPipeline.TEXTURED, POSTER, x, y, 75, 27);
+        if (success) g.fill(x + 2, y + 2, x + 73, y + 25, 0xF73F8954);
+        g.fill(x + 3, y + 4, x + 22, y + 23, success ? GREEN : tier.rim());
+        g.fill(x + 4, y + 5, x + 21, y + 22, success ? 0xFF225E43 : 0xFF55433B);
+        var item = BuiltInRegistries.ITEM.getValue(Identifier.parse(view.itemId()));
+        var icon = item == null ? ItemStack.EMPTY : new ItemStack(item);
+        if (!icon.isEmpty()) g.item(icon, x + 4, y + 5);
+        String name = view.koreanName().isEmpty() && !icon.isEmpty() ? icon.getHoverName().getString() : view.koreanName();
+        var font = mc.font;
+        var pose = g.pose();
+        pose.pushMatrix();
+        try {
+            pose.translate(x + 24, y + 6);
+            pose.scale(0.90f);
+            g.text(font, fit(font, name, 53), 0, 0, success ? WHITE : INK, false);
+        } finally { pose.popMatrix(); }
+        pose.pushMatrix();
+        try {
+            pose.translate(x + 24, y + 17);
+            String requirement = success ? "✓ 완료" : view.tier() + " ×" + view.quantity();
+            String reward = String.format(Locale.ROOT, "%,d G", view.reward());
+            int rewardWidth = font.width(reward), lineWidth = font.width(requirement) + 3 + rewardWidth;
+            float scale = Math.min(0.83f, 47f / lineWidth);
+            pose.scale(scale);
+            g.text(font, requirement, 0, 0, success ? WHITE : tier.ink(), false);
+            g.text(font, reward, (int) (47f / scale) - rewardWidth, 0, success ? WHITE : 0xFF4B3118, false);
+        } finally { pose.popMatrix(); }
     }
 
     static String fit(Font font, String text, int width) {

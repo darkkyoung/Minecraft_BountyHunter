@@ -2,6 +2,9 @@ package com.darkkyoung.bountyhunter.client;
 
 import com.darkkyoung.bountyhunter.fabric.BountyPackets.Snapshot;
 import com.darkkyoung.bountyhunter.fabric.BountyPackets.Submit;
+import com.darkkyoung.bountyhunter.fabric.BountyPackets.Rankings;
+import com.darkkyoung.bountyhunter.fabric.BountyPackets.View;
+import com.darkkyoung.bountyhunter.core.Board;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
@@ -24,6 +27,13 @@ public final class BountyClient implements ClientModInitializer {
     private static int flash;
     private static int insufficient;
     private static long gain;
+    static final int CONFIRM_HOLD = 9, CONFIRM_DURATION = 24;
+    record SubmissionVisual(View completed, int age) {}
+    private static final SubmissionVisual[] submitted = new SubmissionVisual[Board.SLOT_COUNT];
+    private static Rankings rankings = Rankings.empty();
+
+    public static Rankings rankings() { return rankings; }
+    static SubmissionVisual submission(int slot) { return submitted[slot]; }
     static long gain() { return gain; }
 
     @Override public void onInitializeClient() {
@@ -35,11 +45,15 @@ public final class BountyClient implements ClientModInitializer {
                 return;
             }
             if (snapshot == null || !snapshot.matchId().equals(packet.matchId())) clearBoard();
-            long previous = snapshot == null ? packet.score() : snapshot.score();
+            Snapshot before = snapshot;
+            long previous = before == null ? packet.score() : before.score();
             snapshot = packet;
-            if (packet.submittedSlot() >= 0 && packet.score() > previous) {
+            int slot = packet.submittedSlot();
+            if (before != null && slot >= 0 && slot < submitted.length && packet.score() > previous
+                    && packet.slots().get(slot).generation() > before.slots().get(slot).generation()) {
+                submitted[slot] = new SubmissionVisual(before.slots().get(slot), 0);
                 gain = packet.score() - previous;
-                flash = 12;
+                flash = CONFIRM_DURATION;
                 // Server echoes the native 26.4 interaction swing on confirmed success.
             }
         });
@@ -50,6 +64,7 @@ public final class BountyClient implements ClientModInitializer {
                 client.gui.setScreen(null);
         });
         ClientPlayNetworking.registerGlobalReceiver(com.darkkyoung.bountyhunter.fabric.BountyPackets.TierConfig.TYPE,(packet,context)->GuideCatalog.setOverrides(packet.tiers()));
+        ClientPlayNetworking.registerGlobalReceiver(Rankings.TYPE, (packet, context) -> rankings = packet);
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> reset());
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (fieldGuide.consumeClick()) {
@@ -59,6 +74,11 @@ public final class BountyClient implements ClientModInitializer {
             if (!client.options.keyUse.isDown()) consumedPress = false;
             if (flash > 0) flash--;
             if (insufficient > 0) insufficient--;
+            for (int i = 0; i < submitted.length; i++) {
+                var entry = submitted[i];
+                if (entry != null) submitted[i] = entry.age() + 1 < CONFIRM_DURATION
+                        ? new SubmissionVisual(entry.completed(), entry.age() + 1) : null;
+            }
         });
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("bountyhunter", "hud"), BountyHud::render);
     }
@@ -71,6 +91,8 @@ public final class BountyClient implements ClientModInitializer {
 
     private static void clearBoard() {
         snapshot = null;
+        rankings = Rankings.empty();
+        java.util.Arrays.fill(submitted, null);
         flash = 0;
         insufficient = 0;
     }
