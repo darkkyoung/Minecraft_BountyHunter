@@ -26,9 +26,9 @@ final class BountyHud {
     private static final int TOAST_GAP = 5;
     private static final int VANILLA_BOSS_WIDTH = 182;
     private static final Snapshot PREVIEW = new Snapshot(new UUID(0, 0), List.of(
-            new View("minecraft:oak_log", "참나무 원목", "F", 2, 12, 0),
-            new View("minecraft:coal", "석탄", "E", 2, 24, 0),
-            new View("minecraft:cobblestone", "조약돌", "F", 4, 10, 0)), 0, -1);
+            new View("minecraft:oak_log", "참나무 원목", "F", 32, 10, 0),
+            new View("minecraft:coal", "석탄", "E", 32, 30, 0),
+            new View("minecraft:cobblestone", "조약돌", "F", 64, 10, 0)), 0, -1);
 
     private BountyHud() {}
 
@@ -115,33 +115,27 @@ final class BountyHud {
     }
 
     private static void drawContents(Minecraft mc, GuiGraphicsExtractor graphics, Snapshot snapshot, boolean preview) {
-        int x = 0, y = 0, width = HudPlacement.WIDTH, right = width;
+        // BedDefense-style frameless HUD: shadowed text and actual item icons only.
+        int width = HudPlacement.WIDTH;
         var font = mc.font;
-
-        graphics.fill(x, y, right, HudPlacement.HEIGHT, 0xDE181910);
-        graphics.fill(x, y, right, y + 1, GOLD);
-        String score = fit(font, String.format(Locale.ROOT, "%,d G", snapshot.score()), width - 93);
         boolean insufficient = !preview && BountyClient.insufficient();
         boolean submitted = !preview && BountyClient.flash() > 0;
-        String label = insufficient ? "제출 수량 부족" : submitted ? "제출 완료" : "BOUNTY HUNTER";
-        graphics.text(font, label, x + 5, y + 4, !insufficient && submitted ? GREEN : GOLD, true);
-        graphics.text(font, score, right - 5 - font.width(score), y + 4, WHITE, true);
-
-        int cardArea = width - 8;
-        int top = y + 15;
+        String score = String.format(Locale.ROOT, "%,d G", snapshot.score());
+        String title = fit(font, (insufficient ? "수량 부족" : "BOUNTY HUNTER") + " · " + score, width - 2);
+        graphics.text(font, title, (width - font.width(title)) / 2, 0, GOLD, true);
+        int cellWidth = width / Board.SLOT_COUNT;
         for (int i = 0; i < Board.SLOT_COUNT; i++) {
             var view = snapshot.slots().get(i);
-            int left = x + 4 + i * cardArea / Board.SLOT_COUNT;
-            int cardRight = x + 4 + (i + 1) * cardArea / Board.SLOT_COUNT - (i < Board.SLOT_COUNT - 1 ? 2 : 0);
-            int cardWidth = cardRight - left;
+            int left = i * cellWidth;
             boolean success = submitted && i == snapshot.submittedSlot();
-            graphics.fill(left, top, cardRight, top + 28, success ? 0xC036583D : 0xC0303026);
-            graphics.text(font, fit(font, view.koreanName(), cardWidth - 6), left + 3, top + 1, WHITE, true);
+            int color = success ? GREEN : GuideScreen.tierColor(view.tier());
             var item = BuiltInRegistries.ITEM.getValue(Identifier.parse(view.itemId()));
-            if (item != null) graphics.item(new ItemStack(item), left + 3, top + 10);
-            int textWidth = cardWidth - 24;
-            graphics.text(font, fit(font, view.tier() + " · ×" + view.quantity(), textWidth), left + 21, top + 10, MUTED, true);
-            graphics.text(font, fit(font, view.reward() + " G", textWidth), left + 21, top + 19, success ? GREEN : GOLD, true);
+            if (item != null) graphics.item(new ItemStack(item), left + 2, 13);
+            graphics.text(font, fit(font, view.koreanName(), cellWidth - 21), left + 20, 11, WHITE, true);
+            String requirement = view.tier() + " ×" + view.quantity();
+            graphics.text(font, fit(font, requirement, cellWidth - 21), left + 20, 20, color, true);
+            String reward = String.format(Locale.ROOT, "%,d G", view.reward());
+            graphics.text(font, fit(font, reward, cellWidth - 21), left + 20, 29, color, true);
         }
     }
 

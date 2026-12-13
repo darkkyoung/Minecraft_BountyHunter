@@ -38,14 +38,15 @@ public final class BountyServerGameTest {
             a.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SNOWBALL, 8));
             helper.assertTrue(!BountyServer.submit(session, a, packet, tick)
                     && a.getMainHandItem().getCount() == 8, "Wrong held item must not change inventory");
-            a.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item, target.entry().quantity() + 2));
-            a.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(item, target.entry().quantity() + 2));
+            int held = Math.min(new ItemStack(item).getMaxStackSize(), target.entry().quantity() + 2);
+            a.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item, held));
+            a.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(item, held));
             helper.assertTrue(!BountyServer.submit(session, a, new Submit(id, slot, target.generation(), true), tick),
                     "Off-hand request cannot bypass priority for a matching main hand");
             helper.assertTrue(BountyServer.submit(session, a, packet, tick), "Valid request should submit");
             var after = session.current(a.getUUID());
-            helper.assertTrue(a.getMainHandItem().getCount() == 2
-                    && a.getOffhandItem().getCount() == target.entry().quantity() + 2, "Only exact quantity in submitting hand");
+            helper.assertTrue(a.getMainHandItem().getCount() == held - target.entry().quantity()
+                    && a.getOffhandItem().getCount() == held, "Only exact quantity in submitting hand");
             helper.assertTrue(after.score() == before.score() + target.entry().reward()
                     && after.slots().get(slot).generation() == target.generation() + 1, "Score and selected slot transition");
             for (int j = 0; j < Board.SLOT_COUNT; j++)

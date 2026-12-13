@@ -14,61 +14,54 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
+/** Compact, read-only creative-inventory grid, following the AllBlocks codex slot layout. */
 final class GuideScreen extends Screen {
-    private static final int GOLD = 0xFFF1CD76;
-    private static final int TEXT = 0xFFF4F1E8;
-    private static final int MUTED = 0xFFC4C1B4;
-    private static final int CARD_HEIGHT = 42;
+    private static final int CELL = 20, MAX_COLUMNS = 12, MAX_ROWS = 7;
+    private static final int TEXT = 0xFF3B2818, MUTED = 0xFF78644C;
     private final Map<String, ItemStack> icons = new HashMap<>();
     private final List<Button> tabs = new ArrayList<>();
     private List<GuideCatalog.Entry> entries = GuideCatalog.ENTRIES;
     private String tier = "전체";
-    private int panelLeft, panelWidth, columns, rows, cellWidth, page;
+    private int panelLeft, panelTop, panelWidth, panelHeight, columns, rows, page;
     private Button previous, next;
 
-    GuideScreen() {
-        super(Component.literal("바운티 헌터 도감"));
-    }
+    GuideScreen() { super(Component.literal("현상금 도감")); }
 
     @Override protected void init() {
-        panelWidth = Math.min(width - 14, 860);
+        columns = Math.max(1, Math.min(MAX_COLUMNS, (width - 32) / CELL));
+        rows = Math.max(1, Math.min(MAX_ROWS, (height - 84) / CELL));
+        panelWidth = Math.min(width - 8, Math.max(220, columns * CELL + 20));
+        panelHeight = rows * CELL + 64;
         panelLeft = (width - panelWidth) / 2;
-        columns = Math.max(1, (panelWidth - 14) / 77);
-        cellWidth = (panelWidth - 14) / columns;
-        rows = Math.max(1, (height - 122) / CARD_HEIGHT);
+        panelTop = (height - panelHeight) / 2;
         page = Math.min(page, pageCount() - 1);
         tabs.clear();
         int tabWidth = (panelWidth - 16) / GuideCatalog.FILTERS.size();
         for (int i = 0; i < GuideCatalog.FILTERS.size(); i++) {
             String option = GuideCatalog.FILTERS.get(i);
             tabs.add(addRenderableWidget(Button.builder(Component.literal(option), button -> choose(option))
-                    .bounds(panelLeft + 8 + i * tabWidth, 58, tabWidth - 2, 18).build()));
+                    .bounds(panelLeft + 8 + i * tabWidth, panelTop + 24, tabWidth - 1, 18).build()));
         }
-        previous = command("‹ 이전", panelLeft + 8, 48, () -> turn(-1));
-        next = command("다음 ›", panelLeft + 60, 48, () -> turn(1));
-        command("편집", panelLeft + panelWidth - 62, 54, () -> minecraft.gui.setScreen(new HudEditorScreen(this)));
+        int footer = panelTop + panelHeight - 23;
+        previous = command("‹", panelLeft + 8, footer, 20, () -> turn(-1));
+        next = command("›", panelLeft + 30, footer, 20, () -> turn(1));
+        command("편집", panelLeft + panelWidth - 52, footer, 44, () -> minecraft.gui.setScreen(new HudEditorScreen(this)));
+        command("×", panelLeft + panelWidth - 24, panelTop + 4, 18, this::onClose);
         refreshButtons();
     }
-
-    private Button command(String label, int x, int w, Runnable task) {
-        return addRenderableWidget(Button.builder(Component.literal(label), button -> task.run())
-                .bounds(x, height - 31, w, 20).build());
+    private Button command(String label, int x, int y, int w, Runnable task) {
+        return addRenderableWidget(Button.builder(Component.literal(label), button -> task.run()).bounds(x, y, w, 18).build());
     }
-
     private void choose(String option) {
         tier = option;
-        entries = option.equals("전체") ? GuideCatalog.ENTRIES
-                : GuideCatalog.ENTRIES.stream().filter(entry -> entry.tier().equals(option)).toList();
+        entries = option.equals("전체") ? GuideCatalog.ENTRIES :
+                GuideCatalog.ENTRIES.stream().filter(entry -> entry.tier().equals(option)).toList();
         page = 0;
         refreshButtons();
     }
-
     private int capacity() { return Math.max(1, columns * rows); }
     private int pageCount() { return Math.max(1, (entries.size() + capacity() - 1) / capacity()); }
-    private void turn(int direction) {
-        page = Math.max(0, Math.min(page + direction, pageCount() - 1));
-        refreshButtons();
-    }
+    private void turn(int direction) { page = Math.max(0, Math.min(page + direction, pageCount() - 1)); refreshButtons(); }
     private void refreshButtons() {
         previous.active = page > 0;
         next.active = page < pageCount() - 1;
@@ -77,79 +70,68 @@ final class GuideScreen extends Screen {
             tabs.get(i).setMessage(Component.literal(option.equals(tier) ? "[" + option + "]" : option));
         }
     }
+    @Override public void extractBackground(GuiGraphicsExtractor g) { g.fill(0, 0, width, height, 0x99000000); }
 
     @Override public void extractRenderState(GuiGraphicsExtractor g) {
-        int left = panelLeft;
-        g.fill(left, 5, left + panelWidth, height - 5, 0xEF161916);
-        g.fill(left, 5, left + panelWidth, 6, GOLD);
-        g.text(font, "바운티 헌터 도감", left + 8, 12, GOLD, true);
-        g.text(font, "26.4 후보 212개 · 보상 초안", left + 8, 25, TEXT, false);
-        g.text(font, "실제 지급액은 경기 HUD 기준", left + 8, 38, MUTED, false);
-        drawRewards(g);
-        int first = page * capacity();
-        for (int k = first; k < Math.min(entries.size(), first + capacity()); k++) {
-            var entry = entries.get(k);
-            int cell = k - first;
-            drawCard(g, entry, left + 7 + cellWidth * (cell % columns), 81 + CARD_HEIGHT * (cell / columns));
+        int x = panelLeft, y = panelTop, right = x + panelWidth, bottom = y + panelHeight;
+        // Parchment/slot palette from the AllBlocks codex, with a compact vanilla-like inset.
+        g.fill(x, y, right, bottom, 0xFF49362A);
+        g.fill(x + 1, y + 1, right - 1, bottom - 1, 0xFFE4CFA7);
+        g.fill(x + 2, y + 2, right - 2, y + 3, 0xFFFFE9BF);
+        g.fill(x + 2, bottom - 3, right - 2, bottom - 2, 0xFF947B5B);
+        g.text(font, "현상금 도감", x + 8, y + 6, TEXT, false);
+        String payment = tier.matches("[A-F]") ? tier + " · " + number(GuideCatalog.reward(tier)) + " G" : "티어별 보상";
+        g.text(font, payment, x + 8, y + 15, MUTED, false);
+        int first = page * capacity(), gridX = x + (panelWidth - columns * CELL) / 2, gridY = y + 43;
+        for (int cell = 0; cell < capacity(); cell++) {
+            int left = gridX + CELL * (cell % columns), top = gridY + CELL * (cell / columns);
+            int index = first + cell;
+            g.fill(left, top, left + 19, top + 19, 0xFF8C775D);
+            g.fill(left + 1, top + 1, left + 19, top + 19, 0xFFF7E7C7);
+            g.fill(left + 1, top + 1, left + 18, top + 18, 0xFFBAA58A);
+            if (index >= entries.size()) continue;
+            var entry = entries.get(index);
+            boolean hover = g.mouseX() >= left && g.mouseX() < left + 19 && g.mouseY() >= top && g.mouseY() < top + 19;
+            if (hover) g.fill(left + 1, top + 1, left + 18, top + 18, 0xFFF9E8BD);
+            var icon = icons.computeIfAbsent(entry.id(), id -> {
+                var item = BuiltInRegistries.ITEM.getValue(Identifier.parse(id));
+                return item == null ? ItemStack.EMPTY : new ItemStack(item);
+            });
+            if (!icon.isEmpty()) g.item(icon, left + 1, top + 1);
+            g.fill(left + 1, top + 17, left + 18, top + 18, tierColor(entry.tier()));
+            if (hover) {
+                var lines = new ArrayList<Component>();
+                lines.add(Component.literal(entry.name()));
+                lines.add(Component.literal(entry.quantity() > 0 ? entry.tier() + " · " + number(GuideCatalog.reward(entry.tier())) + " G" : "추첨 제외"));
+                if (entry.quantity() > 0) lines.add(Component.literal("제출 수량: " + entry.quantity() + "개"));
+                lines.add(Component.literal((entry.newItem() ? "26.4 추가 · " : "") + entry.status()));
+                lines.add(Component.literal("새 경기 보상 초안 · 현재 HUD 우선"));
+                g.setComponentTooltipForNextFrame(font, lines, g.mouseX(), g.mouseY());
+            }
         }
-        if (entries.isEmpty()) g.text(font, "표시할 항목이 없습니다.", left + 8, 87, MUTED, true);
-        String counter = (page + 1) + " / " + pageCount() + "   (" + entries.size() + "개)";
-        g.text(font, counter, left + 115, height - 25, TEXT, false);
+        g.text(font, (page + 1) + " / " + pageCount(), x + 58, bottom - 18, TEXT, false);
         super.extractRenderState(g);
     }
 
-    private void drawRewards(GuiGraphicsExtractor g) {
-        int x = panelLeft + 8, band = (panelWidth - 16) / 6;
-        for (int i = 1; i < 7; i++) {
-            String grade = GuideCatalog.FILTERS.get(i);
-            String price = grade + " " + number(GuideCatalog.reward(grade));
-            g.text(font, BountyHud.fit(font, price, band - 2), x + (i - 1) * band, 48, color(grade), false);
-        }
-    }
-
-    private void drawCard(GuiGraphicsExtractor g, GuideCatalog.Entry entry, int left, int top) {
-        int right = left + cellWidth - 3, bottom = top + CARD_HEIGHT - 2;
-        boolean hover = g.mouseX() >= left && g.mouseX() < right && g.mouseY() >= top && g.mouseY() < bottom;
-        g.fill(left, top, right, bottom, hover ? 0xFF444339 : 0xFF2E3129);
-        g.fill(left, top, right, top + 1, color(entry.tier()));
-        ItemStack icon = icons.computeIfAbsent(entry.id(), id -> {
-            var item = BuiltInRegistries.ITEM.getValue(Identifier.parse(id));
-            return item == null ? ItemStack.EMPTY : new ItemStack(item);
-        });
-        if (!icon.isEmpty()) g.item(icon, left + 4, top + 5);
-        g.text(font, entry.tier(), left + 23, top + 5, color(entry.tier()), true);
-        String payment = entry.quantity() > 0 ? number(GuideCatalog.reward(entry.tier())) + " G" : "추첨 제외";
-        g.text(font, BountyHud.fit(font, payment, cellWidth - 27), left + 23, top + 16, MUTED, false);
-        g.text(font, BountyHud.fit(font, entry.name(), cellWidth - 10), left + 4, top + 29, TEXT, true);
-        if (hover) {
-            g.setComponentTooltipForNextFrame(font, List.of(Component.literal(entry.name()),
-                    Component.literal(entry.quantity() > 0 ? entry.tier() + " · " + entry.quantity() + "개 기준 " + payment : payment),
-                    Component.literal((entry.newItem() ? "26.4 추가 · " : "") + entry.status())), g.mouseX(), g.mouseY());
-        }
-    }
-
     private static String number(int value) { return String.format(Locale.ROOT, "%,d", value); }
-    private static int color(String tier) {
+    static int tierColor(String tier) {
         return switch (tier) {
-            case "F" -> 0xFFC9BBA8;
-            case "E" -> 0xFFB2DAA6;
-            case "D" -> 0xFF93D8BD;
-            case "C" -> 0xFF84CFFF;
+            case "F" -> 0xFFBFB4A2;
+            case "E" -> 0xFFD1E0C5;
+            case "D" -> 0xFF79D391;
+            case "C" -> 0xFF81C8FF;
             case "B" -> 0xFFC5A5FF;
-            case "A" -> GOLD;
-            default -> MUTED;
+            case "A" -> 0xFFF1CD76;
+            default -> 0xFF777777;
         };
     }
-
     @Override public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
         if (vertical != 0) { turn(vertical < 0 ? 1 : -1); return true; }
         return super.mouseScrolled(x, y, horizontal, vertical);
     }
-
     @Override public boolean keyPressed(KeyEvent event) {
         if (BountyClient.guideKey().matches(event) && !event.repeat()) { onClose(); return true; }
         return super.keyPressed(event);
     }
-
     @Override public boolean isPauseScreen() { return false; }
 }

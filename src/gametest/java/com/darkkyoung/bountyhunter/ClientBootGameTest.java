@@ -57,6 +57,7 @@ public final class ClientBootGameTest implements FabricClientGameTest {
         properties.setProperty("level-name", "phase3-bounty-verification");
         BountyPackets.Snapshot initial;
         BountyPackets.Snapshot completed;
+        int heldAfter;
         try (var server = context.worldBuilder().createServer(properties)) {
             try (var connection = server.connect()) {
                 connection.waitForChunksRender();
@@ -90,7 +91,11 @@ public final class ClientBootGameTest implements FabricClientGameTest {
                 check(Math.abs(vanillaFirst / guiScale - 13) <= 2 && vanillaSecond > vanillaFirst,
                         "Inactive game moved or reordered vanilla boss bars");
                 server.runCommand("bountyhunter start");
-                context.waitFor(client -> BountyClient.snapshot() != null, 200);
+                server.runOnServer(s -> check(MatchProbeGameTest.snapshot(s).stage() == Stage.WAITING, "Countdown must not start the board immediately"));
+                context.waitTicks(20);
+                check(context.computeOnClient(client -> BountyClient.snapshot() == null), "Board appeared before countdown completed");
+                context.takeScreenshot("bountyhunter-five-second-countdown");
+                context.waitFor(client -> BountyClient.snapshot() != null, 240);
                 initial = context.computeOnClient(client -> BountyClient.snapshot());
                 check(initial.slots().size() == 3 && initial.score() == 0, "Initial HUD state");
                 context.waitTicks(10);
@@ -130,18 +135,20 @@ public final class ClientBootGameTest implements FabricClientGameTest {
 
                 var assigned = initial.slots().getFirst();
                 var item = BuiltInRegistries.ITEM.getValue(Identifier.parse(assigned.itemId()));
+                int held = Math.min(new ItemStack(item).getMaxStackSize(), assigned.quantity() + 2);
+                heldAfter = held - assigned.quantity();
                 server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst()
-                        .setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item, assigned.quantity() + 2)));
+                        .setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item, held)));
                 context.waitFor(client -> client.player != null && client.player.getMainHandItem().is(item)
-                        && client.player.getMainHandItem().getCount() == assigned.quantity() + 2, 100);
+                        && client.player.getMainHandItem().getCount() == held, 100);
                 context.getInput().holdKeyFor(options -> options.keyUse, 8);
                 context.waitFor(client -> BountyClient.snapshot().score() == assigned.reward()
-                        && client.player.getMainHandItem().getCount() == 2, 100);
+                        && client.player.getMainHandItem().getCount() == heldAfter, 100);
                 completed = context.computeOnClient(client -> BountyClient.snapshot());
                 check(completed.submittedSlot() == 0 && completed.slots().getFirst().generation() == assigned.generation() + 1,
                         "Actual use key did not replace the submitted slot");
                 check(completed.slots().subList(1, 3).equals(initial.slots().subList(1, 3)), "Other slots were changed");
-                server.runOnServer(s -> check(s.getPlayerList().getPlayers().getFirst().getMainHandItem().getCount() == 2,
+                server.runOnServer(s -> check(s.getPlayerList().getPlayers().getFirst().getMainHandItem().getCount() == heldAfter,
                         "Exact submission count on dedicated server"));
                 context.runOnClient(client -> client.gui.toastManager().clear());
                 assertHudRendered(context, "bountyhunter-phase2-submission");
@@ -192,7 +199,7 @@ public final class ClientBootGameTest implements FabricClientGameTest {
                 var restored = BountyClient.snapshot();
                 check(restored.matchId().equals(completed.matchId()) && restored.slots().equals(completed.slots())
                         && restored.score() == completed.score(), "Normal server restart did not restore the same board");
-                check(client.player.getMainHandItem().getCount() == 2, "Vanilla inventory was not saved on stop");
+                check(client.player.getMainHandItem().getCount() == heldAfter, "Vanilla inventory was not saved on stop");
                 client.player.connection.sendCommand("bountyhunter rank");
             });
 
@@ -351,9 +358,23 @@ public final class ClientBootGameTest implements FabricClientGameTest {
     }
 
     private static Stripe assertCentered(BufferedImage image) {
-        var board = stripe(image, 0xF1CD76, 110, false);
-        check(Math.abs(board.from() + board.to() - image.getWidth()) <= 5, "Bounty panel is not centered");
-        return board;
+        // The frameless HUD has no contiguous decorative stripe; find its gold centered title.
+        int minX = image.getWidth(), maxX = -1, firstY = -1;
+        for (int y = 0; y < image.getHeight() / 2; y++) {
+            int row = 0;
+            for (int x = image.getWidth() / 5; x < image.getWidth() * 4 / 5; x++)
+                if ((image.getRGB(x, y) & 0xFFFFFF) == 0xF1CD76) row++;
+            if (firstY < 0 && row >= 5) firstY = y;
+            if (firstY < 0) continue;
+            if (y > firstY + 16) break;
+            for (int x = image.getWidth() / 5; x < image.getWidth() * 4 / 5; x++) {
+                if ((image.getRGB(x, y) & 0xFFFFFF) != 0xF1CD76) continue;
+                minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+            }
+        }
+        check(firstY >= 0 && maxX - minX > 45, "Missing compact HUD title");
+        check(Math.abs(minX + maxX - image.getWidth()) <= 22, "Bounty title is not centered");
+        return new Stripe(minX, maxX, firstY);
     }
 
     private static void assertHudRendered(ClientGameTestContext context, String name) {
@@ -366,7 +387,7 @@ public final class ClientBootGameTest implements FabricClientGameTest {
         double scale = context.computeOnClient(client -> client.getWindow().getGuiScale());
         int first = stripe(image, 0xEC3500, 96, false).y();
         int second = stripe(image, 0x7B00EC, 96, false).y();
-        check(first > board.y() + 46 * scale, "First boss bar overlaps the bounty panel");
+        check(first > board.y() + 36 * scale, "First boss bar overlaps the bounty panel");
         check(second - first == vanillaSecond - vanillaFirst, "Second boss bar lost its vanilla spacing");
         return image;
     }

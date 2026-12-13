@@ -20,6 +20,9 @@ public final class GuideClientProbe {
                 for (var entry : GuideCatalog.ENTRIES) {
                     var id = Identifier.parse(entry.id());
                     check(BuiltInRegistries.ITEM.containsKey(id), "Missing 26.4 item icon: " + id);
+                    var item = BuiltInRegistries.ITEM.getValue(id);
+                    check(entry.quantity() <= new net.minecraft.world.item.ItemStack(item).getMaxStackSize(), "Quantity exceeds stack size: " + id);
+                    if (entry.tier().equals("A")) check(entry.quantity() == 1, "A-tier must require one item");
                 }
             });
             context.waitTicks(2);

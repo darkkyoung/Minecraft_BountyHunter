@@ -1,175 +1,175 @@
 # Display-only tier review. The server does not load this file.
-minecraft:beef	익히지 않은 소고기	F	4	기본 후보	기존 후보
-minecraft:birch_log	자작나무 원목	F	4	기본 후보	기존 후보
-minecraft:birch_planks	자작나무 판자	F	8	계열 통합	기존 후보
-minecraft:birch_sapling	자작나무 묘목	F	4	기본 후보	기존 후보
-minecraft:bowl	그릇	F	4	기본 후보	기존 후보
-minecraft:chicken	익히지 않은 닭고기	F	4	기본 후보	기존 후보
-minecraft:cobblestone	조약돌	F	8	기본 후보	기존 후보
+minecraft:beef	익히지 않은 소고기	F	32	기본 후보	기존 후보
+minecraft:birch_log	자작나무 원목	F	32	현재 플레이테스트 대상	기존 후보
+minecraft:birch_planks	자작나무 판자	F	64	계열 통합	기존 후보
+minecraft:birch_sapling	자작나무 묘목	F	32	기본 후보	기존 후보
+minecraft:bowl	그릇	F	32	기본 후보	기존 후보
+minecraft:chicken	익히지 않은 닭고기	F	32	기본 후보	기존 후보
+minecraft:cobblestone	조약돌	F	64	현재 플레이테스트 대상	기존 후보
 minecraft:crafting_table	제작대	F	1	기본 후보	기존 후보
-minecraft:dandelion	민들레	F	4	기본 후보	기존 후보
-minecraft:dirt	흙	F	8	기본 후보	기존 후보
-minecraft:egg	달걀	F	4	기본 후보	기존 후보
-minecraft:feather	깃털	F	4	기본 후보	기존 후보
+minecraft:dandelion	민들레	F	32	기본 후보	기존 후보
+minecraft:dirt	흙	F	64	현재 플레이테스트 대상	기존 후보
+minecraft:egg	달걀	F	16	기본 후보	기존 후보
+minecraft:feather	깃털	F	32	기본 후보	기존 후보
 minecraft:flint	부싯돌	F	1	기본 후보	기존 후보
-minecraft:gravel	자갈	F	8	기본 후보	기존 후보
-minecraft:mutton	익히지 않은 양고기	F	4	기본 후보	기존 후보
-minecraft:oak_log	참나무 원목	F	4	기본 후보	기존 후보
-minecraft:oak_planks	참나무 판자	F	8	계열 통합	기존 후보
-minecraft:oak_sapling	참나무 묘목	F	4	기본 후보	기존 후보
-minecraft:poppy	양귀비	F	4	기본 후보	기존 후보
-minecraft:porkchop	익히지 않은 돼지고기	F	4	기본 후보	기존 후보
-minecraft:sand	모래	F	8	기본 후보	기존 후보
-minecraft:stick	막대기	F	8	기본 후보	기존 후보
-minecraft:torch	횃불	F	4	기본 후보	기존 후보
-minecraft:wheat_seeds	밀 씨앗	F	4	기본 후보	기존 후보
+minecraft:gravel	자갈	F	64	기본 후보	기존 후보
+minecraft:mutton	익히지 않은 양고기	F	32	기본 후보	기존 후보
+minecraft:oak_log	참나무 원목	F	32	현재 플레이테스트 대상	기존 후보
+minecraft:oak_planks	참나무 판자	F	64	계열 통합	기존 후보
+minecraft:oak_sapling	참나무 묘목	F	32	기본 후보	기존 후보
+minecraft:poppy	양귀비	F	32	기본 후보	기존 후보
+minecraft:porkchop	익히지 않은 돼지고기	F	32	기본 후보	기존 후보
+minecraft:sand	모래	F	64	현재 플레이테스트 대상	기존 후보
+minecraft:stick	막대기	F	64	현재 플레이테스트 대상	기존 후보
+minecraft:torch	횃불	F	32	기본 후보	기존 후보
+minecraft:wheat_seeds	밀 씨앗	F	64	기본 후보	기존 후보
 minecraft:wooden_axe	나무 도끼	F	1	기본 후보	기존 후보
 minecraft:wooden_pickaxe	나무 곡괭이	F	1	기본 후보	기존 후보
-minecraft:snow_brick_slab	눈 벽돌 반 블록	E	8	계열 통합	26.4 추가
-minecraft:snow_brick_stairs	눈 벽돌 계단	E	4	계열 통합	26.4 추가
-minecraft:snow_brick_wall	눈 벽돌 담장	E	4	계열 통합	26.4 추가
-minecraft:snow_bricks	눈 벽돌	E	4	계열 통합	26.4 추가
-minecraft:andesite	안산암	E	8	기본 후보	기존 후보
-minecraft:apple	사과	E	2	기본 후보	기존 후보
-minecraft:arrow	화살	E	3	기본 후보	기존 후보
-minecraft:bone	뼈다귀	E	3	기본 후보	기존 후보
+minecraft:snow_brick_slab	눈 벽돌 반 블록	E	32	계열 통합	26.4 추가
+minecraft:snow_brick_stairs	눈 벽돌 계단	E	32	계열 통합	26.4 추가
+minecraft:snow_brick_wall	눈 벽돌 담장	E	32	계열 통합	26.4 추가
+minecraft:snow_bricks	눈 벽돌	E	32	계열 통합	26.4 추가
+minecraft:andesite	안산암	E	64	기본 후보	기존 후보
+minecraft:apple	사과	E	32	기본 후보	기존 후보
+minecraft:arrow	화살	E	32	기본 후보	기존 후보
+minecraft:bone	뼈다귀	E	32	기본 후보	기존 후보
 minecraft:book	책	E	1	기본 후보	기존 후보
-minecraft:bread	빵	E	4	기본 후보	기존 후보
-minecraft:brick	벽돌	E	4	기본 후보	기존 후보
+minecraft:bread	빵	E	32	기본 후보	기존 후보
+minecraft:brick	벽돌	E	32	기본 후보	기존 후보
 minecraft:bucket	양동이	E	1	기본 후보	기존 후보
 minecraft:campfire	모닥불	E	1	기본 후보	기존 후보
-minecraft:carrot	당근	E	4	기본 후보	기존 후보
-minecraft:charcoal	숯	E	4	기본 후보	기존 후보
-minecraft:clay_ball	점토 덩이	E	8	기본 후보	기존 후보
-minecraft:coal	석탄	E	4	기본 후보	기존 후보
-minecraft:cobbled_deepslate	심층암 조약돌	E	8	기본 후보	기존 후보
-minecraft:cod	익히지 않은 대구	E	3	기본 후보	기존 후보
-minecraft:copper_ingot	구리 주괴	E	3	계열 통합	기존 후보
-minecraft:diorite	섬록암	E	8	기본 후보	기존 후보
-minecraft:emerald	에메랄드	E	4	기본 후보	기존 후보
+minecraft:carrot	당근	E	32	기본 후보	기존 후보
+minecraft:charcoal	숯	E	32	기본 후보	기존 후보
+minecraft:clay_ball	점토 덩이	E	32	기본 후보	기존 후보
+minecraft:coal	석탄	E	32	현재 플레이테스트 대상	기존 후보
+minecraft:cobbled_deepslate	심층암 조약돌	E	64	기본 후보	기존 후보
+minecraft:cod	익히지 않은 대구	E	32	기본 후보	기존 후보
+minecraft:copper_ingot	구리 주괴	E	32	계열 통합	기존 후보
+minecraft:diorite	섬록암	E	64	기본 후보	기존 후보
+minecraft:emerald	에메랄드	E	32	기본 후보	기존 후보
 minecraft:fishing_rod	낚싯대	E	1	기본 후보	기존 후보
 minecraft:furnace	화로	E	1	기본 후보	기존 후보
-minecraft:glass	유리	E	4	기본 후보	기존 후보
-minecraft:granite	화강암	E	8	기본 후보	기존 후보
-minecraft:gunpowder	화약	E	3	기본 후보	기존 후보
-minecraft:ink_sac	먹물 주머니	E	3	기본 후보	기존 후보
-minecraft:iron_ingot	철 주괴	E	3	계열 통합	기존 후보
-minecraft:leather	가죽	E	3	기본 후보	기존 후보
+minecraft:glass	유리	E	32	기본 후보	기존 후보
+minecraft:granite	화강암	E	64	기본 후보	기존 후보
+minecraft:gunpowder	화약	E	32	기본 후보	기존 후보
+minecraft:ink_sac	먹물 주머니	E	32	기본 후보	기존 후보
+minecraft:iron_ingot	철 주괴	E	32	현재 플레이테스트 대상	기존 후보
+minecraft:leather	가죽	E	32	기본 후보	기존 후보
 minecraft:name_tag	이름표	E	1	기본 후보	기존 후보
-minecraft:paper	종이	E	4	기본 후보	기존 후보
-minecraft:potato	감자	E	4	기본 후보	기존 후보
-minecraft:pumpkin	호박	E	2	기본 후보	기존 후보
-minecraft:raw_copper	구리 원석	E	4	기본 후보	기존 후보
-minecraft:raw_iron	철 원석	E	4	기본 후보	기존 후보
-minecraft:rotten_flesh	썩은 살점	E	3	기본 후보	기존 후보
+minecraft:paper	종이	E	32	기본 후보	기존 후보
+minecraft:potato	감자	E	32	기본 후보	기존 후보
+minecraft:pumpkin	호박	E	32	기본 후보	기존 후보
+minecraft:raw_copper	구리 원석	E	32	기본 후보	기존 후보
+minecraft:raw_iron	철 원석	E	32	기본 후보	기존 후보
+minecraft:rotten_flesh	썩은 살점	E	32	기본 후보	기존 후보
 minecraft:saddle	안장	E	1	기본 후보	기존 후보
-minecraft:salmon	익히지 않은 연어	E	3	기본 후보	기존 후보
+minecraft:salmon	익히지 않은 연어	E	32	기본 후보	기존 후보
 minecraft:shears	가위	E	1	기본 후보	기존 후보
 minecraft:shield	방패	E	1	기본 후보	기존 후보
-minecraft:snow_block	눈 블록	E	8	기본 후보	기존 후보
-minecraft:spider_eye	거미 눈	E	3	기본 후보	기존 후보
-minecraft:stone	돌	E	8	기본 후보	기존 후보
-minecraft:string	실	E	3	기본 후보	기존 후보
-minecraft:sugar	설탕	E	4	기본 후보	기존 후보
-minecraft:sugar_cane	사탕수수	E	4	기본 후보	기존 후보
-minecraft:wheat	밀 작물	E	4	기본 후보	기존 후보
+minecraft:snow_block	눈 블록	E	64	기본 후보	기존 후보
+minecraft:spider_eye	거미 눈	E	32	기본 후보	기존 후보
+minecraft:stone	돌	E	64	기본 후보	기존 후보
+minecraft:string	실	E	32	기본 후보	기존 후보
+minecraft:sugar	설탕	E	32	기본 후보	기존 후보
+minecraft:sugar_cane	사탕수수	E	32	기본 후보	기존 후보
+minecraft:wheat	밀 작물	E	32	기본 후보	기존 후보
 minecraft:white_bed	하얀색 침대	E	1	기본 후보	기존 후보
-minecraft:white_wool	하얀색 양털	E	3	기본 후보	기존 후보
-minecraft:calcite_pillar	방해석 기둥	D	4	계열 통합	26.4 추가
-minecraft:calcite_slab	방해석 반 블록	D	8	계열 통합	26.4 추가
-minecraft:calcite_stairs	방해석 계단	D	4	계열 통합	26.4 추가
-minecraft:calcite_wall	방해석 담장	D	4	계열 통합	26.4 추가
-minecraft:ice_ball	얼음덩이	D	2	기본 후보	26.4 추가
-minecraft:ice_crystal	얼음 수정	D	2	기본 후보	26.4 추가
-minecraft:icicle	고드름	D	4	기본 후보	26.4 추가
-minecraft:polished_calcite	윤나는 방해석	D	4	계열 통합	26.4 추가
-minecraft:polished_calcite_brick_slab	윤나는 방해석 벽돌 반 블록	D	8	계열 통합	26.4 추가
-minecraft:polished_calcite_brick_stairs	윤나는 방해석 벽돌 계단	D	4	계열 통합	26.4 추가
-minecraft:polished_calcite_brick_wall	윤나는 방해석 벽돌 담장	D	4	계열 통합	26.4 추가
-minecraft:polished_calcite_bricks	윤나는 방해석 벽돌	D	4	계열 통합	26.4 추가
-minecraft:polished_calcite_slab	윤나는 방해석 반 블록	D	8	계열 통합	26.4 추가
-minecraft:polished_calcite_stairs	윤나는 방해석 계단	D	4	계열 통합	26.4 추가
-minecraft:polished_calcite_wall	윤나는 방해석 담장	D	4	계열 통합	26.4 추가
-minecraft:acacia_log	아카시아나무 원목	D	4	기본 후보	기존 후보
-minecraft:amethyst_shard	자수정 조각	D	4	기본 후보	기존 후보
-minecraft:bamboo	대나무	D	4	기본 후보	기존 후보
-minecraft:basalt	현무암	D	8	기본 후보	기존 후보
+minecraft:white_wool	하얀색 양털	E	32	기본 후보	기존 후보
+minecraft:calcite_pillar	방해석 기둥	D	32	계열 통합	26.4 추가
+minecraft:calcite_slab	방해석 반 블록	D	32	계열 통합	26.4 추가
+minecraft:calcite_stairs	방해석 계단	D	32	계열 통합	26.4 추가
+minecraft:calcite_wall	방해석 담장	D	32	계열 통합	26.4 추가
+minecraft:ice_ball	얼음덩이	D	4	기본 후보	26.4 추가
+minecraft:ice_crystal	얼음 수정	D	4	기본 후보	26.4 추가
+minecraft:icicle	고드름	D	32	기본 후보	26.4 추가
+minecraft:polished_calcite	윤나는 방해석	D	32	계열 통합	26.4 추가
+minecraft:polished_calcite_brick_slab	윤나는 방해석 벽돌 반 블록	D	32	계열 통합	26.4 추가
+minecraft:polished_calcite_brick_stairs	윤나는 방해석 벽돌 계단	D	32	계열 통합	26.4 추가
+minecraft:polished_calcite_brick_wall	윤나는 방해석 벽돌 담장	D	32	계열 통합	26.4 추가
+minecraft:polished_calcite_bricks	윤나는 방해석 벽돌	D	32	계열 통합	26.4 추가
+minecraft:polished_calcite_slab	윤나는 방해석 반 블록	D	32	계열 통합	26.4 추가
+minecraft:polished_calcite_stairs	윤나는 방해석 계단	D	32	계열 통합	26.4 추가
+minecraft:polished_calcite_wall	윤나는 방해석 담장	D	32	계열 통합	26.4 추가
+minecraft:acacia_log	아카시아나무 원목	D	32	기본 후보	기존 후보
+minecraft:amethyst_shard	자수정 조각	D	8	기본 후보	기존 후보
+minecraft:bamboo	대나무	D	32	기본 후보	기존 후보
+minecraft:basalt	현무암	D	64	기본 후보	기존 후보
 minecraft:bell	종	D	1	기본 후보	기존 후보
-minecraft:blackstone	흑암	D	8	기본 후보	기존 후보
+minecraft:blackstone	흑암	D	64	기본 후보	기존 후보
 minecraft:bookshelf	책장	D	1	기본 후보	기존 후보
-minecraft:cactus	선인장	D	4	기본 후보	기존 후보
-minecraft:cherry_log	벚나무 원목	D	4	기본 후보	기존 후보
+minecraft:cactus	선인장	D	32	기본 후보	기존 후보
+minecraft:cherry_log	벚나무 원목	D	32	기본 후보	기존 후보
 minecraft:clock	시계	D	1	기본 후보	기존 후보
-minecraft:cocoa_beans	코코아 콩	D	4	기본 후보	기존 후보
+minecraft:cocoa_beans	코코아 콩	D	32	기본 후보	기존 후보
 minecraft:compass	나침반	D	1	기본 후보	기존 후보
-minecraft:crimson_stem	진홍빛 자루	D	4	기본 후보	기존 후보
-minecraft:dark_oak_log	짙은 참나무 원목	D	4	기본 후보	기존 후보
-minecraft:ender_pearl	엔더 진주	D	2	기본 후보	기존 후보
-minecraft:glow_berries	발광 열매	D	4	기본 후보	기존 후보
-minecraft:glow_ink_sac	발광 먹물 주머니	D	2	기본 후보	기존 후보
-minecraft:gold_ingot	금 주괴	D	3	계열 통합	기존 후보
-minecraft:honeycomb	벌집 조각	D	3	기본 후보	기존 후보
+minecraft:crimson_stem	진홍빛 자루	D	32	기본 후보	기존 후보
+minecraft:dark_oak_log	짙은 참나무 원목	D	32	기본 후보	기존 후보
+minecraft:ender_pearl	엔더 진주	D	16	기본 후보	기존 후보
+minecraft:glow_berries	발광 열매	D	32	기본 후보	기존 후보
+minecraft:glow_ink_sac	발광 먹물 주머니	D	4	기본 후보	기존 후보
+minecraft:gold_ingot	금 주괴	D	32	계열 통합	기존 후보
+minecraft:honeycomb	벌집 조각	D	6	기본 후보	기존 후보
 minecraft:hopper	호퍼	D	1	기본 후보	기존 후보
 minecraft:iron_block	철 블록	D	1	계열 통합	기존 후보
-minecraft:jungle_log	정글나무 원목	D	4	기본 후보	기존 후보
-minecraft:lapis_lazuli	청금석	D	8	기본 후보	기존 후보
-minecraft:lily_pad	수련잎	D	4	기본 후보	기존 후보
-minecraft:mangrove_log	맹그로브나무 원목	D	4	기본 후보	기존 후보
-minecraft:moss_block	이끼 블록	D	4	기본 후보	기존 후보
-minecraft:mud	진흙	D	4	기본 후보	기존 후보
-minecraft:netherrack	네더랙	D	8	기본 후보	기존 후보
-minecraft:obsidian	흑요석	D	3	기본 후보	기존 후보
+minecraft:jungle_log	정글나무 원목	D	32	기본 후보	기존 후보
+minecraft:lapis_lazuli	청금석	D	32	기본 후보	기존 후보
+minecraft:lily_pad	수련잎	D	32	기본 후보	기존 후보
+minecraft:mangrove_log	맹그로브나무 원목	D	32	기본 후보	기존 후보
+minecraft:moss_block	이끼 블록	D	64	기본 후보	기존 후보
+minecraft:mud	진흙	D	64	기본 후보	기존 후보
+minecraft:netherrack	네더랙	D	64	기본 후보	기존 후보
+minecraft:obsidian	흑요석	D	32	기본 후보	기존 후보
 minecraft:piston	피스톤	D	1	기본 후보	기존 후보
-minecraft:pointed_dripstone	뾰족한 점적석	D	4	기본 후보	기존 후보
-minecraft:pufferfish	복어	D	2	기본 후보	기존 후보
-minecraft:quartz	네더 석영	D	6	기본 후보	기존 후보
-minecraft:rabbit_hide	토끼 가죽	D	2	기본 후보	기존 후보
-minecraft:raw_gold	금 원석	D	3	기본 후보	기존 후보
-minecraft:redstone	레드스톤 가루	D	8	기본 후보	기존 후보
-minecraft:slime_ball	슬라임볼	D	2	기본 후보	기존 후보
-minecraft:soul_sand	영혼 모래	D	8	기본 후보	기존 후보
-minecraft:soul_soil	영혼 흙	D	8	기본 후보	기존 후보
-minecraft:spruce_log	가문비나무 원목	D	4	기본 후보	기존 후보
+minecraft:pointed_dripstone	뾰족한 점적석	D	32	기본 후보	기존 후보
+minecraft:pufferfish	복어	D	4	기본 후보	기존 후보
+minecraft:quartz	네더 석영	D	32	기본 후보	기존 후보
+minecraft:rabbit_hide	토끼 가죽	D	4	기본 후보	기존 후보
+minecraft:raw_gold	금 원석	D	32	기본 후보	기존 후보
+minecraft:redstone	레드스톤 가루	D	32	기본 후보	기존 후보
+minecraft:slime_ball	슬라임볼	D	4	기본 후보	기존 후보
+minecraft:soul_sand	영혼 모래	D	64	기본 후보	기존 후보
+minecraft:soul_soil	영혼 흙	D	64	기본 후보	기존 후보
+minecraft:spruce_log	가문비나무 원목	D	32	기본 후보	기존 후보
 minecraft:spyglass	망원경	D	1	기본 후보	기존 후보
-minecraft:sweet_berries	달콤한 열매	D	4	기본 후보	기존 후보
-minecraft:terracotta	테라코타	D	4	기본 후보	기존 후보
+minecraft:sweet_berries	달콤한 열매	D	32	기본 후보	기존 후보
+minecraft:terracotta	테라코타	D	64	기본 후보	기존 후보
 minecraft:tnt	TNT	D	1	기본 후보	기존 후보
-minecraft:tropical_fish	열대어	D	2	기본 후보	기존 후보
-minecraft:warped_stem	뒤틀린 자루	D	4	기본 후보	기존 후보
-minecraft:brittle_ice	약한 얼음	C	4	단계 제한	26.4 추가
-minecraft:chiseled_packed_ice	조각된 꽁꽁 언 얼음	C	4	계열 통합	26.4 추가
-minecraft:packed_ice_brick_slab	꽁꽁 언 얼음 벽돌 반 블록	C	8	계열 통합	26.4 추가
-minecraft:packed_ice_brick_stairs	꽁꽁 언 얼음 벽돌 계단	C	4	계열 통합	26.4 추가
-minecraft:packed_ice_brick_wall	꽁꽁 언 얼음 벽돌 담장	C	4	계열 통합	26.4 추가
-minecraft:packed_ice_bricks	꽁꽁 언 얼음 벽돌	C	4	계열 통합	26.4 추가
+minecraft:tropical_fish	열대어	D	4	기본 후보	기존 후보
+minecraft:warped_stem	뒤틀린 자루	D	32	기본 후보	기존 후보
+minecraft:brittle_ice	약한 얼음	C	8	단계 제한	26.4 추가
+minecraft:chiseled_packed_ice	조각된 꽁꽁 언 얼음	C	8	계열 통합	26.4 추가
+minecraft:packed_ice_brick_slab	꽁꽁 언 얼음 벽돌 반 블록	C	16	계열 통합	26.4 추가
+minecraft:packed_ice_brick_stairs	꽁꽁 언 얼음 벽돌 계단	C	8	계열 통합	26.4 추가
+minecraft:packed_ice_brick_wall	꽁꽁 언 얼음 벽돌 담장	C	8	계열 통합	26.4 추가
+minecraft:packed_ice_bricks	꽁꽁 언 얼음 벽돌	C	8	계열 통합	26.4 추가
 minecraft:anvil	모루	C	1	기본 후보	기존 후보
-minecraft:blaze_rod	블레이즈 막대기	C	2	기본 후보	기존 후보
-minecraft:blue_ice	푸른얼음	C	2	기본 후보	기존 후보
+minecraft:blaze_rod	블레이즈 막대기	C	4	기본 후보	기존 후보
+minecraft:blue_ice	푸른얼음	C	4	기본 후보	기존 후보
 minecraft:brewing_stand	양조기	C	1	기본 후보	기존 후보
-minecraft:crying_obsidian	우는 흑요석	C	4	기본 후보	기존 후보
+minecraft:crying_obsidian	우는 흑요석	C	8	기본 후보	기존 후보
 minecraft:diamond	다이아몬드	C	1	단계 제한	기존 후보
 minecraft:emerald_block	에메랄드 블록	C	1	계열 통합	기존 후보
 minecraft:enchanting_table	마법 부여대	C	1	기본 후보	기존 후보
 minecraft:ender_chest	엔더 상자	C	1	기본 후보	기존 후보
 minecraft:ender_eye	엔더의 눈	C	1	기본 후보	기존 후보
 minecraft:ghast_tear	가스트 눈물	C	2	기본 후보	기존 후보
-minecraft:glowstone	발광석	C	4	기본 후보	기존 후보
+minecraft:glowstone	발광석	C	8	기본 후보	기존 후보
 minecraft:gold_block	금 블록	C	1	계열 통합	기존 후보
 minecraft:golden_apple	황금 사과	C	1	기본 후보	기존 후보
 minecraft:honey_block	꿀 블록	C	1	기본 후보	기존 후보
-minecraft:ice	얼음	C	4	기본 후보	기존 후보
-minecraft:magma_cream	마그마 크림	C	2	기본 후보	기존 후보
+minecraft:ice	얼음	C	8	기본 후보	기존 후보
+minecraft:magma_cream	마그마 크림	C	4	기본 후보	기존 후보
 minecraft:nautilus_shell	앵무조개 껍데기	C	1	기본 후보	기존 후보
 minecraft:nether_wart	네더 사마귀	C	4	기본 후보	기존 후보
 minecraft:observer	관측기	C	1	기본 후보	기존 후보
 minecraft:prismarine_crystals	프리즈머린 수정	C	3	기본 후보	기존 후보
-minecraft:prismarine_shard	프리즈머린 조각	C	3	기본 후보	기존 후보
+minecraft:prismarine_shard	프리즈머린 조각	C	6	기본 후보	기존 후보
 minecraft:rabbit_foot	토끼발	C	1	기본 후보	기존 후보
 minecraft:sculk_catalyst	스컬크 촉매	C	2	기본 후보	기존 후보
-minecraft:sculk_sensor	스컬크 감지체	C	2	기본 후보	기존 후보
-minecraft:sea_lantern	바다 랜턴	C	2	기본 후보	기존 후보
+minecraft:sculk_sensor	스컬크 감지체	C	4	기본 후보	기존 후보
+minecraft:sea_lantern	바다 랜턴	C	4	기본 후보	기존 후보
 minecraft:trial_key	시련 열쇠	C	1	기본 후보	기존 후보
-minecraft:tube_coral_block	관 산호 블록	C	2	기본 후보	기존 후보
+minecraft:tube_coral_block	관 산호 블록	C	4	기본 후보	기존 후보
 minecraft:turtle_scute	거북 인갑	C	1	기본 후보	기존 후보
 minecraft:wind_charge	돌풍구	C	1	기본 후보	기존 후보
 minecraft:chiseled_soulshale	조각된 영혼셰일	B	1	단계 제한	26.4 추가
