@@ -231,7 +231,7 @@ public final class ClientBootGameTest implements FabricClientGameTest {
             context.runOnClient(client -> client.player.connection.sendCommand("bountyhunter join"));
             server.waitFor(s -> MatchProbeGameTest.snapshot(s).participants().size() == 1, 100);
             server.runCommand("bountyhunter start");
-            context.waitFor(client -> BountyClient.snapshot() != null, 100);
+            context.waitFor(client -> BountyClient.snapshot() != null, 240);
             var next = context.computeOnClient(client -> BountyClient.snapshot());
             check(!next.matchId().equals(initial.matchId()) && next.score() == 0, "New match leaked previous score or ID");
             var nextSlot = next.slots().getFirst();

@@ -78,3 +78,11 @@
 핫바 오른쪽에 노란 도감 책과 키를 표시한다. 기본 B로 26.4 티어 초안 212개와 제안 보상 10/30/100/400/1,800/9,000 G를 열람한다. 도감의 제안 보상은 서버 경기의 실제 지급액을 변경하지 않는다.
 
 - [PR #9](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/9), 배포 SHA `79c36bec4233a7026489d99228694abca02a25a7`, [26.4 dev prerelease](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-29-79c36bec4233), [main CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49106117996). [실제 26.4 Fabric 클라이언트](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49106117996/job/151055001541)에서 책 아이콘, 212개 실제 레지스트리 ID, B, 티어 탭, 드래그·크기 조절, 저장 뒤 디스크 재로드, 편집 취소를 확인했다. [도감](docs/screens/field-guide.png) · [편집](docs/screens/hud-editor.png). [공개 Windows 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49106117996/job/151055910348)에서 기존 26.4 지원 EXE로 JAR 업데이트와 최초 26.3 전용 EXE의 기존 업데이트를 검증했다. 사용자 PC 및 타 모드 HUD 조합 체감은 별도다.
+
+## 2026-12-13 — 26.4 compact guide, frameless HUD, countdown and bulk quantities
+
+- Bed Defense main `1688ae02815b95a8e8c43439f0031268df757c2e`의 `BedDefenseHud`(무배경 텍스트/아이콘), AllBlocks master `18b0fc6e96a651c8be96485ffb22b61f31066741`의 `BlockCodexScreen`(12열×7행 슬롯, hover), `BlockRaceSetupManager`(5초 타이틀과 pling 피치) 참고. 두 저장소는 변경하지 않는다.
+- 26.4 도감은 중앙 소형 패널·아이콘 슬롯·티어 탭·호버 상세로 개편, 총 후보 수 표기 제거. 편집 및 B 단축키 유지. 상단 현상금 배경 및 카드 제거, 티어·요구량·보상은 필요한 정보만 유지.
+- 경기 시작은 5초 서버 틱 카운트다운 이후에만 보드 활성화; 참가 등록 잠금, 준비 상태 변경 및 종료 명령에 의한 취소. 기존 인벤토리·월드 시간·게임 모드는 바꾸지 않는다. 재시작 시 카운트다운은 대기로 복귀한다.
+- 신규 경기의 활성 8종은 32/64개와 F=10/E=30 G 적용. 212개 도감은 수량 초안이며 생존·스택 크기·단계 제한 등 미승인 항목은 서버 추첨에 추가하지 않는다. 이전 경기의 저장 카탈로그는 별도 보존하고 새 경기부터 신규 카탈로그를 적용한다.
+- 이 커밋 시점에서는 CI, 실제 클라이언트 및 배포 검증이 완료되지 않았다. PR CI 및 배포 로그로 완료 여부 확인.

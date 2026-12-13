@@ -52,3 +52,11 @@ Phase 1 구현: `bountyhunter` 첫 부트 JAR와 한국어 명령, 전용 WPF �
 편집은 플레이어 자신의 config/bountyhunter-hud.properties에만 저장한다. B 메뉴의 보상은 기존 서버 카탈로그와 분리된 참고 초안이다.
 
 [26.4 alpha.8 개발판](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-29-79c36bec4233) · [PR #9](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/9) · [배포 CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49106117996) · [첫 26.4 EXE 업데이트 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49106117996/job/151055910348). 배포는 `79c36bec4233a7026489d99228694abca02a25a7`에서 수행했다. 다음은 실제 플레이 캡처로 레이아웃과 가독성을 확인하고, 별도 승인 후 후보 항목의 티어·보상·등장 조건을 정식 카탈로그에 반영하는 일이다.
+
+## 2026-12-13 — 26.4 compact guide, frameless HUD, countdown and bulk quantities
+
+- Bed Defense main `1688ae02815b95a8e8c43439f0031268df757c2e`의 `BedDefenseHud`(무배경 텍스트/아이콘), AllBlocks master `18b0fc6e96a651c8be96485ffb22b61f31066741`의 `BlockCodexScreen`(12열×7행 슬롯, hover), `BlockRaceSetupManager`(5초 타이틀과 pling 피치) 참고. 두 저장소는 변경하지 않는다.
+- 26.4 도감은 중앙 소형 패널·아이콘 슬롯·티어 탭·호버 상세로 개편, 총 후보 수 표기 제거. 편집 및 B 단축키 유지. 상단 현상금 배경 및 카드 제거, 티어·요구량·보상은 필요한 정보만 유지.
+- 경기 시작은 5초 서버 틱 카운트다운 이후에만 보드 활성화; 참가 등록 잠금, 준비 상태 변경 및 종료 명령에 의한 취소. 기존 인벤토리·월드 시간·게임 모드는 바꾸지 않는다. 재시작 시 카운트다운은 대기로 복귀한다.
+- 신규 경기의 활성 8종은 32/64개와 F=10/E=30 G 적용. 212개 도감은 수량 초안이며 생존·스택 크기·단계 제한 등 미승인 항목은 서버 추첨에 추가하지 않는다. 이전 경기의 저장 카탈로그는 별도 보존하고 새 경기부터 신규 카탈로그를 적용한다.
+- 이 커밋 시점에서는 CI, 실제 클라이언트 및 배포 검증이 완료되지 않았다. PR CI 및 배포 로그로 완료 여부 확인.

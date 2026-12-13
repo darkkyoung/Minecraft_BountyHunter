@@ -180,7 +180,7 @@ public final class BountyServer {
             if (player == null) continue;
             String name = player.getGameProfile().name();
             command(server, "title " + name + " times " + (second == 0 ? "0 30 10" : "0 20 0"));
-            command(server, "title " + name + " title {\\\"text\\\":\\\"" + title + "\\\",\\\"color\\\":\\\"" + color + "\\\",\\\"bold\\\":true}");
+            command(server, "title " + name + " title {\"text\":\"" + title + "\",\"color\":\"" + color + "\",\"bold\":true}");
             command(server, "execute as " + name + " at @s run playsound minecraft:block.note_block.pling master @s ~ ~ ~ " + (second == 0 ? "1.0 " : "0.9 ") + pitch);
         }
     }

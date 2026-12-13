@@ -31,7 +31,7 @@ final class GuideScreen extends Screen {
         columns = Math.max(1, Math.min(MAX_COLUMNS, (width - 32) / CELL));
         rows = Math.max(1, Math.min(MAX_ROWS, (height - 84) / CELL));
         panelWidth = Math.min(width - 8, Math.max(220, columns * CELL + 20));
-        panelHeight = rows * CELL + 64;
+        panelHeight = rows * CELL + 68;
         panelLeft = (width - panelWidth) / 2;
         panelTop = (height - panelHeight) / 2;
         page = Math.min(page, pageCount() - 1);
