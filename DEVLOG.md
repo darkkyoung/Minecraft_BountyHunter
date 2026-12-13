@@ -1,5 +1,11 @@
 # 개발일지
 
+## 2026-12-14 — 26.4 Alpha 11 개발판 공개 (dev 48)
+
+- [PR #12](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/12) · [PR CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49126821181) · [main CI/공개 Windows 업데이트](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49127183073) · 배포 SHA `456f635e773df9ec7ffae093ae6d261f9cc89558` · [개발판](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-48-456f635e773d).
+- 서버 GameTest·패키지 부트, 실제 Fabric 클라이언트에서 관리자 메뉴의 무확인 시작, 일반 유저의 변경 거부, 비프리셋 시간, 도감 스크롤, 이중 HUD 편집, 제출 전단 확인과 구버전 EXE 업데이트를 검증했다. JAR SHA-256 `ab4ea87c2bd4c7c7fef1f8ccb25d904b3a0df50f8e3ce19971eccdbd3286718d`, EXE SHA-256 `c5d9b08e1ce4311a5435a0626fb23aa66c95aad5a770853eb225301a8ac91830`.
+
+
 ## 2026-12-14 — 26.4 Alpha 11 UI 검증 후보
 
 - 26.4 Alpha 10 공개판 피드백. 올블록의 수동 증감 방식에 임의 분 입력을 더했다. 바닐라 확인창은 채팅 클릭이 상위 권한 명령을 호출해서 생겼으므로 모드 메뉴에 서버 권한을 검사하는 전용 동작을 뒀다. 수배지, 슬롯 티어 색, 클릭 탭·스크롤, 장부 B, 독립 편집 가능한 순위표와 서버 승인 시 초록 전단 비행을 추가했다.

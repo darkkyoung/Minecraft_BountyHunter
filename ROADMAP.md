@@ -1,5 +1,10 @@
 # Bounty Hunter — 개발 로드맵
 
+## 2026-12-14 — 26.4 Alpha 11 개발판 공개 (dev 48)
+
+- [26.4 dev 48 / Alpha 11](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-48-456f635e773d)의 수배지·도감·순위 및 커스텀 설정을 [자동 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49127183073)했다. 사용자 PC 고해상도 화면과 독립 클라이언트 2대 다인 순위 플레이테스트는 후속이다.
+
+
 ## 2026-12-14 — 26.4 Alpha 11 UI 검증 후보
 
 - Phase 6 후속 작업으로 수배지 HUD, 도감 필터·스크롤, 별도 위치·크기의 개인 순위와 제출 시각 효과, 모드 설정 커스텀 시간을 구현한다. PR의 서버·클라이언트·런처 검증과 실제 다인 플레이의 가독성을 분리한다.

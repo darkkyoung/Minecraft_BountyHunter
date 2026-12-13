@@ -1,5 +1,10 @@
 # 프로젝트 인수인계
 
+## 2026-12-14 — 26.4 Alpha 11 개발판 공개 (dev 48)
+
+- 현재 26.4 개발판 [dev 48 / alpha.11](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-48-456f635e773d) · 소스 `456f635e773df9ec7ffae093ae6d261f9cc89558` · [배포 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49127183073). 런처 EXE 변경 없이 기존 26.4용에서 업데이트 가능하다. 클라이언트 검증과 별도로 실제 사용자 2인 이상에서 순위 동기화와 화면 가독성을 확인한다.
+
+
 ## 2026-12-14 — 26.4 Alpha 11 UI 검증 후보
 
 - Alpha 11 후보의 신규 순위표는 참가자에게 상위 6명과 필요 시 본인 한 줄을 보낸다. 팀전에도 개인 점수 순위라고 표기하며 팀 우승 계산은 기존대로다. HUD 설정 파일의 예전 현상금 배치 키는 유지하고, 순위표 배치는 별도 키로 저장한다. 공개 배포 전에는 Alpha 10이 런처에서 선택된다.
