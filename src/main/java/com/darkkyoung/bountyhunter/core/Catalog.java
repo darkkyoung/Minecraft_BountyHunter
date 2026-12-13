@@ -10,6 +10,23 @@ import java.util.random.RandomGenerator;
 public record Catalog(List<Entry> entries, Map<String, Range> ranges) {
     public record Range(int maximum, String condition) {}
     public Catalog(List<Entry> entries) { this(entries, Map.of()); }
+    public Catalog withTiers(Map<String,String> overrides) {
+        if (overrides.isEmpty()) return this;
+        if (!expanded() || !entries.stream().map(Entry::itemId).collect(java.util.stream.Collectors.toSet()).containsAll(overrides.keySet()))
+            throw new IllegalArgumentException("Only active candidate tiers can be edited");
+        var changed = new java.util.ArrayList<Entry>();
+        var changedRanges = new java.util.HashMap<>(ranges);
+        for (var e : entries) {
+            String tier = overrides.get(e.itemId());
+            if (tier == null) { changed.add(e); continue; }
+            int limit = switch (tier) { case "A" -> 1; case "B" -> 4; case "C" -> 16; default -> 64; };
+            var range = ranges.get(e.itemId());
+            int lo = Math.min(e.quantity(),limit), hi = Math.min(range.maximum(),limit);
+            changed.add(new Entry(e.itemId(),tier,lo,FullReview.reward(tier),e.weight()));
+            changedRanges.put(e.itemId(),new Range(hi,range.condition()));
+        }
+        return new Catalog(changed,changedRanges);
+    }
     public boolean expanded() { return !ranges.isEmpty(); }
     public String condition(Entry e) { return ranges.containsKey(e.itemId()) ? ranges.get(e.itemId()).condition() : "오버월드"; }
     public boolean accepts(Entry base, Entry stored) {

@@ -8,7 +8,10 @@ import java.util.Objects;
 import java.util.UUID;
 
 /** A complete per-world snapshot, independent of Fabric and Minecraft. */
-public record MatchState(UUID matchId, Stage stage, Map<UUID, Participant> participants) {
+public record MatchState(UUID matchId, Stage stage, Map<UUID, Participant> participants, MatchRules rules, int remainingSeconds) {
+    public MatchState(UUID matchId, Stage stage, Map<UUID, Participant> participants) {
+        this(matchId,stage,participants,MatchRules.DEFAULT,-1);
+    }
     public static final int MAX_PLAYERS = 1000;
     public enum Stage { WAITING, RUNNING, FINISHED }
 
@@ -24,6 +27,9 @@ public record MatchState(UUID matchId, Stage stage, Map<UUID, Participant> parti
     public MatchState {
         Objects.requireNonNull(matchId);
         Objects.requireNonNull(stage);
+        Objects.requireNonNull(rules);
+        if (remainingSeconds < -1 || remainingSeconds > 86400) throw new IllegalArgumentException("Invalid remaining time");
+        if (stage != Stage.WAITING && !rules.ready(participants.keySet())) throw new IllegalArgumentException("Invalid team assignment");
         participants = Map.copyOf(participants);
         if (participants.size() > MAX_PLAYERS || (stage != Stage.WAITING && participants.isEmpty())
                 || participants.values().stream().anyMatch(p -> (p.board() == null) != (stage == Stage.WAITING)))
@@ -50,6 +56,21 @@ public record MatchState(UUID matchId, Stage stage, Map<UUID, Participant> parti
             previous = score;
         }
         return List.copyOf(result);
+    }
+
+    public record TeamStanding(int team, java.math.BigInteger score) {}
+    public List<TeamStanding> teamStandings() {
+        if (rules.teamCount() == 0) return List.of();
+        var result = new ArrayList<TeamStanding>();
+        for (int t = 0; t < rules.teamCount(); t++) {
+            final int team = t;
+            var total = participants.entrySet().stream()
+                    .filter(p -> java.util.Objects.equals(rules.teams().get(p.getKey()), team))
+                    .map(p -> java.math.BigInteger.valueOf(score(p.getValue())))
+                    .reduce(java.math.BigInteger.ZERO, java.math.BigInteger::add);
+            result.add(new TeamStanding(t, total));
+        }
+        return result.stream().sorted(Comparator.comparing(TeamStanding::score).reversed().thenComparingInt(TeamStanding::team)).toList();
     }
 
     public List<Standing> winners() {
