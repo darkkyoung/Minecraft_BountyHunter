@@ -94,7 +94,7 @@ final class HudEditorScreen extends Screen {
     }
     private int targetHeight() { return target == Target.RANK ? RankHud.height(teamPreview) : target.height; }
     private String targetLabel() { return "대상: " + switch (target) {
-        case BOUNTY -> "현상금"; case RANK -> "순위표"; case TIMER -> "타이머"; case BOOK -> "도감·상점";
+        case BOUNTY -> "현상금"; case RANK -> "순위표"; case TIMER -> "타이머"; case BOOK -> "단축키";
     }; }
     private void select(Target value) {
         int old = toolbarTop();
@@ -189,6 +189,8 @@ final class HudEditorScreen extends Screen {
         if (grabbed != null && event.isLeftMouse()) { grabbed = null; return true; }
         return super.mouseReleased(event);
     }
+
+    boolean fromLobby() { return parent instanceof LobbyScreen; }
 
     @Override public void onClose() { minecraft.gui.setScreen(parent); }
     @Override public boolean isPauseScreen() { return false; }

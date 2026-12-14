@@ -194,24 +194,31 @@ public final class BountyPackets {
                 (buf,p)->buf.writeBoolean(p.single()),buf->new Economy(buf.readBoolean()));
         @Override public Type<Economy> type(){return TYPE;}
     }
-    public record LobbyMember(UUID id,String name,int team) {}
+    public record LobbyMember(UUID id,String name,int team,boolean host,boolean confirmed,boolean eligible) {}
     public record Lobby(int page, boolean admin, String nickname, int minutes, int teams, boolean resetTime,
-                        boolean resetInventory, boolean ready, List<LobbyMember> members) implements CustomPacketPayload {
+                        boolean resetInventory, boolean ready, int revision, int countdown, List<LobbyMember> members) implements CustomPacketPayload {
         public Lobby { members=List.copyOf(members); }
-        public static final Type<Lobby> TYPE = new Type<>(Identifier.fromNamespaceAndPath("bountyhunter","lobby_v1"));
+        public static final int UPDATE = 255;
+        public boolean canStart() {
+            return admin && ready && !members.isEmpty() && members.stream().allMatch(m -> m.confirmed() && m.eligible());
+        }
+        public static final Type<Lobby> TYPE = new Type<>(Identifier.fromNamespaceAndPath("bountyhunter","lobby_v2"));
         public static final StreamCodec<RegistryFriendlyByteBuf,Lobby> CODEC = StreamCodec.of(
                 (buf,p)->{
                     buf.writeByte(p.page());buf.writeBoolean(p.admin());buf.writeUtf(p.nickname(),16);
                     buf.writeVarInt(p.minutes());buf.writeByte(p.teams());buf.writeBoolean(p.resetTime());
-                    buf.writeBoolean(p.resetInventory());buf.writeBoolean(p.ready());buf.writeVarInt(p.members().size());
-                    for(var m:p.members()){buf.writeUUID(m.id());buf.writeUtf(m.name(),16);buf.writeByte(m.team());}
+                    buf.writeBoolean(p.resetInventory());buf.writeBoolean(p.ready());
+                    buf.writeVarInt(p.revision());buf.writeByte(p.countdown());buf.writeVarInt(p.members().size());
+                    for(var m:p.members()){buf.writeUUID(m.id());buf.writeUtf(m.name(),16);buf.writeByte(m.team());
+                        buf.writeBoolean(m.host());buf.writeBoolean(m.confirmed());buf.writeBoolean(m.eligible());}
                 },buf->{
                     int page=buf.readUnsignedByte();boolean admin=buf.readBoolean();String name=buf.readUtf(16);
                     int minutes=buf.readVarInt(),teams=buf.readUnsignedByte();boolean time=buf.readBoolean(),inventory=buf.readBoolean(),ready=buf.readBoolean();
+                    int revision=buf.readVarInt(), countdown=buf.readUnsignedByte();
                     int n=buf.readVarInt();if(n<0||n>MatchState.MAX_PLAYERS)throw new IllegalArgumentException("Invalid lobby size");
                     var members=new ArrayList<LobbyMember>(n);
-                    for(int i=0;i<n;i++)members.add(new LobbyMember(buf.readUUID(),buf.readUtf(16),buf.readByte()));
-                    return new Lobby(page,admin,name,minutes,teams,time,inventory,ready,members);
+                    for(int i=0;i<n;i++)members.add(new LobbyMember(buf.readUUID(),buf.readUtf(16),buf.readByte(),buf.readBoolean(),buf.readBoolean(),buf.readBoolean()));
+                    return new Lobby(page,admin,name,minutes,teams,time,inventory,ready,revision,countdown,members);
                 });
         @Override public Type<Lobby> type(){return TYPE;}
     }

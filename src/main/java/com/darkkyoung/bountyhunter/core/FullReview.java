@@ -25,8 +25,8 @@ public final class FullReview {
     /** Alpha 17 single-item economy. Old reward() remains for saved bulk matches. */
     public static int singleReward(String tier) {
         return switch (tier) {
-            case "F" -> 5; case "E" -> 25; case "D" -> 150;
-            case "C" -> 750; case "B" -> 4000; case "A" -> 25000;
+            case "F" -> 10; case "E" -> 50; case "D" -> 200;
+            case "C" -> 800; case "B" -> 3500; case "A" -> 15000;
             default -> 0;
         };
     }

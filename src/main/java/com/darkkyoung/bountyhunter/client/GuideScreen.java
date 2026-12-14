@@ -32,12 +32,10 @@ final class GuideScreen extends Screen {
     private final UUID editMatch;
     private Screen parent;
     private String tierSelection;
-    private int selectedShopSlot;
     private String query = "";
     private Map<String, Integer> creativeOrder = Map.of();
     private List<BountyPackets.View> orderedBoard = List.of();
     private EditBox search;
-    private Button shop;
     private List<GuideCatalog.Entry> source = GuideCatalog.entries();
     private List<GuideCatalog.Entry> entries = source;
     private String tier = "전체";
@@ -83,13 +81,7 @@ final class GuideScreen extends Screen {
         });
         addRenderableWidget(search);
         int footer = panelTop + panelHeight - 28;
-        if (editMatch == null) {
-            int w = 56;
-            command("UI 편집", panelLeft + panelWidth - 68, footer, w, () -> minecraft.gui.setScreen(new HudEditorScreen(this)));
-            shop = command("상점", panelLeft + panelWidth - 127, footer, 55,
-                    () -> minecraft.gui.setScreen(new BountyShopScreen(this, selectedShopSlot)));
-            shop.active = BountyClient.wallet() != null && ClientPlayNetworking.canSend(BountyPackets.PurchaseRequest.TYPE);
-        } else {
+        if (editMatch != null) {
             int left = panelLeft + 12, width = (panelWidth - 24) / 7;
             int y = footer - 21;
             for (var value : List.of("F", "E", "D", "C", "B", "A", "기본")) {
@@ -147,7 +139,7 @@ final class GuideScreen extends Screen {
     }
 
     private Button command(String label, int x, int y, int w, Runnable task) {
-        return addRenderableWidget(new FrontierButton(font, label, x, y, w, 18, label.equals("상점") || label.equals("저장"), task));
+        return addRenderableWidget(new FrontierButton(font, label, x, y, w, 18, label.equals("저장"), task));
     }
 
     private void choose(String option) {
@@ -197,7 +189,6 @@ final class GuideScreen extends Screen {
     @Override public void tick() {
         var board = BountyClient.snapshot();
         if (source != GuideCatalog.entries() || !orderedBoard.equals(board == null ? List.of() : board.slots())) refreshEntries();
-        if (shop != null) shop.active = BountyClient.wallet() != null && ClientPlayNetworking.canSend(BountyPackets.PurchaseRequest.TYPE);
     }
 
     private int totalRows() { return (entries.size() + columns - 1) / columns; }
@@ -318,10 +309,6 @@ final class GuideScreen extends Screen {
                     setFocused(null);
                     if (editMatch != null) {
                         if (entry.status().equals("후보")) tierSelection = entry.id();
-                    } else {
-                        var board = BountyClient.snapshot();
-                        int slot = board == null ? -1 : board.indexOf(entry.id());
-                        if (slot >= 0) selectedShopSlot = slot;
                     }
                     return true;
                 }

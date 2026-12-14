@@ -28,9 +28,9 @@ final class BountyHud {
     private static final int TOAST_GAP = 5;
     private static final int VANILLA_BOSS_WIDTH = 182;
     private static final Snapshot PREVIEW = new Snapshot(new UUID(0, 0), List.of(
-            new View("minecraft:oak_log", "참나무 원목", "F", 32, 10, 0),
-            new View("minecraft:diamond", "다이아몬드", "C", 3, 400, 0),
-            new View("minecraft:beacon", "신호기", "A", 1, 9000, 0)), 0, -1);
+            new View("minecraft:oak_log", "참나무 원목", "F", 1, 10, 0),
+            new View("minecraft:diamond", "다이아몬드", "C", 1, 800, 0),
+            new View("minecraft:beacon", "신호기", "A", 1, 15000, 0)), 0, -1);
 
     private BountyHud() {}
 
@@ -154,7 +154,7 @@ final class BountyHud {
             if (!mc.player.getOffhandItem().isEmpty()) x += 29;
             else if (mc.options.attackIndicator().get() == AttackIndicatorStatus.HOTBAR) x += 23;
         }
-        float scale = (float) Math.min(1, Math.max(1, width - 2) / (double) HudPlacement.SHORTCUT_WIDTH);
+        float scale = (float) Math.min(1, Math.max(1, width - x - 1) / (double) HudPlacement.SHORTCUT_WIDTH);
         int w = (int) Math.ceil(HudPlacement.SHORTCUT_WIDTH * scale);
         int h = (int) Math.ceil(HudPlacement.BOOK_SIZE * scale);
         return new Box(Math.max(1, Math.min(x, width - w - 1)), height - h - 1, w, h, scale);
@@ -182,7 +182,10 @@ final class BountyHud {
             g.fill(x+6,y+9,x+10,y+13,0xFFFFCA52);
             g.fill(x+6,y+9,x+8,y+10,0xFFFFF0A3);
             if (BountyClient.wallet() == null && mc.gui.screen() == null)
-                g.fill(23, 1, 41, 19, 0x66000000);
+                g.fill(23, 1, 41, 19, 0x40000000);
+            InventoryFrame.slot(g, 44, 0, 20, InventoryFrame.Palette.HUD, false);
+            g.blitSprite(GuiPipeline.TEXTURED, Identifier.fromNamespaceAndPath("bountyhunter", "hud_move"), 46, 2, 16, 16);
+            drawShortcutKey(mc, g, 63, BountyClient.editorKey());
             drawShortcutKey(mc, g, 19, BountyClient.guideKey());
             drawShortcutKey(mc, g, 41, BountyClient.shopKey());
         } finally { pose.popMatrix(); }

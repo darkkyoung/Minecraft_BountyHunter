@@ -70,7 +70,12 @@ public final class ClientBootGameTest implements FabricClientGameTest {
                 capture(context, "bountyhunter-lobby-welcome");
                 context.clickScreenButton("시작하기");
                 capture(context, "bountyhunter-lobby-instructions");
-                context.clickScreenButton("모드 설정");
+                context.clickScreenButton("개인 설정");
+                capture(context, "bountyhunter-guest-settings");
+                context.clickScreenButton("UI 편집");
+                context.clickScreenButton("취소");
+                context.clickScreenButton("대기방");
+                capture(context, "bountyhunter-guest-roster");
                 context.waitForScreen(com.darkkyoung.bountyhunter.client.LobbyScreen.class);
                 context.runOnClient(client -> {
                     check(client.gui.screen().children().stream().noneMatch(w->w instanceof net.minecraft.client.gui.components.Button button
@@ -111,6 +116,10 @@ public final class ClientBootGameTest implements FabricClientGameTest {
                 String name = context.computeOnClient(client -> client.player.getGameProfile().name());
                 server.runCommand("op " + name);
                 context.waitFor(client -> available(client.player.connection, "start"), 100);
+                context.runOnClient(client -> client.player.connection.sendCommand("bountyhunter matchui start"));
+                context.waitFor(client -> chat.stream().anyMatch(line -> line.getString().contains("전원 준비 완료")), 100);
+                server.runOnServer(s -> check(MatchProbeGameTest.snapshot(s).participants().isEmpty(), "Unready lobby started"));
+                server.runOnServer(MatchProbeGameTest::readyPlayer);
                 context.getInput().pressKey(options -> options.keyChat);
                 context.waitForScreen(ChatScreen.class);
                 context.runOnClient(client -> client.player.connection.sendCommand("bountyhunter setup"));
@@ -276,6 +285,7 @@ public final class ClientBootGameTest implements FabricClientGameTest {
             server.runOnServer(s -> check(MatchProbeGameTest.snapshot(s).stage() == Stage.WAITING
                     && MatchProbeGameTest.snapshot(s).participants().isEmpty(), "Reset did not isolate the next lobby"));
             context.runOnClient(client -> client.player.connection.sendCommand("bountyhunter setup"));
+            server.runOnServer(MatchProbeGameTest::readyPlayer);
             server.runCommand("bountyhunter start");
             context.waitFor(client -> BountyClient.snapshot() != null, 240);
             var next = context.computeOnClient(client -> BountyClient.snapshot());
@@ -479,6 +489,15 @@ public final class ClientBootGameTest implements FabricClientGameTest {
             GuideClientProbe.verifyTierSave(context);
             context.waitForScreen(com.darkkyoung.bountyhunter.client.LobbyScreen.class);
             context.runOnClient(client -> check(!available(client.player.connection, "start"), "Cheats should still be disabled"));
+            context.clickScreenButton("대기방");
+            check(!context.computeOnClient(client -> startEnabled(client.gui.screen())), "Start enabled before confirmation");
+            context.clickScreenButton("준비 완료");
+            context.waitFor(client -> startEnabled(client.gui.screen()), 60);
+            context.clickScreenButton("준비 취소");
+            context.waitFor(client -> !startEnabled(client.gui.screen()), 60);
+            context.clickScreenButton("준비 완료");
+            context.waitFor(client -> startEnabled(client.gui.screen()), 60);
+            capture(context, "bountyhunter-ready-room");
             context.clickScreenButton("게임 시작");
             context.waitFor(client -> client.gui.screen() == null && client.gameMode.getPlayerMode() == GameType.ADVENTURE, 60);
             context.waitFor(client -> BountyClient.snapshot() != null && client.gameMode.getPlayerMode() == GameType.SURVIVAL, 160);
@@ -495,6 +514,11 @@ public final class ClientBootGameTest implements FabricClientGameTest {
             });
             context.waitFor(client -> client.gui.screen() instanceof com.darkkyoung.bountyhunter.client.LobbyScreen && BountyClient.snapshot() == null, 120);
         }
+    }
+
+    private static boolean startEnabled(net.minecraft.client.gui.screens.Screen screen) {
+        return screen != null && screen.children().stream().anyMatch(w ->
+                w instanceof net.minecraft.client.gui.components.Button b && b.active && b.getMessage().getString().equals("게임 시작"));
     }
 
     private static ClickEvent.RunCommand action(List<Component> messages, String command) {

@@ -35,6 +35,11 @@ public final class MatchProbeGameTest {
         }
     }
 
+    public static void readyPlayer(MinecraftServer server) {
+        if (!BountyServer.setReady(server, server.getPlayerList().getPlayers().getFirst(), BountyServer.revision(server)))
+            throw new AssertionError("Cannot ready dedicated client");
+    }
+
     public static MatchState snapshot(MinecraftServer server) {
         var session = BountyServer.session(server);
         return session == null ? null : session.snapshot();
