@@ -43,7 +43,7 @@ public final class NicknameScreen extends Screen {
         if (event.key()==257 || event.key()==335) { if(valid(value)) apply(value); return true; }
         return super.keyPressed(event);
     }
-    @Override public void onClose() { minecraft.gui.setScreen(new ChatScreen("")); }
+    @Override public void onClose() { minecraft.gui.setScreen(new ChatScreen("", false)); }
     @Override public void extractBackground(GuiGraphicsExtractor g) { g.fill(0,0,width,height,0x99000000); }
     @Override public void extractRenderState(GuiGraphicsExtractor g) {
         g.fill(left,top,left+218,top+104,0xFF48271A);
