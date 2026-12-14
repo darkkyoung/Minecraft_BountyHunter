@@ -124,13 +124,16 @@ final class BountyHud {
 
     static Box bookBox(Minecraft mc, HudPlacement placement, int width, int height, boolean preview) {
         if (!HudPlacement.DEFAULT_BOOK.equals(placement))
-            return placement.box(width, height + HudPlacement.BOTTOM - 1, HudPlacement.BOOK_SIZE, HudPlacement.BOOK_SIZE);
+            return placement.box(width, height + HudPlacement.BOTTOM - 1, HudPlacement.SHORTCUT_WIDTH, HudPlacement.BOOK_SIZE);
         int x = width / 2 + 93;
         if (mc.player != null && mc.player.getMainArm() == HumanoidArm.LEFT) {
             if (!mc.player.getOffhandItem().isEmpty()) x += 29;
             else if (mc.options.attackIndicator().get() == AttackIndicatorStatus.HOTBAR) x += 23;
         }
-        return new Box(Math.min(x, width - 21), height - 21, 20, 20, 1);
+        float scale = (float) Math.min(1, Math.max(1, width - 2) / (double) HudPlacement.SHORTCUT_WIDTH);
+        int w = (int) Math.ceil(HudPlacement.SHORTCUT_WIDTH * scale);
+        int h = (int) Math.ceil(HudPlacement.BOOK_SIZE * scale);
+        return new Box(Math.max(1, Math.min(x, width - w - 1)), height - h - 1, w, h, scale);
     }
 
     static void drawShortcut(Minecraft mc, GuiGraphicsExtractor g, Box box) {
@@ -141,8 +144,33 @@ final class BountyHud {
             pose.scale(box.scale());
             InventoryFrame.slot(g, 0, 0, 20, InventoryFrame.Palette.HUD, false);
             g.blitSprite(GuiPipeline.TEXTURED, Identifier.fromNamespaceAndPath("bountyhunter", "field_journal"), 1, 1, 17, 17);
-            String key = fit(mc.font, BountyClient.guideKey().getTranslatedKeyMessage().getString().toUpperCase(Locale.ROOT), 21);
-            pose.translate(19, 12);
+            InventoryFrame.slot(g, 22, 0, 20, InventoryFrame.Palette.HUD, false);
+            // Pixel-art frontier storefront, separate from the key label and the original journal.
+            int x = 24, y = 2;
+            g.fill(x+2,y+1,x+14,y+15,0xFF462C19);
+            g.fill(x+3,y+2,x+13,y+15,0xFF9C6635);
+            g.fill(x+4,y+3,x+12,y+14,0xFFD19A54);
+            g.fill(x+1,y+4,x+15,y+9,0xFF57351E);
+            g.fill(x+2,y+3,x+14,y+7,0xFFDFA856);
+            for (int i=0;i<3;i++) g.fill(x+2+i*4,y+3,x+4+i*4,y+8,0xFF8D3826);
+            g.fill(x+2,y+7,x+14,y+8,0xFFF6CC76);
+            g.fill(x+5,y+9,x+11,y+14,0xFF38281D);
+            g.fill(x+6,y+9,x+10,y+13,0xFFFFCA52);
+            g.fill(x+6,y+9,x+8,y+10,0xFFFFF0A3);
+            if (BountyClient.wallet() == null && mc.gui.screen() == null)
+                g.fill(23, 1, 41, 19, 0x66000000);
+            drawShortcutKey(mc, g, 19, BountyClient.guideKey());
+            drawShortcutKey(mc, g, 41, BountyClient.shopKey());
+        } finally { pose.popMatrix(); }
+    }
+
+    private static void drawShortcutKey(Minecraft mc, GuiGraphicsExtractor g, int x, net.minecraft.client.KeyMapping mapping) {
+        if (mapping == null) return;
+        String key = fit(mc.font, mapping.getTranslatedKeyMessage().getString().toUpperCase(Locale.ROOT), 21);
+        var pose = g.pose();
+        pose.pushMatrix();
+        try {
+            pose.translate(x, 12);
             pose.scale(0.74f);
             g.text(mc.font, key, -mc.font.width(key), 0, WHITE, true);
         } finally { pose.popMatrix(); }

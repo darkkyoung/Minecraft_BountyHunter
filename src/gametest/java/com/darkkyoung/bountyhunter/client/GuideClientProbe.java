@@ -34,6 +34,18 @@ public final class GuideClientProbe {
                     { int rgb = image.getRGB(x, y); int red = (rgb >> 16) & 255, green = (rgb >> 8) & 255, blue = rgb & 255;
                         if (red >= 160 && red - green >= 15 && green - blue >= 8) found = true; }
             check(found, "Yellow field-guide book is absent beside the hotbar");
+            var shortcuts = context.computeOnClient(c -> BountyHud.bookBox(c, HudPreferences.layout().book(),
+                    c.getWindow().getGuiScaledWidth(), c.getWindow().getGuiScaledHeight(), false));
+            check(shortcuts.width() >= shortcuts.height() * 2 && shortcuts.right() <=
+                    context.computeOnClient(c -> c.getWindow().getGuiScaledWidth()), "Both shortcut slots must fit beside the hotbar");
+            double shotScale = context.computeOnClient(c -> c.getWindow().getGuiScale());
+            boolean shopArt = false;
+            for (int sy = Math.max(0, (int)(shortcuts.y()*shotScale)); sy < Math.min(image.getHeight(), (int)(shortcuts.bottom()*shotScale)); sy++)
+                for (int sx = Math.max(0, (int)((shortcuts.x()+22*shortcuts.scale())*shotScale)); sx < Math.min(image.getWidth(), (int)(shortcuts.right()*shotScale)); sx++) {
+                    int rgb = image.getRGB(sx, sy), red = (rgb >> 16)&255, green = (rgb >> 8)&255, blue = rgb&255;
+                    if (red > 95 && red-green > 15 && green-blue > 10) shopArt = true;
+                }
+            check(shopArt, "Western shop shortcut art is absent next to the journal");
 
             context.getInput().pressKey(InputConstants.KEY_B);
             context.waitForScreen(GuideScreen.class);

@@ -17,7 +17,7 @@ final class HudEditorScreen extends Screen {
         BOUNTY(HudPlacement.WIDTH, HudPlacement.HEIGHT, HudPlacement.DEFAULT),
         RANK(HudPlacement.RANK_WIDTH, HudPlacement.RANK_HEIGHT, HudPlacement.DEFAULT_RANK),
         TIMER(HudPlacement.TIMER_WIDTH, HudPlacement.TIMER_HEIGHT, HudPlacement.DEFAULT_TIMER),
-        BOOK(HudPlacement.BOOK_SIZE, HudPlacement.BOOK_SIZE, HudPlacement.DEFAULT_BOOK);
+        BOOK(HudPlacement.SHORTCUT_WIDTH, HudPlacement.BOOK_SIZE, HudPlacement.DEFAULT_BOOK);
 
         final int width, height;
         final HudPlacement defaultPlacement;
@@ -94,7 +94,7 @@ final class HudEditorScreen extends Screen {
     }
     private int targetHeight() { return target == Target.RANK ? RankHud.height(teamPreview) : target.height; }
     private String targetLabel() { return "대상: " + switch (target) {
-        case BOUNTY -> "현상금"; case RANK -> "순위표"; case TIMER -> "타이머"; case BOOK -> "도감책";
+        case BOUNTY -> "현상금"; case RANK -> "순위표"; case TIMER -> "타이머"; case BOOK -> "도감·상점";
     }; }
     private void select(Target value) {
         int old = toolbarTop();
