@@ -65,7 +65,7 @@ final class TrackingCompass {
             var access = (DisplayAccess) display;
             access.bountyhunter$billboard(Display.BillboardConstraints.CENTER);
             access.bountyhunter$brightness(new Brightness(15, 15));
-            access.bountyhunter$transform(new Transformation(null, null, new Vector3f(0.24f), null));
+            access.bountyhunter$transform(new Transformation(null, null, new Vector3f(0.60f), null));
             aim(client, display);
             compass = display;
             level.addEntity(compass);
@@ -81,7 +81,7 @@ final class TrackingCompass {
         var p = camera.position();
         // The view quaternion's local forward is -Z; use the actual camera direction for depth.
         var ahead = camera.forwardVector();
-        var down = new Vector3f(0, -0.26f, 0).rotate(camera.rotation());
+        var down = new Vector3f(0, -0.16f, 0).rotate(camera.rotation());
         display.snapTo(p.x + ahead.x() * 1.05 + down.x, p.y + ahead.y() * 1.05 + down.y,
                 p.z + ahead.z() * 1.05 + down.z, camera.yRot(), 0);
     }
@@ -102,8 +102,8 @@ final class TrackingCompass {
         String label = horizontal + vertical + " · " + ((remaining + 19) / 20) + "초";
         // Keep the needle unobscured and the caption clear of the centered purchase receipt.
         int w = client.font.width(label);
-        int x = Math.min(g.guiWidth() - w - 6, g.guiWidth() / 2 + Math.max(36, g.guiHeight() / 8));
-        int y = g.guiHeight() / 2 + g.guiHeight() / 6 - 4;
+        int x = (g.guiWidth() - w) / 2;
+        int y = Math.round(g.guiHeight() * 0.72f);
         g.fill(x - 4, y - 3, x + w + 4, y + 11, 0xD02A1910);
         g.fill(x - 4, y - 3, x - 3, y + 11, 0xFFF2BD67);
         g.text(client.font, label, x, y, 0xFFFCE295, true);

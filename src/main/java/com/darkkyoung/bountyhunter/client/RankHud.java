@@ -69,11 +69,14 @@ final class RankHud {
                 PlayerFaceExtractor.extractRenderState(g, skin, 23, y + 2, 9);
                 String score = String.format(Locale.ROOT, "%,d", row.score());
                 if (mc.font.width(score) > 43) score = String.format(Locale.ROOT, "%.1e", (double) row.score());
-                int scoreX = W - 16 - mc.font.width(score);
-                String name = BountyHud.fit(mc.font, row.name(), scoreX - 42);
+                int scoreX = W - 20 - mc.font.width(score);
+                int nameWidth = scoreX - 36 - 10;
+                String name = BountyHud.fit(mc.font, row.name(), nameWidth);
+                while (nameWidth > 0 && mc.font.width(marked(name, row.rank())) > scoreX - 36 - 10)
+                    name = BountyHud.fit(mc.font, row.name(), --nameWidth);
                 g.text(mc.font, marked(name, row.rank()), 36, y + 3, tint, false);
                 g.text(mc.font, score, scoreX, y + 3, me ? GOLD : 0xFFE9D8B9, false);
-                coin(g, W - 13, y + 3);
+                coin(g, W - 14, y + 3);
             }
         } finally {
             pose.popMatrix();
@@ -107,8 +110,8 @@ final class RankHud {
                 g.text(mc.font, marked(row.rank() + "위", ours ? 1 : 4), 6, y + 2, color, false);
                 g.text(mc.font, MatchRules.teamName(row.id()) + "팀", 29, y + 2, color, false);
                 String score = scoreText(mc, row.score(), "");
-                g.text(mc.font, score, W - 16 - mc.font.width(score), y + 2, ours ? accent : 0xFFE9D8B9, false);
-                coin(g, W - 13, y + 2);
+                g.text(mc.font, score, W - 20 - mc.font.width(score), y + 2, ours ? accent : 0xFFE9D8B9, false);
+                coin(g, W - 14, y + 2);
                 y += TEAM_ROW;
             }
 
@@ -125,11 +128,11 @@ final class RankHud {
                 var skin = info != null ? info.getSkin() : DefaultPlayerSkin.get(member.player());
                 PlayerFaceExtractor.extractRenderState(g, skin, 6, y + 1, 9);
                 String score = scoreText(mc, BigInteger.valueOf(member.score()), "");
-                int scoreX = W - 16 - mc.font.width(score);
-                g.text(mc.font, BountyHud.fit(mc.font, member.name(), scoreX - 24),
+                int scoreX = W - 20 - mc.font.width(score);
+                g.text(mc.font, BountyHud.fit(mc.font, member.name(), scoreX - 19 - 10),
                         19, y + 2, me ? accent : 0xFFE7DCCE, false);
                 g.text(mc.font, score, scoreX, y + 2, me ? accent : 0xFFE9D8B9, false);
-                coin(g, W - 13, y + 2);
+                coin(g, W - 14, y + 2);
                 y += MEMBER_ROW;
             }
             if (packet.hidden() > 0)

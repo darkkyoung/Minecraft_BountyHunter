@@ -53,6 +53,7 @@ public final class BountyServer {
         private MatchState persisted;
         private boolean faulted;
         private final Map<UUID, UUID> purchaseTokens = new HashMap<>();
+        private final Map<UUID, String> nicknames = new HashMap<>();
         private final java.util.LinkedHashMap<UUID, DirectionSearch> tracking = new java.util.LinkedHashMap<>();
         private final Map<UUID, Travel> travel = new HashMap<>();
 
@@ -255,7 +256,7 @@ public final class BountyServer {
         } else {
             ServerPlayNetworking.send(player, new BountyPackets.Tracking(session.snapshot().matchId(),
                     player.level().dimension().identifier().toString(), found));
-            receipt(player, "방향 발견 · 나침반 10초  −200 G", true);
+            receipt(player, "방향 발견!  −200 G", true);
         }
     }
 
@@ -364,10 +365,29 @@ public final class BountyServer {
         return world != null && world.countdownTicks > 0;
     }
 
+    static String nickname(MinecraftServer server, ServerPlayer player) {
+        var world = SESSIONS.get(server);
+        return world == null ? player.getGameProfile().name()
+                : world.nicknames.getOrDefault(player.getUUID(), player.getGameProfile().name());
+    }
+    static boolean setNickname(MinecraftServer server, ServerPlayer player, String name) {
+        var world = SESSIONS.get(server);
+        var session = session(server);
+        if (world == null || session == null || countingDown(server)
+                || session.snapshot().stage() != Stage.WAITING) return false;
+        if (name.isEmpty()) {
+            world.nicknames.remove(player.getUUID());
+            return true;
+        }
+        try { new MatchState.Participant(name, null); }
+        catch (IllegalArgumentException invalid) { return false; }
+        world.nicknames.put(player.getUUID(), name);
+        return true;
+    }
     static Map<UUID,String> online(MinecraftServer server) {
         var result = new HashMap<UUID,String>();
         for (var player : server.getPlayerList().getPlayers())
-            result.put(player.getUUID(), player.getGameProfile().name());
+            result.put(player.getUUID(), nickname(server, player));
         return result;
     }
     static boolean configure(MinecraftServer server, UnaryOperator<MatchRules> change) {
@@ -506,7 +526,9 @@ public final class BountyServer {
 
     static void useLatestCatalogAfterReset(MinecraftServer server) {
         var world = SESSIONS.get(server);
-        if (world == null || !world.legacy) return;
+        if (world == null) return;
+        world.nicknames.clear();
+        if (!world.legacy) return;
         var catalog = PlaytestCatalog.load();
         world.store = new MatchStore(server.getWorldPath(LevelResource.ROOT).resolve(MATCH_FILE), catalog);
         world.session = new SessionBoards(catalog, new Random(), world.session.snapshot());

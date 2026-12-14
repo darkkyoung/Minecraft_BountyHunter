@@ -4,7 +4,7 @@ record HudPlacement(double horizontal, double vertical, double scale) {
     static final int WIDTH = 234;
     static final int HEIGHT = 46;
     static final int TIMER_WIDTH = 86, TIMER_HEIGHT = 14, BOOK_SIZE = 20, SHORTCUT_WIDTH = 42;
-    static final int RANK_WIDTH = 132;
+    static final int RANK_WIDTH = 148;
     static final int RANK_HEIGHT = 108;
     static final int EDGE = 7;
     static final int BOTTOM = 65;
