@@ -1,11 +1,12 @@
 # 개발일지
 
-## 2026-12-14 — Alpha 16 순위표·닉네임·나침반 연출 후보
+## 2026-12-14 — Alpha 16 순위표·닉네임·나침반 연출 공개 (dev 65)
 
 - 순위표 너비 132→148, 이름/금액 사이 최소 10 GUI px 및 금액/코인 분리. 굵은 이름의 실제 렌더 폭을 검사한다.
 - 대기 중 개인별 모드 설정에서 닉네임 설정/기본값 복원. 한글·문자·숫자·밑줄 1~16 UTF-16 단위, UUID/실제 계정 이름 및 권한 불변. 대기 입력은 서버 실행 동안 보관, 새 경기 리셋 시 기본값. 시작 시 확정된 표시 이름은 기존 경기 파일에 저장. 중복 표시 이름은 UUID로 구분한다.
 - 나침반 0.24→0.60(2.5배), 중앙 아래 방향/남은 시간, 구매 차감액 별도 줄 75% 글씨. 가격과 탐색 로직 불변. GUI 배율/FOV별 실제 가독성 확인 필요.
-- CI 및 배포 미확인. 기존 dev 63 유지, 실제 2인 플레이 검증 필요.
+- [PR #18](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/18) 병합, 소스 `e1fb2329d89fe1957d9804495115b3541609580a`. [PR CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49209453482)와 [main 배포 CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49209837572) 모두 성공. 서버/JAR, 실제 Fabric 클라이언트, Windows, 공개 EXE 및 기존 EXE 업데이트 통과. [dev 65](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-65-e1fb2329d89f) 공개 확인. 사용자 FOV/GUI 및 실제 2인 동시 플레이 검증은 별도.
+- 기존 dev 63 런처에서 업데이트 설치. 이후 수정은 AGENTS.md 9번에 따라 검증·병합·공개 배포까지 기본 수행.
 
 ## 2026-12-14 — B/N 단축키 HUD 및 기존 Fabric 설치 개선
 

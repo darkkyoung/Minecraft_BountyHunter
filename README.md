@@ -2,7 +2,9 @@
 
 마인크래프트 바닐라 야생 기반 멀티플레이어 현상금 수집 경쟁 모드.
 
-**26.4 Alpha 15 최신 개발판.** [dev 63](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-63-af42321e98ef) · [새 Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-63-af42321e98ef/BountyHunter-Setup.exe) · [배포 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49206334473). 새 EXE는 기존 Fabric의 누락된 Fabric API만 추가하고 기존 Iris·Sodium과 프로필은 유지합니다. 핫바 옆에 B 도감과 N 상점이 나란히 표시됩니다. B는 도감, N은 상점입니다. 전체 도감은 현재 바운티를 우선하고 나머지는 바닐라 크리에이티브 순서입니다. 개인전 순위와 우승은 보유 골드, 팀전은 공용 잔액 기준입니다. 엔더의 눈은 최대 2,000블록 내 안전 이동 성공 시에만 100 G 차감합니다. 아래 Alpha 14 링크는 이전 공개판입니다.
+**26.4 Alpha 16 최신 개발판.** [dev 65](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-65-e1fb2329d89f) · [Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-65-e1fb2329d89f/BountyHunter-Setup.exe) · [배포 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49209837572). 순위표 간격 확대, 경기 시작 전 닉네임 설정, 나침반 2.5배 확대와 차감액/남은 시간 분리. 기존 dev 63 EXE에서 업데이트 조회 및 설치 가능. 서버와 클라이언트는 동일한 dev 65 JAR 사용.
+
+**이전 26.4 Alpha 15 개발판.** [dev 63](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-63-af42321e98ef) · [새 Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-63-af42321e98ef/BountyHunter-Setup.exe) · [배포 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49206334473). 새 EXE는 기존 Fabric의 누락된 Fabric API만 추가하고 기존 Iris·Sodium과 프로필은 유지합니다. 핫바 옆에 B 도감과 N 상점이 나란히 표시됩니다. B는 도감, N은 상점입니다. 전체 도감은 현재 바운티를 우선하고 나머지는 바닐라 크리에이티브 순서입니다. 개인전 순위와 우승은 보유 골드, 팀전은 공용 잔액 기준입니다. 엔더의 눈은 최대 2,000블록 내 안전 이동 성공 시에만 100 G 차감합니다. 아래 Alpha 14 링크는 이전 공개판입니다.
 
 [개발 Release / BountyHunter-Setup.exe](https://github.com/darkkyoung/Minecraft_BountyHunter/releases) · [Windows 설치 및 업데이트 안내](launcher/README.md) · [자동 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/workflows/launcher.yml)
 
@@ -27,8 +29,6 @@
 **이전 Phase 2 dev 11 / alpha.3:** [개발판](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.3-11-43b6e5f48312) · [처음 설치용 Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.3-11-43b6e5f48312/BountyHunter-Setup.exe) · [출시 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48956247301) · [실제 제출 HUD](docs/screens/phase2-bounty-submission.png). 기존 사용자는 처음 받은 EXE에서 **업데이트 조회 → 업데이트 설치**만 실행하면 됩니다.
 
 **Minecraft 26.3 플레이테스트 dev 13 / alpha.4:** [개발판](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.3-13-58ed5a241b19) · [처음 설치용 Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.3-13-58ed5a241b19/BountyHunter-Setup.exe) · [배포 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48958708440). 기존 사용자는 처음 받은 EXE에서 **업데이트 조회 → 업데이트 설치**를 사용하면 됩니다.
-
-**Alpha 16 검증 후보:** 시작 전 개인 닉네임 설정, 순위표 간격 확대, 나침반 확대 및 차감액 분리. 공개 배포 전에는 위 dev 63을 사용하세요.
 
 ## 핵심 게임 루프
 
