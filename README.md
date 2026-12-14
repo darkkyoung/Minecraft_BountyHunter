@@ -30,7 +30,7 @@
 
 **Minecraft 26.3 플레이테스트 dev 13 / alpha.4:** [개발판](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.3-13-58ed5a241b19) · [처음 설치용 Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.3-13-58ed5a241b19/BountyHunter-Setup.exe) · [배포 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48958708440). 기존 사용자는 처음 받은 EXE에서 **업데이트 조회 → 업데이트 설치**를 사용하면 됩니다.
 
-**Alpha 17 검증 후보:** 인벤토리 초기화 선택, 닉네임 팝업, 보트 제출 및 상점 연출 개선. 기존 공개판 dev 65 유지.
+**Alpha 17 검증 후보:** 중앙 시작/설명/설정 팝업과 전 티어 1개 제출, 보상 5/25/150/750/4000/25000 G.  인벤토리 초기화 선택, 닉네임 팝업, 보트 제출 및 상점 연출 개선. 기존 공개판 dev 65 유지.
 
 ## 핵심 게임 루프
 

@@ -15,6 +15,8 @@ public final class LobbyScreen extends Screen {
     private static final int GOLD=0xFFFFDC84, PAPER=0xFFFFECD0;
     private final BountyPackets.Lobby data;
     private int page,left,top,w,h,teamPage;
+    int teamPage(){return teamPage;}
+    LobbyScreen retainPage(int previous){teamPage=Math.min(previous,Math.max(0,(data.members().size()-1)/4));return this;}
     private EditBox time;
     public LobbyScreen(BountyPackets.Lobby data) {
         super(Component.literal("바운티 헌터"));
@@ -108,7 +110,7 @@ public final class LobbyScreen extends Screen {
             if(data.admin()){
                 g.text(font,"제한 시간 · "+(data.minutes()==0?"무제한":data.minutes()+"분"),left+12,top+51,PAPER,false);
                 g.text(font,"커스텀(분)",left+12,top+93,PAPER,false);
-                g.text(font,"시간 초기화 / 인벤토리 초기화",left+12,top+135,PAPER,false);
+                g.text(font,BountyHud.fit(font,"시간 초기화 / 인벤토리 초기화",w-116),left+12,top+135,PAPER,false);
                 g.text(font,data.resetInventory()?"주의: 소지품 삭제":"기존 소지품 유지",left+12,top+155,data.resetInventory()?0xFFFFA287:PAPER,false);
             }else{
                 g.text(font,"방장이 설정을 완료하면 게임이 시작됩니다.",left+12,top+60,PAPER,false);

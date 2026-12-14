@@ -136,7 +136,7 @@ public final class BountyClient implements ClientModInitializer {
             var old=client.gui.screen();
             if(client.player!=null && client.level!=null && (old instanceof LobbyScreen || old instanceof NicknameScreen
                     || old instanceof GuideScreen || old instanceof net.minecraft.client.gui.screens.ChatScreen))
-                client.gui.setScreen(new LobbyScreen(packet));
+                client.gui.setScreen(new LobbyScreen(packet).retainPage(old instanceof LobbyScreen lobby ? lobby.teamPage() : 0));
             else pendingLobby=packet;
         });
         ClientPlayNetworking.registerGlobalReceiver(BountyPackets.OpenNickname.TYPE,

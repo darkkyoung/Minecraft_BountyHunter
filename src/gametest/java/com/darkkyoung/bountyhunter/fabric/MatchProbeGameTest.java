@@ -26,7 +26,7 @@ public final class MatchProbeGameTest {
         var state = new MatchState(new UUID(0, 20), MatchState.Stage.RUNNING, Map.of(
                 player, new MatchState.Participant(name, new Board(slots, 150)),
                 ally, new MatchState.Participant("RedScout", new Board(slots, 450)),
-                rival, new MatchState.Participant("BlueScout", new Board(slots, 605)),
+                rival, new MatchState.Participant("BlueScout", new Board(slots, 604)),
                 other, new MatchState.Participant("GreenScout", new Board(slots, 300))), rules, -1);
         try {
             new MatchStore(path, catalog).write(state);

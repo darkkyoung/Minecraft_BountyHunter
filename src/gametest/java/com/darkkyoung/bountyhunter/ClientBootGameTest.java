@@ -66,6 +66,18 @@ public final class ClientBootGameTest implements FabricClientGameTest {
                 connection.waitForChunksRender();
                 context.waitFor(client -> client.player != null && available(client.player.connection, "join"), 200);
                 profile = context.computeOnClient(client -> client.player.getGameProfile());
+                context.waitForScreen(com.darkkyoung.bountyhunter.client.LobbyScreen.class);
+                capture(context, "bountyhunter-lobby-welcome");
+                context.clickScreenButton("시작하기");
+                capture(context, "bountyhunter-lobby-instructions");
+                context.clickScreenButton("모드 설정");
+                context.waitForScreen(com.darkkyoung.bountyhunter.client.LobbyScreen.class);
+                context.runOnClient(client -> {
+                    check(client.gui.screen().children().stream().noneMatch(w->w instanceof net.minecraft.client.gui.components.Button button
+                            && button.getMessage().getString().equals("게임 시작")), "Non-admin got start button");
+                    client.player.connection.sendCommand("bountyhunter chatmenu");
+                    client.gui.setScreen(null);
+                });
                 context.waitFor(client -> action(chat, "/bountyhunter setup") != null, 120);
                 context.getInput().pressKey(options -> options.keyChat);
                 context.waitForScreen(ChatScreen.class);
@@ -121,7 +133,7 @@ public final class ClientBootGameTest implements FabricClientGameTest {
                 context.waitFor(client -> BountyClient.snapshot() != null, 240);
                 context.waitFor(client -> client.gameMode.getPlayerMode() == GameType.SURVIVAL && client.gui.screen() == null, 60);
                 initial = context.computeOnClient(client -> BountyClient.snapshot());
-                check(initial.slots().size() == 3 && initial.score() == 0, "Initial HUD state");
+                check(initial.slots().size() == 3 && initial.score() == 0 && initial.slots().stream().allMatch(v -> v.quantity()==1), "Initial single-item HUD state");
                 context.waitFor(client -> BountyClient.rankings().rows().size() == 1
                         && BountyClient.rankings().rows().getFirst().player().equals(client.player.getUUID()), 100);
                 context.waitTicks(10);
@@ -267,7 +279,7 @@ public final class ClientBootGameTest implements FabricClientGameTest {
             server.runCommand("bountyhunter start");
             context.waitFor(client -> BountyClient.snapshot() != null, 240);
             var next = context.computeOnClient(client -> BountyClient.snapshot());
-            check(!next.matchId().equals(initial.matchId()) && next.score() == 0, "New match leaked previous score or ID");
+            check(!next.matchId().equals(initial.matchId()) && next.score() == 0 && next.slots().stream().allMatch(v -> v.quantity()==1), "New match leaked previous score or ID");
             var nextSlot = next.slots().getFirst();
             var nextItem = BuiltInRegistries.ITEM.getValue(Identifier.parse(nextSlot.itemId()));
             server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst()
@@ -435,12 +447,14 @@ public final class ClientBootGameTest implements FabricClientGameTest {
         context.runOnClient(client -> chat.clear());
         try (var world = context.worldBuilder().adjustSettings(settings -> settings.setAllowCommands(false)).create()) {
             world.getConnection().waitForChunksRender();
-            context.waitFor(client -> action(chat, "/bountyhunter setup") != null, 160);
-            context.getInput().pressKey(options -> options.keyChat);
-            context.waitForScreen(ChatScreen.class);
-            context.runOnClient(client -> MenuClick.perform(action(chat, "/bountyhunter setup"), client));
-            context.waitFor(client -> action(chat, "/bountyhunter config timeedit 0") != null, 120);
-            context.runOnClient(client -> MenuClick.perform(action(chat, "/bountyhunter nickname open"), client));
+            context.waitForScreen(com.darkkyoung.bountyhunter.client.LobbyScreen.class);
+            context.clickScreenButton("시작하기");
+            context.clickScreenButton("모드 설정");
+            context.waitFor(client -> client.gui.screen() instanceof com.darkkyoung.bountyhunter.client.LobbyScreen
+                    && client.gui.screen().children().stream().anyMatch(w->w instanceof net.minecraft.client.gui.components.Button b
+                            && b.getMessage().getString().equals("닉네임 설정")),100);
+            capture(context,"bountyhunter-lobby-settings");
+            context.clickScreenButton("닉네임 설정");
             context.waitForScreen(com.darkkyoung.bountyhunter.client.NicknameScreen.class);
             context.runOnClient(client -> {
                 var field = client.gui.screen().children().stream()
@@ -449,31 +463,23 @@ public final class ClientBootGameTest implements FabricClientGameTest {
             });
             capture(context, "bountyhunter-nickname-dialog");
             context.clickScreenButton("저장");
-            context.waitFor(client -> chat.stream().anyMatch(line -> line.getString().contains("내 닉네임: 현상금사냥꾼")),100);
-            context.runOnClient(client -> MenuClick.perform(action(chat, "/bountyhunter config resetinventory on"), client));
-            context.waitFor(client -> chat.stream().anyMatch(line -> line.getString().contains("주의: 시작 시 모든 참가자의 인벤토리")),100);
-            context.runOnClient(client -> MenuClick.perform(action(chat, "/bountyhunter config timeedit 0"), client));
-            context.waitFor(client -> action(chat, "/bountyhunter config timeadjust 5") != null, 100);
+            context.waitForScreen(com.darkkyoung.bountyhunter.client.LobbyScreen.class);
+            context.runOnClient(client -> client.player.connection.sendCommand("bountyhunter config resetinventory on"));
+            context.waitTicks(5);
             context.runOnClient(client -> {
-                check(chat.stream().flatMap(line -> line.visitUnbounded((style, text) ->
-                                style.getClickEvent() instanceof ClickEvent.SuggestCommand suggestion
-                                      ? java.util.Optional.of(suggestion.command()) : java.util.Optional.empty(),
-                                net.minecraft.network.chat.Style.EMPTY).stream())
-                        .anyMatch("/bountyhunter config time "::equals), "Direct custom input command is missing");
-                client.player.connection.sendCommand("bountyhunter config time 37");
+                var field = (net.minecraft.client.gui.components.EditBox)client.gui.screen().children().stream()
+                    .filter(net.minecraft.client.gui.components.EditBox.class::isInstance).findFirst().orElseThrow();
+                field.setValue("37");
             });
-            context.waitFor(client -> chat.stream().anyMatch(line -> line.getString().equals("제한 시간: 37분")), 100);
-            context.runOnClient(client -> MenuClick.perform(action(chat, "/bountyhunter config timeedit 0"), client));
-            context.waitFor(client -> chat.stream().anyMatch(line -> line.getString().contains("[-]  37분  [+]")), 100);
-            context.runOnClient(client -> MenuClick.perform(action(chat, "/bountyhunter config timeadjust 5"), client));
-            context.waitFor(client -> chat.stream().anyMatch(line -> line.getString().contains("[-]  42분  [+]")), 100);
-            context.runOnClient(client -> MenuClick.perform(action(chat, "/bountyhunter config tiers 0"), client));
+            context.clickScreenButton("적용");
+            context.waitTicks(5);
+            context.runOnClient(client -> client.player.connection.sendCommand("bountyhunter config timeadjust 5"));
+            context.waitTicks(5);
+            context.clickScreenButton("티어 표 수정");
             GuideClientProbe.verifyTierSave(context);
-            context.waitFor(client -> action(chat, "/bountyhunter matchui start") != null, 120);
-            context.runOnClient(client -> {
-                check(!available(client.player.connection, "start"), "Cheats should still be disabled");
-                MenuClick.perform(action(chat, "/bountyhunter matchui start"), client);
-            });
+            context.waitForScreen(com.darkkyoung.bountyhunter.client.LobbyScreen.class);
+            context.runOnClient(client -> check(!available(client.player.connection, "start"), "Cheats should still be disabled"));
+            context.clickScreenButton("게임 시작");
             context.waitFor(client -> client.gui.screen() == null && client.gameMode.getPlayerMode() == GameType.ADVENTURE, 60);
             context.waitFor(client -> BountyClient.snapshot() != null && client.gameMode.getPlayerMode() == GameType.SURVIVAL, 160);
             context.waitFor(client -> BountyClient.rankings().rows().stream().anyMatch(row -> row.name().equals("현상금사냥꾼")), 100);
@@ -487,7 +493,7 @@ public final class ClientBootGameTest implements FabricClientGameTest {
                 chat.clear();
                 client.player.connection.sendCommand("bountyhunter");
             });
-            context.waitFor(client -> action(chat, "/bountyhunter setup") != null && BountyClient.snapshot() == null, 120);
+            context.waitFor(client -> client.gui.screen() instanceof com.darkkyoung.bountyhunter.client.LobbyScreen && BountyClient.snapshot() == null, 120);
         }
     }
 
