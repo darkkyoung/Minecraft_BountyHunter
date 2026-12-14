@@ -35,6 +35,21 @@ final class MatchStateTest {
         return new Board.Submission(slot.entry().itemId(), slot.entry().quantity(), 0, slot.generation());
     }
 
+    @Test void customDisplayNameSurvivesMatchAndStore() throws Exception {
+        var catalog = catalog(10);
+        var match = create(catalog);
+        assertTrue(match.roster(java.util.Map.of(A, "현상금사냥꾼", B, "Player2")));
+        assertTrue(match.start());
+        assertTrue(match.submit(A, match.snapshot().matchId(), held(match.current(A)), 10, n -> {}));
+        assertEquals("현상금사냥꾼", match.snapshot().standings().getFirst().name());
+        var store = new MatchStore(folder.resolve("nickname.dat"), catalog);
+        store.write(match.snapshot());
+        assertEquals(match.snapshot(), store.load());
+        assertThrows(IllegalArgumentException.class, () -> new MatchState.Participant("§cFake", null));
+        assertThrows(IllegalArgumentException.class, () -> new MatchState.Participant("bad name", null));
+        assertThrows(IllegalArgumentException.class, () -> new MatchState.Participant("a".repeat(17), null));
+    }
+
     @Test void customDurationIsKeptAndAdjustmentStaysWithinBounds() {
         assertEquals(37, MatchRules.DEFAULT.duration(37).minutes());
         assertEquals(42, MatchRules.DEFAULT.duration(37).adjustDuration(5).minutes());

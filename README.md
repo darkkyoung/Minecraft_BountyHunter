@@ -28,6 +28,8 @@
 
 **Minecraft 26.3 플레이테스트 dev 13 / alpha.4:** [개발판](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.3-13-58ed5a241b19) · [처음 설치용 Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.3-13-58ed5a241b19/BountyHunter-Setup.exe) · [배포 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/48958708440). 기존 사용자는 처음 받은 EXE에서 **업데이트 조회 → 업데이트 설치**를 사용하면 됩니다.
 
+**Alpha 16 검증 후보:** 시작 전 개인 닉네임 설정, 순위표 간격 확대, 나침반 확대 및 차감액 분리. 공개 배포 전에는 위 dev 63을 사용하세요.
+
 ## 핵심 게임 루프
 
 - 참가자마다 개인 현상금 대상(바닐라 블록/아이템) 3개를 동시에 표시합니다.
