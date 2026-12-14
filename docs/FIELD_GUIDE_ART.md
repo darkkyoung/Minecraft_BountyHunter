@@ -1,5 +1,15 @@
 # 현상금 도감 장부 스프라이트
 
+## Alpha 18 도감 머리말과 행운 상자
+
+- [frontier_guide_header.png](../src/main/resources/assets/bountyhunter/textures/gui/sprites/frontier_guide_header.png)는 AI 일러스트의 중앙 파노라마만 540×46 PNG로 크롭했다. 도감 머리말은 테두리 포함 27 GUI 픽셀이며 창 높이에 따라 늘어나지 않는다. 왼쪽은 텍스트가 읽히도록 어둡고, 오른쪽은 황야와 서부 마을이 보인다. 슬롯·검색·스크롤은 일러스트와 분리한다.
+- [lucky_question.png](../src/main/resources/assets/bountyhunter/textures/gui/sprites/lucky_question.png)는 상점 네 번째 줄의 16×16 RGBA 픽셀 아이콘이다. 대각선 무지개 그라데이션과 가운데의 굵은 크림색 물음표를 사용한다.
+- [도감](screens/alpha18-guide.webp) · [상점](screens/alpha18-shop.webp) · [룰렛](screens/alpha18-roulette.webp)은 Alpha 18 Fabric 실구동 캡처다.
+
+배너 밑그림 프롬프트:
+
+> A shallow Western game UI title strip, tightly composed for a 10:1 center crop. Refined sepia woodcut etched in restrained antique gold, a low line of desert mesas and frontier storefronts on the right, quietly fading to near-black warm umber on the left for a title. No text, emblems, borders or grunge.
+
 ## 2026-12-14 · Alpha 17 멀티 대기방과 단일 수집
 
 시작 화면과 게임 방법은 각각 `frontier_scene_0`과 `frontier_scene_1`을 사용한다. AI로 만든 황야와 현상금 거래 장면을 화면 왼쪽과 아래쪽에서 검정으로 점차 어둡게 한다. 문구, 키 이름, 가격은 게임에서 별도로 그린다. 도감의 상점·편집 버튼을 제거했다.

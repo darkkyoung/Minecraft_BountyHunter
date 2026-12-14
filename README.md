@@ -2,7 +2,11 @@
 
 마인크래프트 바닐라 야생 기반 멀티플레이어 현상금 수집 경쟁 모드.
 
-**Minecraft 26.4 Alpha 17 최신 개발판** · [dev-mc26.4-74-c87caf5d2045](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-74-c87caf5d2045) · [Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-74-c87caf5d2045/BountyHunter-Setup.exe) · [배포 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49278390289)
+**Minecraft 26.4 Alpha 18 최신 개발판** · [dev-mc26.4-78-971372a0a5c7](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-78-971372a0a5c7) · [Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-78-971372a0a5c7/BountyHunter-Setup.exe) · [배포 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49329753135)
+
+N 상점 네 번째 상품인 무지개 물음표의 행운 상자에서 10 G로 랜덤 아이템 1개를 획득합니다. B 도감의 배너를 얇게 바꾸고, 수배지의 단일 목표 ×1은 표시하지 않습니다.
+
+실제 Fabric 테스트 화면 · [N 상점](docs/screens/alpha18-shop.webp) · [B 도감](docs/screens/alpha18-guide.webp) · [룰렛 결과](docs/screens/alpha18-roulette.webp)
 
 서버와 참가자 모두 같은 빌드를 설치하세요. [시작 화면](docs/screens/alpha17-home.png) · [게임 방법](docs/screens/alpha17-help.png) · [대기방](docs/screens/alpha17-room.png)
 
@@ -12,6 +16,8 @@
 
 <details>
 <summary>이전 빌드와 변경 이력</summary>
+
+**Minecraft 26.4 이전 Alpha 17 개발판** · [dev-mc26.4-74-c87caf5d2045](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-74-c87caf5d2045) · [Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-74-c87caf5d2045/BountyHunter-Setup.exe) · [배포 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49278390289)
 
 **이전 26.4 Alpha 16 개발판.** [dev 65](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-65-e1fb2329d89f) · [Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-65-e1fb2329d89f/BountyHunter-Setup.exe) · [배포 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49209837572). 순위표 간격 확대, 경기 시작 전 닉네임 설정, 나침반 2.5배 확대와 차감액/남은 시간 분리. 기존 dev 63 EXE에서 업데이트 조회 및 설치 가능. 서버와 클라이언트는 동일한 dev 65 JAR 사용.
 

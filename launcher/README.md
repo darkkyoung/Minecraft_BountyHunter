@@ -1,6 +1,8 @@
 # Bounty Hunter Windows 런처
 
-**26.4 Alpha 16 최신 개발판.** [dev 65](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-65-e1fb2329d89f) · [Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-65-e1fb2329d89f/BountyHunter-Setup.exe) · [배포 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49209837572). 순위표 간격 확대, 경기 시작 전 닉네임 설정, 나침반 2.5배 확대와 차감액/남은 시간 분리. 기존 dev 63 EXE에서 업데이트 조회 및 설치 가능. 서버와 클라이언트는 동일한 dev 65 JAR 사용.
+**Minecraft 26.4 Alpha 18 최신 개발판** · [dev-mc26.4-78-971372a0a5c7](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-78-971372a0a5c7) · [Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-78-971372a0a5c7/BountyHunter-Setup.exe) · [배포 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49329753135) 기존 26.4 런처는 업데이트 조회 후 설치할 수 있습니다. 모드 사용 시 서버와 참가자 모두 같은 빌드를 설치하세요.
+
+**26.4 이전 Alpha 16 개발판.** [dev 65](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-65-e1fb2329d89f) · [Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-65-e1fb2329d89f/BountyHunter-Setup.exe) · [배포 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49209837572). 순위표 간격 확대, 경기 시작 전 닉네임 설정, 나침반 2.5배 확대와 차감액/남은 시간 분리. 기존 dev 63 EXE에서 업데이트 조회 및 설치 가능. 서버와 클라이언트는 동일한 dev 65 JAR 사용.
 
 **[이전 dev 63 BountyHunter-Setup.exe 다운로드](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-63-af42321e98ef/BountyHunter-Setup.exe)** · [26.4 dev 63](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-63-af42321e98ef). 기존 Fabric 프로필에 API가 없을 때만 추가하는 기능에는 이 새 EXE가 필요합니다. 기존 Iris·Sodium을 쓰려면 **기존 Fabric에 설치**에서 해당 프로필을 선택하세요.
 

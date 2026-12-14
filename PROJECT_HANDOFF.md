@@ -1,11 +1,11 @@
 # 프로젝트 인수인계
 
-## 2026-12-14 — Alpha 18 행운 상자 (검증 후보)
+## 2026-12-15 · Alpha 18 행운 상자 공개
 
 - 10 G, 한 번에 아이템 1개. 꽝은 흙 25%; F/E/D/C/B/A는 30/24/13/6/1.8/0.2%의 초기 알파 확률(빈 티어는 비꽝 확률 내 재정규화). 승인된 활성 카탈로그에서 흙은 일반 풀 제외. 생존 중 개인/팀 지갑과 기존 구매 토큰으로 서버에서 결정하며 중복 구매 차단. 룰렛 90틱, 당첨 결과에 맞춰 감속. 인벤토리 삽입 우선, 남은 수량만 정면 투척. 정상 종료/접속 해제 시 지급 처리. 비정상 종료 중 트랜잭션 영속성과 실제 다인 플레이는 별도 검증 대상.
 - 알파 피드백 반영. N 상점 네 번째 줄의 무지개 물음표, B 도감의 27 GUI 픽셀 서부극 배너, WANTED 단일 목표 수량 생략. 이전 경기의 2개 이상 표시와 완료 표시는 유지.
-- PR 검증 전 공개판은 dev 74 유지. 컴파일, 서버 인벤토리/차감, 실제 클라이언트, Windows 및 공개 업데이트 검사 성공 후 배포.
-
+- [PR #20](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/20) 및 [PR 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49328698290) 통과. [main 971372a](https://github.com/darkkyoung/Minecraft_BountyHunter/commit/971372a0a5c72fac918f899551634d80a8545327)의 [dev-mc26.4-78-971372a0a5c7](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-78-971372a0a5c7)를 공개했다. [main 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49329753135)에서 서버/GameTest, 실제 Fabric 클라이언트 및 Windows WPF 배포, 공개 다운로드와 기존 EXE 업데이트를 확인했다. JAR SHA-256은 `98a3b2273bb6a327c2e03d782992a9a805841bfc2d2fd067c7ff0776bc8f8cec`이다.
+- 다음 실제 알파는 호스트·게스트 모두 같은 빌드로 접속한 후 N 상점 구매, 기존 경기의 복수 수량, 개인/팀 잔액 및 다른 GUI 배율을 확인한다.
 
 ## 2026-12-14 · Alpha 17 멀티 대기방과 단일 수집
 
