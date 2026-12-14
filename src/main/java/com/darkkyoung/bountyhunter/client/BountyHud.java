@@ -59,7 +59,7 @@ final class BountyHud {
             }
             if (top == before) break;
         }
-        int limit = height - HudPlacement.BOTTOM - board.height();
+        int limit = height - HudPreferences.get().bottomMargin() - board.height();
         return board.atY(Math.min(top, Math.max(board.y(), limit)));
     }
 
@@ -148,7 +148,7 @@ final class BountyHud {
 
     static Box bookBox(Minecraft mc, HudPlacement placement, int width, int height, boolean preview) {
         if (!HudPlacement.DEFAULT_BOOK.equals(placement))
-            return placement.box(width, height + HudPlacement.BOTTOM - 1, HudPlacement.SHORTCUT_WIDTH, HudPlacement.BOOK_SIZE);
+            return placement.box(width, placement.fullScreen() ? height : height + HudPlacement.BOTTOM - 1, HudPlacement.SHORTCUT_WIDTH, HudPlacement.BOOK_SIZE);
         int x = width / 2 + 93;
         if (mc.player != null && mc.player.getMainArm() == HumanoidArm.LEFT) {
             if (!mc.player.getOffhandItem().isEmpty()) x += 29;

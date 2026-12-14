@@ -1,6 +1,9 @@
 package com.darkkyoung.bountyhunter.client;
 
-record HudPlacement(double horizontal, double vertical, double scale) {
+record HudPlacement(double horizontal, double vertical, double scale, boolean fullScreen) {
+    HudPlacement(double horizontal, double vertical, double scale) { this(horizontal, vertical, scale, false); }
+    int bottomMargin() { return fullScreen ? 1 : BOTTOM; }
+    HudPlacement full() { return new HudPlacement(horizontal, vertical, scale, true); }
     static final int WIDTH = 234;
     static final int HEIGHT = 46;
     static final int TIMER_WIDTH = 86, TIMER_HEIGHT = 14, BOOK_SIZE = 20, SHORTCUT_WIDTH = 64;
@@ -32,10 +35,10 @@ record HudPlacement(double horizontal, double vertical, double scale) {
 
     Box box(int width, int height, int baseW, int baseH) {
         float size = (float) Math.min(scale, Math.min(Math.max(1, width - 2 * EDGE) / (double) baseW,
-                Math.max(1, height - EDGE - BOTTOM) / (double) baseH));
+                Math.max(1, height - EDGE - bottomMargin()) / (double) baseH));
         int w = (int) Math.ceil(baseW * (double) size - 1e-4), h = (int) Math.ceil(baseH * (double) size - 1e-4);
         return new Box(EDGE + (int) Math.round(horizontal * Math.max(0, width - 2 * EDGE - w)),
-                       EDGE + (int) Math.round(vertical * Math.max(0, height - EDGE - BOTTOM - h)),
+                       EDGE + (int) Math.round(vertical * Math.max(0, height - EDGE - bottomMargin() - h)),
                        w, h, size);
     }
 
@@ -46,7 +49,7 @@ record HudPlacement(double horizontal, double vertical, double scale) {
     HudPlacement at(double x, double y, int width, int height, int baseW, int baseH) {
         var size = box(width, height, baseW, baseH);
         return new HudPlacement((x - EDGE) / Math.max(1, width - 2 * EDGE - size.width()),
-                (y - EDGE) / Math.max(1, height - EDGE - BOTTOM - size.height()), scale);
+                (y - EDGE) / Math.max(1, height - EDGE - bottomMargin() - size.height()), scale, fullScreen);
     }
 
     HudPlacement snappedAt(double x, double y, int width, int height) {
@@ -56,7 +59,7 @@ record HudPlacement(double horizontal, double vertical, double scale) {
     HudPlacement snappedAt(double x, double y, int width, int height, int baseW, int baseH) {
         var b = box(width, height, baseW, baseH);
         double horizontalTravel = Math.max(0, width - 2 * EDGE - b.width());
-        double verticalTravel = Math.max(0, height - EDGE - BOTTOM - b.height());
+        double verticalTravel = Math.max(0, height - EDGE - bottomMargin() - b.height());
         double nx = snap(x - EDGE, horizontalTravel), ny = snap(y - EDGE, verticalTravel);
         return at(nx + EDGE, ny + EDGE, width, height, baseW, baseH);
     }
@@ -75,7 +78,7 @@ record HudPlacement(double horizontal, double vertical, double scale) {
 
     HudPlacement resized(double size, int width, int height, int baseW, int baseH) {
         var before = box(width, height, baseW, baseH);
-        return new HudPlacement(horizontal, vertical, size).at(before.x(), before.y(), width, height, baseW, baseH);
+        return new HudPlacement(horizontal, vertical, size, fullScreen).at(before.x(), before.y(), width, height, baseW, baseH);
     }
 
     private static double bound(double v, double min, double max, double fallback) {
