@@ -60,7 +60,7 @@ public final class LobbyScreen extends Screen {
                 int[] mins={0,15,30,60,90,120};int bw=(w-24)/6;
                 for(int i=0;i<mins.length;i++){int m=mins[i];button(m==0?"무제한":m+"분",12+i*bw,68,bw-2,data.minutes()==m,()->send("config time "+m));}
                 time=new EditBox(font,left+100,top+89,44,16,Component.literal("커스텀 분"));time.setMaxLength(4);time.setValue(Integer.toString(Math.max(1,data.minutes())));
-                time.setFilter(v->v.matches("[0-9]{0,4}"));addRenderableWidget(time);
+                addRenderableWidget(time);
                 button("−",76,89,21,false,()->send("config timeadjust -1"));
                 button("+",147,89,21,false,()->send("config timeadjust 1"));
                 button("적용",171,89,45,false,()->{try{int n=Integer.parseInt(time.getValue());if(n>=1&&n<=1440)send("config time "+n);}catch(NumberFormatException ignored){}});
