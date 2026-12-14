@@ -15,7 +15,7 @@ import net.minecraft.world.item.Items;
 
 final class BountyShopScreen extends Screen {
     private static final Identifier SHOP = Identifier.fromNamespaceAndPath("bountyhunter", "frontier_shop");
-    private static final int WIDTH = 306, HEIGHT = 259, GOLD = 0xFFFFD478;
+    private static final int WIDTH = 306, HEIGHT = 230, GOLD = 0xFFFFD478;
     private record Offer(int id, String name, int price, String detail, ItemStack icon) {}
     private final Offer[] offers = {
         new Offer(PurchaseRequest.TRACK, "나침반", SessionBoards.TRACK_PRICE, "선택 목표 방향을 10초간 표시", new ItemStack(Items.COMPASS)),
@@ -44,14 +44,14 @@ final class BountyShopScreen extends Screen {
             var view = board.slots().get(i);
             var icon = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(view.itemId())));
             String name = view.koreanName().isBlank() ? icon.getHoverName().getString() : view.koreanName();
-            slots[i] = addRenderableWidget(new FrontierButton(font, name, left + 16 + 92 * i, top + 91, 90, 23,
+            slots[i] = addRenderableWidget(new FrontierButton(font, name, left + 16 + 92 * i, top + 80, 90, 23,
                     false, () -> { selected = index; confirm = -1; update(); }));
             slots[i].icon = icon;
             slots[i].setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(name + " ×" + view.quantity())));
         }
         for (int i=0;i<offers.length;i++) {
             final int index=i;
-            buy[i] = addRenderableWidget(new FrontierButton(font, "", left + 226, top + 120 + i * 29, 62, 19,
+            buy[i] = addRenderableWidget(new FrontierButton(font, "", left + 226, top + 106 + i * 25, 62, 19,
                     true, () -> purchase(index)));
         }
         update();
@@ -92,15 +92,15 @@ final class BountyShopScreen extends Screen {
     @Override public void extractBackground(GuiGraphicsExtractor g) { g.fill(0, 0, width, height, 0xAB100905); }
     @Override public void extractRenderState(GuiGraphicsExtractor g) {
         g.blitSprite(GuiPipeline.TEXTURED, SHOP, left, top, WIDTH, HEIGHT);
-        g.text(font, Component.literal("현상금 상점").withStyle(net.minecraft.ChatFormatting.BOLD), left + 18, top + 77, GOLD, true);
-        g.text(font, "바운티 선택", left + 86, top + 77, 0xFFBBCEC2, false);
+        g.text(font, Component.literal("현상금 상점").withStyle(net.minecraft.ChatFormatting.BOLD), left + 18, top + 66, GOLD, true);
+        g.text(font, "바운티 선택", left + 86, top + 66, 0xFFBBCEC2, false);
         String wallet = BountyHud.fit(font, BountyClient.balanceLabel(), 130);
-        g.text(font, wallet, left + WIDTH - 18 - font.width(wallet), top + 77, GOLD, true);
+        g.text(font, wallet, left + WIDTH - 18 - font.width(wallet), top + 66, GOLD, true);
         for (int i = 0; i < offers.length; i++) {
             var offer = offers[i];
-            int x = left + 17, y = top + 117 + i * 29;
-            g.fill(x, y, left + WIDTH - 17, y + 26, confirm == i ? 0xAA72521F : 0x8B163D39);
-            g.fill(x, y, x + 2, y + 26, confirm == i ? GOLD : 0xFF92642C);
+            int x = left + 17, y = top + 103 + i * 25;
+            g.fill(x, y, left + WIDTH - 17, y + 24, confirm == i ? 0xAA72521F : 0x8B163D39);
+            g.fill(x, y, x + 2, y + 24, confirm == i ? GOLD : 0xFF92642C);
             if (offer.icon().isEmpty()) refreshIcon(g, x + 6, y + 5);
             else g.item(offer.icon(), x + 6, y + 5);
             g.text(font, Component.literal(offer.name()).withStyle(net.minecraft.ChatFormatting.BOLD), x + 27, y + 3, GOLD, false);
@@ -112,7 +112,7 @@ final class BountyShopScreen extends Screen {
                 : confirm == 2 ? "안전한 곳이 없으면 골드를 차감하지 않습니다"
                 : confirm == 3 ? "25% 꽝(흙) · 공간이 없으면 앞으로 투척"
                 : "나침반 · 로드된 반경 1,000블록 내 탐색 / 없으면 꽝";
-        g.text(font, hint, left + (WIDTH - font.width(hint)) / 2, top + 235, 0xFFEFD19B, false);
+        g.text(font, hint, left + (WIDTH - font.width(hint)) / 2, top + 210, 0xFFEFD19B, false);
         super.extractRenderState(g);
     }
 

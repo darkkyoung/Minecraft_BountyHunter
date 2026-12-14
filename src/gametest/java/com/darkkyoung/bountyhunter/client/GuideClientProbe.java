@@ -193,6 +193,11 @@ public final class GuideClientProbe {
         context.waitForScreen(BountyShopScreen.class);
     }
 
+    public static void waitForLucky(ClientGameTestContext context) {
+        context.waitForScreen(LuckyRouletteScreen.class);
+        context.waitFor(client->client.gui.screen() instanceof LuckyRouletteScreen screen && screen.resultReady(),300);
+    }
+
     public static void verifyRefresh(ClientGameTestContext context, String oldId) {
         context.runOnClient(client -> {
             var animation = BountyClient.submission(1);

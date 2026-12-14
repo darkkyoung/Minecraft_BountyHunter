@@ -32,6 +32,7 @@ final class LuckyRouletteScreen extends Screen {
         double t=Math.clamp((System.nanoTime()-start)/(LuckyDraw.SPIN_TICKS*50_000_000.0),0,1);
         return LuckyDraw.WIN_INDEX*(1-Math.pow(1-t,3));
     }
+    boolean resultReady(){return complete();}
     private boolean complete(){return dropped!=null && position()>=LuckyDraw.WIN_INDEX;}
     void delivered(BountyPackets.LuckyDone packet) { if(roll.match().equals(packet.match())) dropped=packet.dropped(); }
     @Override public void tick() {

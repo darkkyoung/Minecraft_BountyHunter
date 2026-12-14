@@ -452,6 +452,15 @@ public final class ClientBootGameTest implements FabricClientGameTest {
             });
             context.waitFor(client -> BountyClient.teamRankings().teams().stream()
                     .anyMatch(t -> t.id() == 0 && t.rank() == 3 && t.score().intValue() == earned - 550), 100);
+            GuideClientProbe.openShopDirect(context);
+            context.clickScreenButton("10 G");
+            context.clickScreenButton("10 G 확인");
+            GuideClientProbe.waitForLucky(context);
+            context.waitFor(client -> BountyClient.wallet().gold().equals(Integer.toString(earned-560)),100);
+            capture(context,"bountyhunter-lucky-result");
+            context.clickScreenButton("상점으로");
+            context.getInput().pressKey(InputConstants.KEY_N);
+            context.waitFor(client -> client.gui.screen()==null,100);
             server.runCommand("bountyhunter end");
             context.waitFor(client -> BountyClient.snapshot() == null && BountyClient.teamRankings() == null, 100);
         }
