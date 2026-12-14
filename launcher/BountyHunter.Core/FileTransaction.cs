@@ -51,9 +51,14 @@ public sealed class FileTransaction(Installation installation)
     {
         var allowed = installation.ManagedFiles(manifest).Select(f => installation.Target(f, manifest)).ToHashSet(StringComparer.OrdinalIgnoreCase);
         allowed.Add(installation.StatePath);
+        if (installation.IsExisting) allowed.Add(ApiTarget(manifest));
         if (!installation.IsExisting) foreach (var p in installation.ProfilePaths()) allowed.Add(p);
         return allowed;
     }
+    private string ApiTarget(ReleaseManifest manifest) => installation.Target(manifest.Files.Single(f => f.Role == "fabricApi"), manifest);
+    private bool IsExistingApi(ReleaseManifest manifest, string target) =>
+        installation.IsExisting && target.Equals(ApiTarget(manifest), StringComparison.OrdinalIgnoreCase);
+
     private Journal ReadJournal()
     {
         var j = JsonSerializer.Deserialize<Journal>(File.ReadAllText(JournalPath), ReleaseManifest.Json) ?? throw new IOException("복구 기록을 읽지 못했습니다.");
@@ -69,6 +74,8 @@ public sealed class FileTransaction(Installation installation)
             if (!allowed.Contains(target) || !seen.Add(target) || !Regex.IsMatch(e.BackupName, "^[0-9]+\\.bak$") ||
                 !Regex.IsMatch(e.NewHash, "^[0-9a-f]{64}$") || (e.OldHash is not null && !Regex.IsMatch(e.OldHash, "^[0-9a-f]{64}$")))
                 throw new IOException("안전하지 않은 복구 경로/해시입니다.");
+            if (IsExistingApi(j.Manifest, target) && (e.OldHash is not null || !e.NewHash.Equals(j.Manifest.Files.Single(f => f.Role == "fabricApi").Sha256, StringComparison.OrdinalIgnoreCase)))
+                throw new IOException("기존 Fabric API의 복구는 새 파일 추가만 허용합니다.");
         }
         return j;
     }
@@ -113,6 +120,12 @@ public sealed class FileTransaction(Installation installation)
             var change = changes[i];
             SafePaths.NoLinks(change.Target); SafePaths.NoLinks(change.Source);
             if (!allowed.Contains(change.Target) || !seen.Add(change.Target)) throw new IOException("허용되지 않은 교체 경로입니다.");
+            if (IsExistingApi(manifest, change.Target))
+            {
+                if (!change.RequireAbsent || change.ExpectedOldHash is not null || File.Exists(change.Target))
+                    throw new IOException("기존 Fabric API 파일은 교체하지 않습니다.");
+                Installation.ValidatePayload(change.Source, manifest.Files.Single(f => f.Role == "fabricApi"), manifest);
+            }
             string? oldHash = null;
             if (File.Exists(change.Target))
             {

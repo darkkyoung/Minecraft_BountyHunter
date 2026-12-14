@@ -25,7 +25,7 @@ public sealed class Installer(Downloads downloads, Action assertIdle)
         var old = installation.Installed();
         if (old is not null && old.BuildNumber > manifest.BuildNumber) throw new IOException("설치된 버전보다 오래된 배포입니다. 자동 다운그레이드는 하지 않습니다.");
         installation.CheckModConflicts();
-        CompatibilityReport? compatibility = installation.IsExisting ? ModCompatibility.Check(installation, manifest) : null;
+        CompatibilityReport? compatibility = installation.IsExisting ? ModCompatibility.Check(installation, manifest, allowMissingApi: true) : null;
         if (old?.Tag == manifest.Tag && installation.Healthy(manifest)) {
             progress?.Report(new("이미 최신 버전입니다.", 100));
             return; // Do not rewrite the journal, profile, backed-up files or installed state.
@@ -39,6 +39,24 @@ public sealed class Installer(Downloads downloads, Action assertIdle)
         try
         {
             var changes = new List<FileChange>();
+            string? stagedApi = null;
+            string? apiTarget = null;
+            string? apiHash = null;
+            bool apiApplied = false;
+            if (compatibility?.NeedsApi == true)
+            {
+                var api = manifest.Files.Single(f => f.Role == "fabricApi");
+                apiTarget = installation.Target(api, manifest);
+                stagedApi = SafePaths.Under(stage, "missing-api.tmp");
+                progress?.Report(new("필수 Fabric API 다운로드: " + api.Name, 5));
+                await downloads.Download(api, stagedApi, new InlineProgress<double>(fraction =>
+                    progress?.Report(new("Fabric API 다운로드 중", 5 + fraction * 20, fraction * 100))), ct);
+                Installation.ValidatePayload(stagedApi, api, manifest);
+                compatibility.AssertUnchanged(installation);
+                ModCompatibility.Check(installation, manifest, incomingApi: stagedApi);
+                apiHash = Downloads.Hash(stagedApi);
+                changes.Add(new(apiTarget, stagedApi, RequireAbsent: true));
+            }
             var files = installation.ManagedFiles(manifest).ToArray();
             for (var i = 0; i < files.Length; i++)
             {
@@ -49,14 +67,14 @@ public sealed class Installer(Downloads downloads, Action assertIdle)
                 progress?.Report(new("파일 확인: " + file.Name, 5 + 70.0 * index / files.Length));
                 if (File.Exists(target) && new FileInfo(target).Length == file.Size && Downloads.Hash(target).Equals(file.Sha256, StringComparison.OrdinalIgnoreCase))
                 { Installation.ValidatePayload(target, file, manifest);
-                    if (installation.IsExisting) ModCompatibility.Check(installation, manifest, target);
+                    if (installation.IsExisting) ModCompatibility.Check(installation, manifest, target, stagedApi);
                     continue; }
                 if (file.Role == "library" && File.Exists(target)) throw new IOException("공유 Fabric 라이브러리의 내용이 다릅니다. 다른 프로필 보호를 위해 덮어쓰지 않습니다: " + target);
                 var temp = SafePaths.Under(stage, $"payload-{i}.tmp");
                 await downloads.Download(file, temp, new InlineProgress<double>(fraction => progress?.Report(new("다운로드: " + file.Name, 5 + 70.0 * (index + fraction) / files.Length, fraction * 100))), ct);
                 progress?.Report(new("파일 무결성 및 호환성 검증 중: " + file.Name, 75));
                 Installation.ValidatePayload(temp, file, manifest);
-                if (installation.IsExisting) ModCompatibility.Check(installation, manifest, temp);
+                if (installation.IsExisting) ModCompatibility.Check(installation, manifest, temp, stagedApi);
                 changes.Add(new(target, temp,
                     ExpectedOldHash: installation.IsExisting ? originalModHash : null,
                     RequireAbsent: installation.IsExisting ? originalModHash is null : file.Role == "library" || old is null));
@@ -83,7 +101,13 @@ public sealed class Installer(Downloads downloads, Action assertIdle)
             }
             progress?.Report(new("검증 완료 · 파일 적용 중 (종료하지 마세요)", 90));
             compatibility?.AssertUnchanged(installation);
-            transaction.Apply(manifest, changes, () => { assertIdle(); compatibility?.AssertUnchanged(installation); });
+            transaction.Apply(manifest, changes, () => {
+                assertIdle();
+                compatibility?.AssertUnchanged(installation, apiApplied ? apiTarget : null, apiHash);
+            }, afterWrite: index => {
+                if (apiTarget is not null && changes[index].Target.Equals(apiTarget, StringComparison.OrdinalIgnoreCase))
+                    apiApplied = true;
+            });
             progress?.Report(new("설치 완료 · 공식 런처에서 ‘" + (installation.ExistingProfile?.Name ?? installation.ManagedProfileName) + "’을 선택해 주세요.", 100));
         }
         finally
