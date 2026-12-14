@@ -142,7 +142,7 @@ public partial class MainWindow : Window
             LatestText.Text = latest.ModVersion; LatestBuildText.Text = $"dev.{latest.BuildNumber} · {latest.Commit[..7]}"; NotesBox.Text = latest.Notes; UpdateNotes(latest.Notes);
             ReadLocal();
             installation.ValidateExistingMinecraft();
-            if (ExistingMode) FabricText.Text = ModCompatibility.Check(installation, latest).Summary;
+            if (ExistingMode) FabricText.Text = ModCompatibility.Check(installation, latest, allowMissingApi: true).Summary;
             launcher ??= WindowsEnvironment.FindLauncher();
             if (launcher is null) throw new IOException("공식 Minecraft Launcher를 찾지 못했습니다. 설치 안내를 확인하거나 ‘공식 런처 열기’에서 실행 파일을 선택하고 종료한 뒤 다시 조회해 주세요.");
             canInstall = true;

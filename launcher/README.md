@@ -7,7 +7,7 @@
 1. 공식 Minecraft Launcher에서 사용할 **Minecraft Java 26.3 또는 26.4**를 한 번 실행한 다음 게임과 공식 런처를 종료합니다.
 2. 처음 설치하거나 26.4로 넘어갈 때는 다중 버전 **BountyHunter-Setup.exe**를 받습니다. 기존 26.3 전용 EXE는 26.3에 계속 사용할 수 있습니다.
 3. 처음 설치라면 **처음 사용자 권장 → Minecraft 버전 → 설치** 순서로 진행합니다. 런처가 선택한 버전의 전용 Fabric 프로필을 구성하고 게임 폴더를 `instances/BountyHunter_26.3` 또는 `instances/BountyHunter_26.4`로 분리합니다.
-4. 이미 준비한 Fabric 환경이 있다면 **기존 Fabric에 설치 → 프로필 선택 → 설치**를 누릅니다. 해당 프로필이 실제로 쓰는 버전과 폴더를 확인한 뒤 Bounty Hunter JAR만 관리합니다. 서로 다른 지원 버전이 같은 폴더를 공유하면 설치를 보류합니다. 기존 Fabric Loader/API는 자동 변경하지 않습니다.
+4. 이미 준비한 Fabric 환경이 있다면 **기존 Fabric에 설치 → 프로필 선택 → 설치**를 누릅니다. 해당 프로필이 실제로 쓰는 버전과 폴더를 확인한 뒤 Bounty Hunter JAR을 관리합니다. Fabric API가 없으면 공식 배포의 검증된 API를 함께 설치합니다. 서로 다른 지원 버전이 같은 폴더를 공유하거나 API가 중복/비호환이면 설치를 보류합니다. 기존 Fabric Loader/API와 Iris·Sodium은 변경하지 않습니다.
 5. **공식 런처 열기 → 해당 프로필 → 테스트 월드**에서 `/bountyhunter version`으로 버전을 확인합니다. 이후 같은 EXE에서 같은 환경을 선택하고 **업데이트 조회 → 업데이트 설치**를 누릅니다.
 
 기존 Bed Defense, 이전 버전 Bounty Hunter와 그 월드·프로필은 자동으로 변경하거나 이관하지 않습니다. 중단된 설치는 같은 프로필에서 다시 조회하면 복구됩니다. 배포되지 않은 Minecraft 버전이나 스냅숏에는 설치하지 않습니다. 런처 EXE 자체의 자동 교체는 제공하지 않습니다.

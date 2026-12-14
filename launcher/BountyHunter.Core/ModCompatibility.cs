@@ -62,12 +62,14 @@ public static class FabricVersions
 }
 
 public sealed record ModInfo(string Id, string Version, JsonObject Metadata, string Source, bool Nested);
-public sealed record CompatibilityReport(string Summary, IReadOnlyDictionary<string, string> OtherHashes)
+public sealed record CompatibilityReport(string Summary, IReadOnlyDictionary<string, string> OtherHashes, bool NeedsApi = false)
 {
-    public void AssertUnchanged(Installation installation)
+    public void AssertUnchanged(Installation installation, string? addedApi = null, string? addedHash = null)
     {
         ExistingProfiles.Unchanged(installation.Root, installation.ExistingProfile!);
         var now = ModCompatibility.OtherHashes(installation);
+        if (addedApi is not null && (!now.Remove(addedApi, out var actual) || actual != addedHash))
+            throw new IOException("추가한 Fabric API가 설치 중 변경되었습니다.");
         if (now.Count != OtherHashes.Count || OtherHashes.Any(p => !now.TryGetValue(p.Key, out var hash) || hash != p.Value))
             throw new IOException("검사 후 다른 모드/의존성 설정이 변경되었습니다. 다시 조회해 주세요.");
     }
@@ -120,7 +122,7 @@ public static class ModCompatibility
         if (File.Exists(overrides)) throw new IOException("Fabric 의존성 강제 재정의 파일이 있어 자동 설치를 보류합니다: " + overrides);
         return result;
     }
-    public static CompatibilityReport Check(Installation installation, ReleaseManifest manifest, string? incoming = null)
+    public static CompatibilityReport Check(Installation installation, ReleaseManifest manifest, string? incoming = null, string? incomingApi = null, bool allowMissingApi = false)
     {
         var profile = installation.ExistingProfile ?? throw new IOException("기존 프로필을 선택해 주세요.");
         ExistingProfiles.Unchanged(installation.Root, profile);
@@ -136,8 +138,21 @@ public static class ModCompatibility
             if (mods.Any(m => m.Id == "bountyhunter")) throw new IOException("Bounty Hunter 중복/중첩 설치를 발견했습니다: " + path);
             all.AddRange(mods.Where(m => m.Metadata["environment"]?.GetValue<string>() != "server"));
         }
-        if (all.Count(m => m.Id == "fabric-api" && !m.Nested) != 1)
-            throw new IOException("호환되는 Fabric API JAR이 하나 필요합니다. 누락/중복을 확인해 주세요. 기존 모드는 자동 변경하지 않습니다.");
+        var apiCount = all.Count(m => m.Id == "fabric-api" && !m.Nested);
+        if (apiCount > 1) throw new IOException("Fabric API JAR이 중복되어 있습니다. 기존 파일은 변경하지 않습니다.");
+        if (apiCount == 0)
+        {
+            var target = installation.Target(manifest.Files.Single(f => f.Role == "fabricApi"), manifest);
+            if (File.Exists(target)) throw new IOException("Fabric API 설치 위치에 다른 파일이 있습니다. 덮어쓰지 않습니다.");
+            if (incomingApi is null)
+            {
+                if (!allowMissingApi) throw new IOException("Fabric API가 누락되었습니다.");
+                return new($"Loader {profile.LoaderVersion} · Fabric API {manifest.FabricApiVersion} 자동 설치 예정 · 적용 전 전체 호환성 검증", OtherHashes(installation), true);
+            }
+            Installation.ValidatePayload(incomingApi, manifest.Files.Single(f => f.Role == "fabricApi"), manifest);
+            all.AddRange(Read(incomingApi).Where(m => m.Metadata["environment"]?.GetValue<string>() != "server"));
+        }
+        else if (incomingApi is not null) throw new IOException("설치 준비 중 다른 Fabric API가 추가되었습니다. 다시 조회해 주세요.");
         var api = all.Single(m => m.Id == "fabric-api" && !m.Nested);
         if (api.Metadata["depends"]?["minecraft"] is null) throw new IOException("Fabric API의 Minecraft 호환 정보를 확인할 수 없습니다.");
         var incomingMod = incoming is null ? new ModInfo("bountyhunter", manifest.ModVersion,
@@ -191,6 +206,6 @@ public static class ModCompatibility
                     if (versions.TryGetValue(conflict.Key, out var found) && FabricVersions.Matches(found, conflict.Value))
                         throw new IOException($"호환성 경고: {mod.Id}와 {conflict.Key} {found}의 {kind} 선언을 발견했습니다. 설치를 보류합니다.");
         }
-        return new($"Loader {profile.LoaderVersion} · API {api.Version} 재사용 · 모드 선언 검사 통과 (게임 실행 검증 별도)", OtherHashes(installation));
+        return new($"Loader {profile.LoaderVersion} · API {api.Version} {(incomingApi is null ? "재사용" : "추가 설치")} · 모드 선언 검사 통과 (게임 실행 검증 별도)", OtherHashes(installation));
     }
 }
