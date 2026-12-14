@@ -1,9 +1,12 @@
 # 프로젝트 인수인계
 
-## 2026-12-15 · Alpha 19 UI 편집 리모컨 (검증 후보)
+## 2026-12-15 · Alpha 19 UI 편집 리모컨 (공개 dev 80)
+
+- [PR #21](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/21) · [PR CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49334446557) · [공개 배포](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-80-e94fdd447cfb) · [main CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49335229493). 배포 SHA `e94fdd447cfb3229b2198db9b7a2f4fedc891cbd`, 공개 2026-12-15 01:33 KST. 서버/JAR·실제 Fabric 클라이언트·Windows·공개 다운로드 및 기존 EXE 업데이트 모두 성공. 실제 사용자 PC의 GUI 배율/다인 환경은 별도 확인.
+
 
 - 상점 최대 높이 270 GUI px, 작은 화면은 상품 간격과 배너 높이를 줄이고 전용 불투명 본문을 그려 제목/목록/안내를 분리한다. 가챠 가격·확률 및 나머지 상품 규칙 유지.
-- U 편집: 이동·접기 가능한 서부극 리모컨, 기존 정렬/스냅/크기/취소/저장/기본값 유지. 수정한 HUD는 전체 화면 아래 1px까지 배치 가능. 이전 위치와 기본값은 기존 65px 예약 의미를 유지하며 편집 시 전체 화면 좌표로 변환한다. 리모컨 위치는 개인 설정 저장. CI 후보이며 배포는 검증 이후.
+- U 편집: 이동·접기 가능한 서부극 리모컨, 기존 정렬/스냅/크기/취소/저장/기본값 유지. 수정한 HUD는 전체 화면 아래 1px까지 배치 가능. 이전 위치와 기본값은 기존 65px 예약 의미를 유지하며 편집 시 전체 화면 좌표로 변환한다. 리모컨 위치는 개인 설정 저장. 공개 및 검증 완료.
 
 
 ## 2026-12-15 · Alpha 18 행운 상자 공개

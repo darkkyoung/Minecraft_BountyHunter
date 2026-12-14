@@ -1,8 +1,13 @@
 # Bounty Hunter
 
+**Minecraft 26.4 Alpha 19 최신 개발판** · [dev 80](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-80-e94fdd447cfb) · [Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-80-e94fdd447cfb/BountyHunter-Setup.exe) · [검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49335229493)
+
+상점 네 상품과 안내 문구의 레이아웃을 수정하고 U 편집을 이동·접기 가능한 리모컨으로 개편했습니다. HUD를 화면 하단까지 이동할 수 있습니다. 기존 26.4 EXE에서 업데이트 조회 후 설치하세요. 서버와 참가자는 동일 빌드를 사용하세요.
+
+
 마인크래프트 바닐라 야생 기반 멀티플레이어 현상금 수집 경쟁 모드.
 
-**Minecraft 26.4 Alpha 18 최신 개발판** · [dev-mc26.4-78-971372a0a5c7](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-78-971372a0a5c7) · [Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-78-971372a0a5c7/BountyHunter-Setup.exe) · [배포 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49329753135)
+**Minecraft 26.4 Alpha 18 이전 개발판** · [dev-mc26.4-78-971372a0a5c7](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-78-971372a0a5c7) · [Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-78-971372a0a5c7/BountyHunter-Setup.exe) · [배포 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49329753135)
 
 N 상점 네 번째 상품인 무지개 물음표의 행운 상자에서 10 G로 랜덤 아이템 1개를 획득합니다. B 도감의 배너를 얇게 바꾸고, 수배지의 단일 목표 ×1은 표시하지 않습니다.
 
