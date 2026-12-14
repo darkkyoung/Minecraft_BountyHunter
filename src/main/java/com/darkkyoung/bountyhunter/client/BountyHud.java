@@ -274,14 +274,14 @@ final class BountyHud {
         var tier = TierPalette.of(view.tier());
         g.blitSprite(GuiPipeline.TEXTURED, POSTER, x, y, 75, 27);
         if (success) g.fill(x + 1, y + 1, x + 74, y + 26, 0xE744915E);
-        g.fill(x + 2, y + 3, x + 23, y + 24, success ? 0xFF225E43 : tier.ink());
-        g.fill(x + 4, y + 5, x + 21, y + 22, success ? GREEN : tier.light());
+        g.fill(x + 2, y + 3, x + 24, y + 25, success ? 0xFF225E43 : tier.ink());
+        g.fill(x + 4, y + 5, x + 22, y + 23, success ? GREEN : tier.light());
         for (int dy = 0; dy < 17; dy += 4)
             for (int dx = (dy / 4 % 2) * 3; dx < 16; dx += 6)
                 g.fill(x + 4 + dx, y + 5 + dy, x + 6 + dx, y + 6 + dy, 0x353F2A19);
         var item = BuiltInRegistries.ITEM.getValue(Identifier.parse(view.itemId()));
         var icon = item == null ? ItemStack.EMPTY : new ItemStack(item);
-        if (!icon.isEmpty()) drawCenteredItem(g, icon, x + 2, y + 3, 21);
+        if (!icon.isEmpty()) drawCenteredItem(g, icon, x + 2, y + 3, 22);
         String name = view.koreanName().isEmpty() && !icon.isEmpty() ? icon.getHoverName().getString() : view.koreanName();
         g.text(mc.font, fit(mc.font, name, 47), x + 25, y + 7, success ? WHITE : INK, false);
         String requirement = success ? "✓ 완료" : "×" + view.quantity();

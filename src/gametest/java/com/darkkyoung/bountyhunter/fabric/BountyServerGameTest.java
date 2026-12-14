@@ -37,6 +37,19 @@ public final class BountyServerGameTest {
         helper.succeed();
     }
 
+    @GameTest public void clearStartingInventoryOnly(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        player.getInventory().setItem(0,new ItemStack(Items.DIRT,64));
+        player.setItemInHand(InteractionHand.OFF_HAND,new ItemStack(Items.SHIELD));
+        player.getEnderChestInventory().setItem(0,new ItemStack(Items.DIAMOND));
+        BountyServer.clearStartingInventory(player);
+        helper.assertTrue(player.getMainHandItem().isEmpty() && player.getOffhandItem().isEmpty(), "Starting inventory not cleared");
+        for(int i=0;i<player.getInventory().getContainerSize();i++)
+            helper.assertTrue(player.getInventory().getItem(i).isEmpty(),"Inventory slot not cleared");
+        helper.assertTrue(player.getEnderChestInventory().getItem(0).is(Items.DIAMOND),"Ender chest must remain intact");
+        helper.succeed();
+    }
+
     @GameTest public void blazeRodFourToTwo(GameTestHelper helper) {
         var player = helper.makeMockServerPlayerInLevel();
         player.setGameMode(GameType.SURVIVAL);

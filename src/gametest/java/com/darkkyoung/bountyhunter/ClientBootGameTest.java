@@ -348,8 +348,9 @@ public final class ClientBootGameTest implements FabricClientGameTest {
                     .setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item, assigned.quantity())));
             context.waitFor(client -> client.player.getMainHandItem().is(item)
                     && client.player.getMainHandItem().getCount() == assigned.quantity(), 100);
-            context.runOnClient(client -> ClientPlayNetworking.send(
-                    new BountyPackets.Submit(snapshot.matchId(), 0, assigned.generation(), false)));
+            check(item == Items.SPRUCE_BOAT, "Expected a real spruce boat target");
+            context.getInput().pressKey(options -> options.keyUse);
+            context.waitFor(client -> client.player.getMainHandItem().isEmpty(), 100);
             context.waitFor(client -> {
                 var board = BountyClient.teamRankings();
                 return board != null && board.teams().getFirst().id() == 0
@@ -375,7 +376,7 @@ public final class ClientBootGameTest implements FabricClientGameTest {
             check(context.computeOnClient(client -> BountyClient.wallet().gold().equals(Integer.toString(earned))),
                     "Choosing a product must not spend gold before confirmation");
             context.clickScreenButton("200 G");
-            context.clickScreenButton("확인 200 G");
+            context.clickScreenButton("200 G 확인");
             context.waitFor(client -> BountyClient.wallet().gold().equals(Integer.toString(earned - 200)), 100);
             GuideClientProbe.waitForCompass(context);
             context.runOnClient(client -> {
@@ -414,7 +415,7 @@ public final class ClientBootGameTest implements FabricClientGameTest {
             var origin = context.computeOnClient(client -> client.player.position());
             GuideClientProbe.openShopDirect(context);
             context.clickScreenButton("100 G");
-            context.clickScreenButton("확인 100 G");
+            context.clickScreenButton("100 G 확인");
             GuideClientProbe.waitForReceipt(context, "이동 완료");
             context.waitFor(client -> BountyClient.wallet().gold().equals(Integer.toString(earned - 550))
                     && client.player.position().distanceTo(origin) > 14
@@ -439,6 +440,18 @@ public final class ClientBootGameTest implements FabricClientGameTest {
             context.waitForScreen(ChatScreen.class);
             context.runOnClient(client -> MenuClick.perform(action(chat, "/bountyhunter setup"), client));
             context.waitFor(client -> action(chat, "/bountyhunter config timeedit 0") != null, 120);
+            context.runOnClient(client -> MenuClick.perform(action(chat, "/bountyhunter nickname open"), client));
+            context.waitForScreen(com.darkkyoung.bountyhunter.client.NicknameScreen.class);
+            context.runOnClient(client -> {
+                var field = client.gui.screen().children().stream()
+                        .filter(w -> w instanceof net.minecraft.client.gui.components.EditBox).findFirst().orElseThrow();
+                ((net.minecraft.client.gui.components.EditBox)field).setValue("현상금사냥꾼");
+            });
+            capture(context, "bountyhunter-nickname-dialog");
+            context.clickScreenButton("저장");
+            context.waitFor(client -> chat.stream().anyMatch(line -> line.getString().contains("내 닉네임: 현상금사냥꾼")),100);
+            context.runOnClient(client -> MenuClick.perform(action(chat, "/bountyhunter config resetinventory on"), client));
+            context.waitFor(client -> chat.stream().anyMatch(line -> line.getString().contains("주의: 시작 시 모든 참가자의 인벤토리")),100);
             context.runOnClient(client -> MenuClick.perform(action(chat, "/bountyhunter config timeedit 0"), client));
             context.waitFor(client -> action(chat, "/bountyhunter config timeadjust 5") != null, 100);
             context.runOnClient(client -> {
@@ -463,6 +476,7 @@ public final class ClientBootGameTest implements FabricClientGameTest {
             });
             context.waitFor(client -> client.gui.screen() == null && client.gameMode.getPlayerMode() == GameType.ADVENTURE, 60);
             context.waitFor(client -> BountyClient.snapshot() != null && client.gameMode.getPlayerMode() == GameType.SURVIVAL, 160);
+            context.waitFor(client -> BountyClient.rankings().rows().stream().anyMatch(row -> row.name().equals("현상금사냥꾼")), 100);
             context.runOnClient(client -> client.player.connection.sendCommand("bountyhunter"));
             context.waitFor(client -> action(chat, "/bountyhunter matchui end") != null, 120);
             context.runOnClient(client -> MenuClick.perform(action(chat, "/bountyhunter matchui end"), client));
