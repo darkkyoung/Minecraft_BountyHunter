@@ -2,7 +2,7 @@
 
 마인크래프트 바닐라 야생 기반 멀티플레이어 현상금 수집 경쟁 모드.
 
-**26.4 Alpha 15 검증 후보.** B는 도감, N은 상점입니다. 전체 도감은 현재 바운티를 우선하고 나머지는 바닐라 크리에이티브 순서입니다. 개인전 순위와 우승은 보유 골드, 팀전은 공용 잔액 기준입니다. 엔더의 눈은 최대 2,000블록 내 안전 이동 성공 시에만 100 G 차감합니다. 아래 Alpha 14 링크는 이전 공개판입니다.
+**26.4 Alpha 15 공개판.** [dev 59](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-59-ecdf4936b791). 기존 Fabric API 누락 자동 설치와 B/N HUD는 PR #17 검증 후보입니다. B는 도감, N은 상점입니다. 전체 도감은 현재 바운티를 우선하고 나머지는 바닐라 크리에이티브 순서입니다. 개인전 순위와 우승은 보유 골드, 팀전은 공용 잔액 기준입니다. 엔더의 눈은 최대 2,000블록 내 안전 이동 성공 시에만 100 G 차감합니다. 아래 Alpha 14 링크는 이전 공개판입니다.
 
 [개발 Release / BountyHunter-Setup.exe](https://github.com/darkkyoung/Minecraft_BountyHunter/releases) · [Windows 설치 및 업데이트 안내](launcher/README.md) · [자동 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/workflows/launcher.yml)
 
