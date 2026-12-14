@@ -3,13 +3,15 @@
 ## 2026-12-14 — B/N 단축키 HUD 및 기존 Fabric 설치 개선
 
 - 핫바 옆에 기존 도감(B)과 서부극 상점(N) 아이콘을 동일한 슬롯 크기로 표시한다. UI 편집에서는 도감·상점 묶음의 위치/크기를 조절한다. 실제 키 설정을 표시하고, 경기 지갑이 없으면 상점 그림을 흐리게 표시한다. 실제 클라이언트 캡처 검사를 추가했다.
-- 기존 Fabric API 자동 설치 PR의 이전 SHA `55d4817`는 [서버/클라이언트/Windows CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49204890923) 통과. B/N HUD를 추가한 최종 SHA는 별도 CI 검증 대상이다. 새 EXE 배포 전까지 기존 EXE의 API 누락 동작은 바뀌지 않는다.
+- [PR #17](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/17) · [PR 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49205692670) · [배포 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49206334473) · [26.4 dev 63 / Alpha 15](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-63-af42321e98ef) · 소스 `af42321e98efb3d37caa019f974a9268c1d8c23b`.
+- 전용 서버 GameTest, 실제 Fabric 클라이언트의 B/N HUD, Windows 설치·복구 140개 단언과 WPF 실행, 공개 EXE의 SHA-256 및 기존 공개 EXE의 업데이트를 자동 검증했다.
+- EXE SHA-256 `d6b9af888049596ece5e380ee55aebdc7083b09b0372ffbf1f3fbf5c5c1500a2` · JAR SHA-256 `339e996ddabcf986e8a186aaca3bead5423711f2fe10b2a2e3f8f8b2af8265e6`.
 - 실제 Iris/Sodium 사용자 환경과 독립 개발 클라이언트 2개 동시 접속은 별도 사용자 QA 대상이다.
 
 
-## 2026-12-14 — 기존 Fabric API 누락 복구 후보
+## 2026-12-14 — 기존 Fabric API 누락 복구
 
-- 기존 Fabric 선택 시 API 누락만으로 설치를 막지 않는다. 공식 manifest의 버전/해시가 일치하는 Fabric API를 신규 파일로 추가하고 전체 모드 의존성을 검증한다. 기존 API, Iris/Sodium, Loader, 월드와 프로필은 변경하지 않는다. 중복 및 비호환은 차단한다. 설치 실패 시 신규 파일까지 복구한다. 새 EXE가 필요하며 PR CI 및 실제 Windows 배포 검증 전에는 공개하지 않는다.
+- 기존 Fabric 선택 시 API 누락만으로 설치를 막지 않는다. 공식 manifest의 버전/해시가 일치하는 Fabric API를 신규 파일로 추가하고 전체 모드 의존성을 검증한다. 기존 API, Iris/Sodium, Loader, 월드와 프로필은 변경하지 않는다. 중복 및 비호환은 차단한다. 설치 실패 시 신규 파일까지 복구한다. 누락 자동 설치에는 dev 63의 새 EXE가 필요하다.
 
 
 ## 2026-12-14 — Alpha 15 검증 후보

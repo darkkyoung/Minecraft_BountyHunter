@@ -1,5 +1,7 @@
 # Bounty Hunter Windows 런처
 
+**[최신 BountyHunter-Setup.exe 다운로드](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-63-af42321e98ef/BountyHunter-Setup.exe)** · [26.4 dev 63](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-63-af42321e98ef). 기존 Fabric 프로필에 API가 없을 때만 추가하는 기능에는 이 새 EXE가 필요합니다. 기존 Iris·Sodium을 쓰려면 **기존 Fabric에 설치**에서 해당 프로필을 선택하세요.
+
 26.4 Alpha 10용 설치 EXE는 새 현상금 추적 배너를 표시합니다. 전용 설치를 진행하면 공식 Minecraft Launcher의 Bounty Hunter 프로필에 장부 아이콘이 표시됩니다. 기존 전용 프로필의 기본 에메랄드 아이콘은 새 EXE로 업데이트하거나 **설치 확인 / 복구**를 눌러 교체하세요. 이미 사용자가 바꾼 다른 아이콘과 기존 Fabric 프로필은 유지합니다. 기존 EXE의 게임 모드 업데이트는 가능하지만 EXE의 이미지 자체는 업데이트되지 않습니다.
 
 [dev 45 Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-45-887694afb4fa/BountyHunter-Setup.exe) · [개발판](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-45-887694afb4fa) · [실제 WPF 화면](../docs/screens/bounty-trail-launcher-alpha10.webp)

@@ -2,13 +2,13 @@
 
 마인크래프트 바닐라 야생 기반 멀티플레이어 현상금 수집 경쟁 모드.
 
-**26.4 Alpha 15 공개판.** [dev 59](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-59-ecdf4936b791). 기존 Fabric API 누락 자동 설치와 B/N HUD는 PR #17 검증 후보입니다. B는 도감, N은 상점입니다. 전체 도감은 현재 바운티를 우선하고 나머지는 바닐라 크리에이티브 순서입니다. 개인전 순위와 우승은 보유 골드, 팀전은 공용 잔액 기준입니다. 엔더의 눈은 최대 2,000블록 내 안전 이동 성공 시에만 100 G 차감합니다. 아래 Alpha 14 링크는 이전 공개판입니다.
+**26.4 Alpha 15 최신 개발판.** [dev 63](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-63-af42321e98ef) · [새 Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-63-af42321e98ef/BountyHunter-Setup.exe) · [배포 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49206334473). 새 EXE는 기존 Fabric의 누락된 Fabric API만 추가하고 기존 Iris·Sodium과 프로필은 유지합니다. 핫바 옆에 B 도감과 N 상점이 나란히 표시됩니다. B는 도감, N은 상점입니다. 전체 도감은 현재 바운티를 우선하고 나머지는 바닐라 크리에이티브 순서입니다. 개인전 순위와 우승은 보유 골드, 팀전은 공용 잔액 기준입니다. 엔더의 눈은 최대 2,000블록 내 안전 이동 성공 시에만 100 G 차감합니다. 아래 Alpha 14 링크는 이전 공개판입니다.
 
 [개발 Release / BountyHunter-Setup.exe](https://github.com/darkkyoung/Minecraft_BountyHunter/releases) · [Windows 설치 및 업데이트 안내](launcher/README.md) · [자동 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/workflows/launcher.yml)
 
 **Minecraft 26.4** · [dev 57 / Alpha 14](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-57-a49c13707b1d) · [Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-57-a49c13707b1d/BountyHunter-Setup.exe) · [배포 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49140348669)
 
-기존 26.4 런처에서 업데이트를 조회하고 서버와 클라이언트를 함께 업데이트하세요.
+새 EXE를 받아 실행하세요. 기존 EXE에서도 모드 JAR은 업데이트할 수 있지만 Fabric API 누락 복구 기능은 새 EXE에만 들어 있습니다. 서버와 클라이언트를 함께 업데이트하세요.
 
 실제 Fabric 테스트 화면 · [도감](docs/screens/frontier-guide-alpha14.webp) · [상점](docs/screens/frontier-shop-alpha14.webp) · [나침반](docs/screens/frontier-compass-alpha14.webp) · [교체 결과](docs/screens/frontier-refresh-alpha14.webp)
 
