@@ -65,6 +65,11 @@ internal static partial class Program
         await new Installer(downloads, () => { }).Install(installation, manifest);
         Check(installation.Healthy(manifest), "actual existing-profile bundle install and repeat update");
         Check(Same(before), "actual API, profiles, version JSON and previous independent environment preserved byte-for-byte");
+        File.Delete(api); // Test fixture only: reproduce a fresh Fabric setup missing API.
+        var preserved = before.Where(p => p.Key != api).ToDictionary(p => p.Key, p => p.Value);
+        await new Installer(downloads, () => { }).Install(installation, manifest);
+        Check(installation.Healthy(manifest) && Same(preserved) && File.Exists(installation.Target(manifest.Files.Single(f => f.Role == "fabricApi"), manifest)),
+            "actual release Fabric API added without modifying other mods or profiles");
     }
     private static void PrepareUiFixture(string bundle, string root)
     {
@@ -174,8 +179,27 @@ internal static partial class Program
             await RejectAsync(() => new Installer(downloads2, () => { }).Install(i, newer), "incompatible API blocked and never replaced");
             Check(Installation.JarId(api) == "fabric-api" && Downloads.Hash(i.BountyHunterTarget) == oldHash, "API conflict left old install intact");
             File.Delete(api);
-            await RejectAsync(() => new Installer(downloads2, () => { }).Install(i, newer), "missing API blocked without auto-install");
-            Check(!File.Exists(api), "missing API remains untouched"); File.WriteAllBytes(api, compatibleApi);
+            var managedApi = i.Target(newer.Files.Single(f => f.Role == "fabricApi"), newer);
+            Check(ModCompatibility.Check(i, newer, allowMissingApi: true).NeedsApi && !i.Healthy(newer), "missing API enables repair but is not healthy");
+            var untouched = Snapshot(before.Keys.Where(p => p != api));
+            using (var missingOffline = new Downloads(new FakeHttp([])))
+                await RejectAsync(() => new Installer(missingOffline, () => {}).Install(i, newer), "missing API offline leaves existing mods intact");
+            Check(!File.Exists(managedApi) && Same(untouched), "failed API download creates no file");
+            var apiSource = Path.Combine(root, "api-source.tmp");
+            File.WriteAllBytes(apiSource, newerData[newer.Files.Single(f => f.Role == "fabricApi").Url]);
+            Reject(() => new FileTransaction(i).Apply(newer, [new(managedApi, apiSource, RequireAbsent: true)],
+                afterWrite: _ => throw new IOException("injected")), "new API is removed on rollback");
+            Check(!File.Exists(managedApi), "rollback removes only newly created API");
+            var repairHandler = new FakeHttp(newerData);
+            using (var repairDownloads = new Downloads(repairHandler))
+            {
+                await new Installer(repairDownloads, () => {}).Install(i, newer);
+                Check(i.Healthy(newer) && repairHandler.Requests == 1 && Same(untouched), "missing API repaired while reusing existing Bounty Hunter and preserving mods");
+                await new Installer(repairDownloads, () => {}).Install(i, newer);
+                Check(repairHandler.Requests == 1, "installed API reused");
+            }
+            Reject(() => new FileTransaction(i).Apply(newer, [new(managedApi, apiSource, RequireAbsent: true)]), "never replace installed API");
+            File.Delete(managedApi); File.WriteAllBytes(api, compatibleApi);
             var duplicate = Path.Combine(custom, "mods", "duplicate-api.jar"); File.WriteAllBytes(duplicate, compatibleApi);
             await RejectAsync(() => new Installer(downloads2, () => { }).Install(i, newer), "duplicate API blocked"); File.Delete(duplicate);
             File.WriteAllBytes(duplicate, Mod("bountyhunter"));
