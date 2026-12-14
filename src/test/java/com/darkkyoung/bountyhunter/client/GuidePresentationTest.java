@@ -19,7 +19,9 @@ final class GuidePresentationTest {
         assertEquals(1391, rows.stream().filter(e -> e.status().equals("후보")).count());
         assertTrue(rows.stream().anyMatch(e -> e.id().equals("minecraft:frostbite_spawn_egg") && e.tier().equals("제외")));
         assertTrue(rows.stream().filter(e -> e.tier().equals("A")).allMatch(e -> e.quantity() == 1 && e.maximum() == 1));
-        assertEquals(9000, GuideCatalog.reward("A"));
+        assertArrayEquals(new int[]{10, 50, 200, 800, 3500, 15000},
+                java.util.stream.Stream.of("F","E","D","C","B","A").mapToInt(GuideCatalog::reward).toArray());
+        assertTrue(rows.stream().filter(e -> e.quantity()>0).allMatch(e->e.quantity()==1 && e.maximum()==1));
         assertEquals(0, GuideCatalog.reward("제외"));
         assertTrue(rows.stream().allMatch(e -> e.quantity() > 0 || e.tier().equals("제외")));
     }

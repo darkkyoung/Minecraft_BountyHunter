@@ -29,6 +29,10 @@ public final class BountyPackets {
         PayloadTypeRegistry.clientboundPlay().register(OpenGuide.TYPE, OpenGuide.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(PurchaseRequest.TYPE, PurchaseRequest.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(ApplyTiers.TYPE, ApplyTiers.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(OpenNickname.TYPE, OpenNickname.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(ApplyNickname.TYPE, ApplyNickname.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(Lobby.TYPE, Lobby.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(Economy.TYPE, Economy.CODEC);
     }
 
     public record Submit(UUID matchId, int slot, long generation, boolean offHand) implements CustomPacketPayload {
@@ -182,6 +186,56 @@ public final class BountyPackets {
                 (buf, p) -> { buf.writeUUID(p.match()); buf.writeUtf(p.dimension(), 128); buf.writeBlockPos(p.position()); },
                 buf -> new Tracking(buf.readUUID(), buf.readUtf(128), buf.readBlockPos()));
         @Override public Type<Tracking> type() { return TYPE; }
+    }
+
+    public record Economy(boolean single) implements CustomPacketPayload {
+        public static final Type<Economy> TYPE = new Type<>(Identifier.fromNamespaceAndPath("bountyhunter","economy_v1"));
+        public static final StreamCodec<RegistryFriendlyByteBuf,Economy> CODEC = StreamCodec.of(
+                (buf,p)->buf.writeBoolean(p.single()),buf->new Economy(buf.readBoolean()));
+        @Override public Type<Economy> type(){return TYPE;}
+    }
+    public record LobbyMember(UUID id,String name,int team,boolean host,boolean confirmed,boolean eligible) {}
+    public record Lobby(int page, boolean admin, String nickname, int minutes, int teams, boolean resetTime,
+                        boolean resetInventory, boolean ready, int revision, int countdown, List<LobbyMember> members) implements CustomPacketPayload {
+        public Lobby { members=List.copyOf(members); }
+        public static final int ROOM = 4, UPDATE = 255;
+        public boolean canStart() {
+            return admin && ready && !members.isEmpty() && members.stream().allMatch(m -> m.confirmed() && m.eligible());
+        }
+        public static final Type<Lobby> TYPE = new Type<>(Identifier.fromNamespaceAndPath("bountyhunter","lobby_v2"));
+        public static final StreamCodec<RegistryFriendlyByteBuf,Lobby> CODEC = StreamCodec.of(
+                (buf,p)->{
+                    buf.writeByte(p.page());buf.writeBoolean(p.admin());buf.writeUtf(p.nickname(),16);
+                    buf.writeVarInt(p.minutes());buf.writeByte(p.teams());buf.writeBoolean(p.resetTime());
+                    buf.writeBoolean(p.resetInventory());buf.writeBoolean(p.ready());
+                    buf.writeVarInt(p.revision());buf.writeByte(p.countdown());buf.writeVarInt(p.members().size());
+                    for(var m:p.members()){buf.writeUUID(m.id());buf.writeUtf(m.name(),16);buf.writeByte(m.team());
+                        buf.writeBoolean(m.host());buf.writeBoolean(m.confirmed());buf.writeBoolean(m.eligible());}
+                },buf->{
+                    int page=buf.readUnsignedByte();boolean admin=buf.readBoolean();String name=buf.readUtf(16);
+                    int minutes=buf.readVarInt(),teams=buf.readUnsignedByte();boolean time=buf.readBoolean(),inventory=buf.readBoolean(),ready=buf.readBoolean();
+                    int revision=buf.readVarInt(), countdown=buf.readUnsignedByte();
+                    int n=buf.readVarInt();if(n<0||n>MatchState.MAX_PLAYERS)throw new IllegalArgumentException("Invalid lobby size");
+                    var members=new ArrayList<LobbyMember>(n);
+                    for(int i=0;i<n;i++)members.add(new LobbyMember(buf.readUUID(),buf.readUtf(16),buf.readByte(),buf.readBoolean(),buf.readBoolean(),buf.readBoolean()));
+                    return new Lobby(page,admin,name,minutes,teams,time,inventory,ready,revision,countdown,members);
+                });
+        @Override public Type<Lobby> type(){return TYPE;}
+    }
+
+    public record OpenNickname(UUID match, String name, String account) implements CustomPacketPayload {
+        public static final Type<OpenNickname> TYPE = new Type<>(Identifier.fromNamespaceAndPath("bountyhunter", "open_nickname_v1"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, OpenNickname> CODEC = StreamCodec.of(
+                (buf,p)->{buf.writeUUID(p.match());buf.writeUtf(p.name(),16);buf.writeUtf(p.account(),16);},
+                buf->new OpenNickname(buf.readUUID(),buf.readUtf(16),buf.readUtf(16)));
+        @Override public Type<OpenNickname> type(){return TYPE;}
+    }
+    public record ApplyNickname(UUID match, String name) implements CustomPacketPayload {
+        public static final Type<ApplyNickname> TYPE = new Type<>(Identifier.fromNamespaceAndPath("bountyhunter", "apply_nickname_v1"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, ApplyNickname> CODEC = StreamCodec.of(
+                (buf,p)->{buf.writeUUID(p.match());buf.writeUtf(p.name(),16);},
+                buf->new ApplyNickname(buf.readUUID(),buf.readUtf(16)));
+        @Override public Type<ApplyNickname> type(){return TYPE;}
     }
 
     public record OpenGuide(UUID match) implements CustomPacketPayload {

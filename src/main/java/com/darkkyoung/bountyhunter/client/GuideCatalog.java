@@ -14,6 +14,9 @@ final class GuideCatalog {
     static final List<String> FILTERS = List.of("전체", "F", "E", "D", "C", "B", "A", "제외");
     static final List<Entry> ENTRIES = full();
     private static List<Entry> current = ENTRIES;
+    private static boolean single = true;
+    private static java.util.Map<String,String> savedOverrides = java.util.Map.of();
+    static void setSingle(boolean value) { single = value; setOverrides(savedOverrides); }
     private static final java.util.Map<String, Entry> BASE = ENTRIES.stream()
             .collect(java.util.stream.Collectors.toUnmodifiableMap(Entry::id, e -> e));
     static List<Entry> entries() { return current; }
@@ -23,24 +26,28 @@ final class GuideCatalog {
                 .toLowerCase(java.util.Locale.ROOT).replaceAll("[\\s_\\-]+", "");
     }
     static void setOverrides(java.util.Map<String,String> overrides) {
-        if (overrides.isEmpty()) { current = ENTRIES; return; }
-        current = ENTRIES.stream().map(e -> {
+        savedOverrides = java.util.Map.copyOf(overrides);
+        var base = single ? ENTRIES : full(false);
+        if (overrides.isEmpty()) { current = base; return; }
+        current = base.stream().map(e -> {
             String tier = overrides.get(e.id());
             if (tier == null) return e;
             int cap = switch(tier) { case "A" -> 1; case "B" -> 4; case "C" -> 16; default -> 64; };
             return new Entry(e.id(), e.name(), tier, Math.min(e.quantity(), cap), Math.min(e.maximum(), cap), e.status(), e.condition(), e.newItem());
         }).sorted(java.util.Comparator.comparingInt((Entry e) -> FILTERS.indexOf(e.tier())).thenComparing(Entry::id)).toList();
     }
-    private static List<Entry> full() {
+    private static List<Entry> full() { return full(true); }
+    private static List<Entry> full(boolean single) {
         var old = new java.util.HashMap<String, Entry>();
         read().forEach(e -> old.put(e.id(), e));
         return FullReview.ROWS.stream().map(row -> {
             var before = old.get(row.id());
-            return new Entry(row.id(), before == null ? row.id() : before.name(), row.tier(), row.min(), row.max(), row.status(), row.condition(), before != null && before.newItem());
+            return new Entry(row.id(), before == null ? row.id() : before.name(), row.tier(), single && row.min()>0 ? 1 : row.min(), single && row.max()>0 ? 1 : row.max(), row.status(), row.condition(), before != null && before.newItem());
         }).sorted(java.util.Comparator.comparingInt((Entry e) -> FILTERS.indexOf(e.tier())).thenComparing(Entry::id)).toList();
     }
 
     static int reward(String tier) {
+        if (single) return FullReview.singleReward(tier);
         return switch (tier) {
             case "F" -> 10;
             case "E" -> 30;

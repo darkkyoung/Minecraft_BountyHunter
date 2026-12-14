@@ -28,24 +28,25 @@ public final class GuideClientProbe {
             context.waitTicks(2);
             var bookShot = context.takeScreenshot("bountyhunter-book-hotbar");
             var image = ImageIO.read(bookShot.toFile());
-            boolean found = false;
-            for (int y = Math.max(0, image.getHeight() - 72); y < image.getHeight(); y++)
-                for (int x = image.getWidth() / 2 + 140; x < image.getWidth(); x++)
-                    { int rgb = image.getRGB(x, y); int red = (rgb >> 16) & 255, green = (rgb >> 8) & 255, blue = rgb & 255;
-                        if (red >= 160 && red - green >= 15 && green - blue >= 8) found = true; }
-            check(found, "Yellow field-guide book is absent beside the hotbar");
             var shortcuts = context.computeOnClient(c -> BountyHud.bookBox(c, HudPreferences.layout().book(),
                     c.getWindow().getGuiScaledWidth(), c.getWindow().getGuiScaledHeight(), false));
-            check(shortcuts.width() >= shortcuts.height() * 2 && shortcuts.right() <=
-                    context.computeOnClient(c -> c.getWindow().getGuiScaledWidth()), "Both shortcut slots must fit beside the hotbar");
-            double shotScale = context.computeOnClient(c -> c.getWindow().getGuiScale());
-            boolean shopArt = false;
-            for (int sy = Math.max(0, (int)(shortcuts.y()*shotScale)); sy < Math.min(image.getHeight(), (int)(shortcuts.bottom()*shotScale)); sy++)
-                for (int sx = Math.max(0, (int)((shortcuts.x()+22*shortcuts.scale())*shotScale)); sx < Math.min(image.getWidth(), (int)(shortcuts.right()*shotScale)); sx++) {
-                    int rgb = image.getRGB(sx, sy), red = (rgb >> 16)&255, green = (rgb >> 8)&255, blue = rgb&255;
-                    if (red > 95 && red-green > 15 && green-blue > 10) shopArt = true;
+            int gw = context.computeOnClient(c -> c.getWindow().getGuiScaledWidth());
+            int gh = context.computeOnClient(c -> c.getWindow().getGuiScaledHeight());
+            check(shortcuts.width() >= shortcuts.height() * 3 && shortcuts.right() <= gw,
+                    "Three shortcut slots must fit beside the hotbar");
+            // Measure each sprite independently. Screenshot pixels may differ from logical window pixels.
+            double px = image.getWidth() / (double)gw, py = image.getHeight() / (double)gh;
+            for (int slot=0; slot<3; slot++) {
+                int warm=0, ivory=0;
+                for (int dy=3;dy<16;dy++) for (int dx=3;dx<16;dx++) {
+                    int sx=(int)((shortcuts.x()+(22*slot+dx)*shortcuts.scale())*px);
+                    int sy=(int)((shortcuts.y()+dy*shortcuts.scale())*py);
+                    int rgb=image.getRGB(sx,sy), red=(rgb>>16)&255, green=(rgb>>8)&255, blue=rgb&255;
+                    if(red>90 && red-green>14 && green-blue>9) warm++;
+                    if(red>200 && green>190 && blue>150) ivory++;
                 }
-            check(shopArt, "Western shop shortcut art is absent next to the journal");
+                check(warm>=4 && (slot!=2 || ivory>=6), "Missing shortcut art " + slot + ": " + warm + "/" + ivory + " " + shortcuts);
+            }
 
             context.getInput().pressKey(InputConstants.KEY_B);
             context.waitForScreen(GuideScreen.class);
@@ -95,7 +96,12 @@ public final class GuideClientProbe {
             context.getInput().setCursorPos(2, 2);
             context.waitTicks(2);
             context.takeScreenshot("bountyhunter-field-guide-a");
-            context.clickScreenButton("UI 편집");
+            context.runOnClient(client -> check(client.gui.screen().children().stream().noneMatch(widget ->
+                    widget instanceof net.minecraft.client.gui.components.Button b &&
+                    java.util.Set.of("상점", "UI 편집").contains(b.getMessage().getString())), "Obsolete guide actions"));
+            context.getInput().pressKey(InputConstants.KEY_B);
+            context.waitFor(client -> client.gui.screen() == null);
+            context.getInput().pressKey(InputConstants.KEY_U);
             context.waitForScreen(HudEditorScreen.class);
             context.clickScreenButton("기본값");
             int w = context.computeOnClient(c -> c.getWindow().getGuiScaledWidth());
@@ -127,7 +133,7 @@ public final class GuideClientProbe {
             check(movedBook.bottom() >= h-3, "Book cannot reach actual hotbar level");
             context.takeScreenshot("bountyhunter-hud-editor-dragged");
             context.clickScreenButton("저장");
-            context.waitForScreen(GuideScreen.class);
+            context.waitFor(client -> client.gui.screen() == null);
             context.runOnClient(client -> {
                 var live = HudPreferences.get();
                 check(live.horizontal() > 0.7 && live.vertical() > 0.1 && live.scale() < 0.95,
@@ -137,15 +143,13 @@ public final class GuideClientProbe {
                 check(HudPreferences.layout().rankings().horizontal() > 0 && HudPreferences.layout().rankings().scale() < 0.9,
                         "Rank preferences did not save");
             });
-            context.clickScreenButton("UI 편집");
+            context.getInput().pressKey(InputConstants.KEY_U);
             context.waitForScreen(HudEditorScreen.class);
             var committed = context.computeOnClient(c -> HudPreferences.get());
             context.clickScreenButton("기본값");
             context.clickScreenButton("취소");
-            context.waitForScreen(GuideScreen.class);
-            check(committed.equals(context.computeOnClient(c -> HudPreferences.get())), "Cancel changed the HUD");
-            context.getInput().pressKey(InputConstants.KEY_B);
             context.waitFor(client -> client.gui.screen() == null);
+            check(committed.equals(context.computeOnClient(c -> HudPreferences.get())), "Cancel changed the HUD");
         } catch (IOException failure) {
             throw new AssertionError(failure);
         } finally {
@@ -179,8 +183,9 @@ public final class GuideClientProbe {
             var expected = BountyClient.snapshot().slots().stream().map(v -> v.itemId()).toList();
             check(screen.visibleIds().subList(0, expected.size()).equals(expected), "Active bounties must appear first");
         });
-        context.clickScreenButton("상점");
-        context.waitForScreen(BountyShopScreen.class);
+        context.getInput().pressKey(InputConstants.KEY_B);
+        context.waitFor(client -> client.gui.screen() == null);
+        openShopDirect(context);
     }
 
     public static void openShopDirect(ClientGameTestContext context) {

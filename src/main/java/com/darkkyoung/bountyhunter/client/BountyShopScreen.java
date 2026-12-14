@@ -69,7 +69,7 @@ final class BountyShopScreen extends Screen {
             slots[i].selected = i == selected;
             buy[i].active = current && BountyClient.canPurchase(offers[i].price());
             if (!buy[i].active && confirm == i) confirm = -1;
-            buy[i].setMessage(Component.literal((confirm == i ? "확인 " : "") + offers[i].price() + " G"));
+            buy[i].setMessage(Component.literal(offers[i].price() + " G" + (confirm == i ? " 확인" : "")));
         }
     }
 

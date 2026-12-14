@@ -23,7 +23,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 
 public final class BountyClient implements ClientModInitializer {
-    private static KeyMapping fieldGuide, shopKey;
+    private static KeyMapping fieldGuide, shopKey, editorKey;
     private static Snapshot snapshot;
     private static boolean consumedPress;
     private static int flash;
@@ -39,6 +39,9 @@ public final class BountyClient implements ClientModInitializer {
 
     static BountyPackets.Receipt receipt;
     static int receiptTicks;
+    static View receiptTarget;
+    private static BountyPackets.Lobby pendingLobby;
+    static BountyPackets.Lobby latestLobby;
 
     public static BountyPackets.Wallet wallet() { return wallet; }
     static String balanceLabel() {
@@ -63,6 +66,7 @@ public final class BountyClient implements ClientModInitializer {
     @Override public void onInitializeClient() {
         var category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("bountyhunter", "controls"));
         fieldGuide = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.bountyhunter.guide", InputConstants.KEY_B, category));
+        editorKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.bountyhunter.editor", InputConstants.KEY_U, category));
         shopKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.bountyhunter.shop", InputConstants.KEY_N, category));
         ClientPlayNetworking.registerGlobalReceiver(Snapshot.TYPE, (packet, context) -> {
             if (!packet.active()) {
@@ -90,8 +94,13 @@ public final class BountyClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(com.darkkyoung.bountyhunter.fabric.BountyPackets.MenuUi.TYPE, (packet, context) -> {
             var client = context.client();
             client.gui.hud.getChat().clearMessages(false);
-            if (packet.closeChat() && client.gui.screen() instanceof net.minecraft.client.gui.screens.ChatScreen)
-                client.gui.setScreen(null);
+            if (packet.closeChat()) {
+                pendingLobby=latestLobby=null;
+                if (client.gui.screen() instanceof net.minecraft.client.gui.screens.ChatScreen
+                        || client.gui.screen() instanceof LobbyScreen || client.gui.screen() instanceof NicknameScreen
+                        || client.gui.screen() instanceof GuideScreen
+                        || (client.gui.screen() instanceof HudEditorScreen editor && editor.fromLobby())) client.gui.setScreen(null);
+            }
         });
         ClientPlayNetworking.registerGlobalReceiver(com.darkkyoung.bountyhunter.fabric.BountyPackets.TierConfig.TYPE,(packet,context)->GuideCatalog.setOverrides(packet.tiers()));
         ClientPlayNetworking.registerGlobalReceiver(Rankings.TYPE, (packet, context) -> {
@@ -108,6 +117,12 @@ public final class BountyClient implements ClientModInitializer {
         });
         ClientPlayNetworking.registerGlobalReceiver(BountyPackets.Receipt.TYPE, (packet, context) -> {
             receipt = packet;
+            receiptTarget = null;
+            for (int i = 0; i < submitted.length; i++) {
+                var animation = submitted[i];
+                if (packet.success() && packet.text().startsWith("바운티 #" + (i+1) + " 교체") && animation != null && animation.refresh())
+                    receiptTarget = animation.completed();
+            }
             receiptTicks = 44;
             var player = context.client().player;
             if (player != null) player.playSound(packet.success() ? net.minecraft.sounds.SoundEvents.EXPERIENCE_ORB_PICKUP
@@ -117,17 +132,41 @@ public final class BountyClient implements ClientModInitializer {
             if (packet.dimension().isEmpty()) TrackingCompass.clear(); else TrackingCompass.start(packet);
         });
         ClientPlayNetworking.registerGlobalReceiver(BountyPackets.OpenGuide.TYPE,
-                (packet, context) -> context.client().gui.setScreen(new GuideScreen(packet.match())));
+                (packet, context) -> context.client().gui.setScreen(new GuideScreen(packet.match()).returnTo(context.client().gui.screen())));
+        ClientPlayNetworking.registerGlobalReceiver(BountyPackets.Economy.TYPE,(packet,context)->GuideCatalog.setSingle(packet.single()));
+        ClientPlayNetworking.registerGlobalReceiver(BountyPackets.Lobby.TYPE,(packet,context)->{
+            var client=context.client();
+            var old=client.gui.screen();
+            latestLobby=packet;
+            if (packet.page()==BountyPackets.Lobby.UPDATE) {
+                if (old instanceof LobbyScreen lobby) lobby.update(packet);
+                return;
+            }
+            pendingLobby=null;
+            if(client.player!=null && client.level!=null && (old instanceof LobbyScreen || old instanceof NicknameScreen
+                    || old instanceof GuideScreen || old instanceof net.minecraft.client.gui.screens.ChatScreen))
+                client.gui.setScreen(new LobbyScreen(packet).retainPage(old instanceof LobbyScreen lobby ? lobby.teamPage() : 0));
+            else pendingLobby=packet;
+        });
+        ClientPlayNetworking.registerGlobalReceiver(BountyPackets.OpenNickname.TYPE,
+                (packet, context) -> context.client().gui.setScreen(new NicknameScreen(packet, context.client().gui.screen())));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> reset());
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (fieldGuide.consumeClick()) {
                 if (client.player != null && client.level != null && client.gui.screen() == null)
                     client.gui.setScreen(new GuideScreen());
             }
+            while (editorKey.consumeClick()) {
+                if (client.player != null && client.level != null && client.gui.screen() == null)
+                    client.gui.setScreen(new HudEditorScreen(null));
+            }
             while (shopKey.consumeClick()) {
                 if (client.player != null && client.level != null && client.gui.screen() == null
                         && snapshot != null && wallet != null && ClientPlayNetworking.canSend(BountyPackets.PurchaseRequest.TYPE))
                     client.gui.setScreen(new BountyShopScreen(null, 0));
+            }
+            if(pendingLobby!=null && client.player!=null && client.level!=null && client.gui.screen()==null) {
+                var menu=pendingLobby;pendingLobby=null;client.gui.setScreen(new LobbyScreen(menu));
             }
             TrackingCompass.tick(client);
             if (receiptTicks > 0) receiptTicks--;
@@ -146,6 +185,8 @@ public final class BountyClient implements ClientModInitializer {
     private static void reset() {
         clearBoard();
         consumedPress = false;
+        pendingLobby=latestLobby=null;
+        GuideCatalog.setSingle(true);
         GuideCatalog.setOverrides(java.util.Map.of());
     }
 
@@ -153,6 +194,7 @@ public final class BountyClient implements ClientModInitializer {
         snapshot = null;
         wallet = null;
         receipt = null;
+        receiptTarget = null;
         receiptTicks = 0;
         TrackingCompass.clear();
         rankings = Rankings.empty();
@@ -165,6 +207,7 @@ public final class BountyClient implements ClientModInitializer {
     public static int bossBarOffset(GuiGraphicsExtractor graphics) { return BountyHud.bossBarOffset(graphics); }
 
     static KeyMapping guideKey() { return fieldGuide; }
+    static KeyMapping editorKey() { return editorKey; }
     static KeyMapping shopKey() { return shopKey; }
 
     public static Snapshot snapshot() { return snapshot; }
@@ -191,6 +234,9 @@ public final class BountyClient implements ClientModInitializer {
             insufficient = 25;
         } else {
             insufficient = 0;
+            // The vanilla use method normally sends the selected slot before its use packet.
+            // Our HEAD cancellation bypasses that, so explicitly synchronize it first.
+            ((com.darkkyoung.bountyhunter.mixin.CarriedItemAccess)client.gameMode).bountyhunter$syncCarriedItem();
             ClientPlayNetworking.send(new Submit(snapshot.matchId(), slot, target.generation(), offHand));
         }
         return true;

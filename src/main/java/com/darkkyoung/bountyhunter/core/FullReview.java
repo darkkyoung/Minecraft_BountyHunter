@@ -22,6 +22,14 @@ public final class FullReview {
             default -> 0;
         };
     }
+    /** Alpha 17 single-item economy. Old reward() remains for saved bulk matches. */
+    public static int singleReward(String tier) {
+        return switch (tier) {
+            case "F" -> 10; case "E" -> 50; case "D" -> 200;
+            case "C" -> 800; case "B" -> 3500; case "A" -> 15000;
+            default -> 0;
+        };
+    }
     private static List<Row> load() {
         var stream = FullReview.class.getResourceAsStream("/bountyhunter/guide/26.4-full.tsv");
         if (stream == null) throw new IllegalStateException("Missing 26.4 full review");

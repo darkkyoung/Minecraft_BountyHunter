@@ -43,6 +43,11 @@ final class BountyCommands {
                 .executes(ctx -> menu(ctx.getSource()))
                 .then(Commands.literal("version").executes(ctx -> ok(ctx.getSource(), BountyHunter.bootReport())))
                 .then(Commands.literal("setup").executes(ctx -> setup(ctx.getSource())))
+                .then(Commands.literal("ready").then(Commands.argument("revision", IntegerArgument.integer(0))
+                        .executes(ctx -> ready(ctx.getSource(), IntegerArgument.getInteger(ctx,"revision")))))
+                .then(Commands.literal("unready").executes(ctx -> ready(ctx.getSource(), -1)))
+                .then(Commands.literal("chatmenu").executes(ctx -> chooseMenu(ctx.getSource(),true)))
+                .then(Commands.literal("popupmenu").executes(ctx -> chooseMenu(ctx.getSource(),false)))
                 // Vanilla checks privileged nodes before executing click events. These
                 // menu-only actions check the issuer on the server in their handlers.
                 .then(Commands.literal("matchui")
@@ -51,6 +56,7 @@ final class BountyCommands {
                     .then(Commands.literal("reset").executes(ctx -> menuChange(ctx.getSource(), Stage.WAITING))))
                 .then(Commands.literal("join").executes(ctx -> join(ctx.getSource())))
                 .then(Commands.literal("nickname")
+                    .then(Commands.literal("open").executes(ctx -> openNickname(ctx.getSource())))
                     .then(Commands.literal("reset").executes(ctx -> nickname(ctx.getSource(), "")))
                     .then(Commands.literal("set")
                         .then(Commands.argument("name", StringArgument.greedyString())
@@ -100,11 +106,25 @@ final class BountyCommands {
         return change(source, goal);
     }
 
+    private static int chooseMenu(CommandSourceStack source,boolean chat) {
+        var player=source.getPlayer();if(player==null)return 0;
+        BountyServer.setChatMenu(source.getServer(),player,chat);
+        return menu(source);
+    }
     private static int menu(CommandSourceStack source) {
         var player = source.getPlayer();
         if (player == null) return status(source);
         if (BountyServer.session(source.getServer()) == null) return unavailable(source);
         BountyMenu.show(source.getServer(), player);
+        return 1;
+    }
+
+    private static int ready(CommandSourceStack source, int revision) {
+        var player = source.getPlayer();
+        var server = source.getServer();
+        if (!BountyServer.setReady(server, player, revision))
+            return fail(source, "설정이 변경되었거나 준비할 수 없습니다. 대기방을 다시 확인하세요.");
+        if (BountyServer.usesChatMenu(server, player)) BountyMenu.setup(server, player);
         return 1;
     }
 
@@ -114,6 +134,19 @@ final class BountyCommands {
         var session = BountyServer.session(server);
         if (player == null || session == null) return unavailable(source);
         BountyMenu.setup(server, player);
+        return 1;
+    }
+
+    private static int openNickname(CommandSourceStack source) {
+        var player = source.getPlayer();
+        var server = source.getServer();
+        var session = BountyServer.session(server);
+        if (player == null || session == null || session.snapshot().stage() != Stage.WAITING || BountyServer.countingDown(server))
+            return fail(source, "게임 시작 전에만 닉네임을 설정할 수 있습니다.");
+        if (!net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(player, BountyPackets.OpenNickname.TYPE))
+            return fail(source, "클라이언트 모드를 업데이트해 주세요.");
+        net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player,
+                new BountyPackets.OpenNickname(session.snapshot().matchId(), BountyServer.nickname(server, player), player.getGameProfile().name()));
         return 1;
     }
 
@@ -130,7 +163,7 @@ final class BountyCommands {
         var server=source.getServer();
         var player=source.getPlayer();
         var session=BountyServer.session(server);
-        if(player==null || session==null || !(isGameAdmin(source)||isLocalHost(server,player)))
+        if(player==null || session==null || !BountyServer.isHost(server, player))
             return fail(source,"방장 또는 서버 관리자만 설정할 수 있습니다.");
         if(session.snapshot().stage()!=Stage.WAITING || BountyServer.countingDown(server))
             return fail(source,"게임 시작 전에만 설정할 수 있습니다.");
@@ -149,6 +182,10 @@ final class BountyCommands {
                 case "resettime" -> {
                     if (!value.equals("on") && !value.equals("off")) return fail(source,"ON/OFF를 선택하세요.");
                     ok=BountyServer.configure(server,r->r.timeReset(value.equals("on")));
+                }
+                case "resetinventory" -> {
+                    if (!value.equals("on") && !value.equals("off")) return fail(source,"ON/OFF를 선택하세요.");
+                    ok=BountyServer.setInventoryReset(server,value.equals("on"));
                 }
                 case "mode" -> {
                     int n=Integer.parseInt(value);
@@ -195,7 +232,7 @@ final class BountyCommands {
     private static int countdown(CommandSourceStack source, int seconds, boolean host) {
         var server = source.getServer();
         var player = source.getPlayer();
-        if (host && !isLocalHost(server, player)) return fail(source, "월드 소유자만 설정할 수 있습니다.");
+        if (player != null && !BountyServer.isHost(server, player)) return fail(source, "월드 소유자만 설정할 수 있습니다.");
         if (!BountyServer.setCountdownSeconds(server, seconds)) return fail(source, "대기 상태에서 3/5/10초 중 선택하세요.");
         if (player != null) BountyMenu.setup(server, player);
         return 1;
@@ -268,7 +305,9 @@ final class BountyCommands {
         String message;
         switch (goal) {
             case RUNNING -> {
-                if (!BountyServer.beginCountdown(server)) return fail(source, "모든 접속자가 호환 모드·생존 상태인지, 팀전의 경우 팀 배정이 완료됐는지 확인하세요.");
+                if (source.getPlayer() != null && !BountyServer.isHost(server, source.getPlayer()))
+                    return fail(source, "방장만 게임을 시작할 수 있습니다.");
+                if (!BountyServer.beginCountdown(server)) return fail(source, "전원 준비 완료, 모드 버전, 생존 상태와 팀 배정을 확인하세요.");
                 // Countdown packet has already closed and cleared chat. Do not re-open or print a menu.
                 return 1;
             }

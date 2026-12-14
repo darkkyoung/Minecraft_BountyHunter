@@ -22,6 +22,44 @@ final class BountyMenu {
             ServerPlayNetworking.send(player, new BountyPackets.MenuUi(close));
     }
 
+    private static List<BountyPackets.LobbyMember> members(MinecraftServer server) {
+        var rules = BountyServer.session(server).snapshot().rules();
+        var host = BountyServer.host(server);
+        return server.getPlayerList().getPlayers().stream().map(player -> {
+            var id = player.getUUID();
+            return new BountyPackets.LobbyMember(id, BountyServer.nickname(server, player),
+                    rules.teams().getOrDefault(id,-1), id.equals(host), BountyServer.confirmed(server,id),
+                    BountyServer.eligibleForLobby(player));
+        }).sorted(java.util.Comparator.comparing(BountyPackets.LobbyMember::host).reversed()
+                .thenComparing(BountyPackets.LobbyMember::name).thenComparing(BountyPackets.LobbyMember::id)).toList();
+    }
+
+    static void refresh(MinecraftServer server, boolean reopenRoom) {
+        var members = members(server);
+        boolean assigned = BountyServer.session(server).snapshot().rules().ready(BountyServer.online(server).keySet());
+        for (var player : server.getPlayerList().getPlayers())
+            sendLobby(server, player, reopenRoom && !BountyServer.usesChatMenu(server, player)
+                    ? BountyPackets.Lobby.ROOM : BountyPackets.Lobby.UPDATE, members, assigned);
+    }
+
+    private static void sendLobby(MinecraftServer server, ServerPlayer player, int page,
+                                  List<BountyPackets.LobbyMember> members, boolean assigned) {
+        if (!ServerPlayNetworking.canSend(player,BountyPackets.Lobby.TYPE)) return;
+        var rules = BountyServer.session(server).snapshot().rules();
+        boolean host = !members.isEmpty() && members.getFirst().host() && members.getFirst().id().equals(player.getUUID());
+        ServerPlayNetworking.send(player, new BountyPackets.Lobby(page, host, BountyServer.nickname(server,player),
+                rules.minutes(), rules.teamCount(), rules.resetTime(), BountyServer.resetsInventory(server),
+                assigned, BountyServer.revision(server), BountyServer.countdownSeconds(server), members));
+    }
+
+    private static boolean popup(MinecraftServer server,ServerPlayer player,int page) {
+        var session=BountyServer.session(server);
+        if(session==null||BountyServer.countingDown(server)||session.snapshot().stage()!=MatchState.Stage.WAITING
+                || BountyServer.usesChatMenu(server,player)||!ServerPlayNetworking.canSend(player,BountyPackets.Lobby.TYPE))return false;
+        sendLobby(server, player, page, members(server), session.snapshot().rules().ready(BountyServer.online(server).keySet()));
+        return true;
+    }
+
     static void show(MinecraftServer server, ServerPlayer player) {
         var session = BountyServer.session(server);
         if (session == null) {
@@ -38,6 +76,7 @@ final class BountyMenu {
         }
         clearMenu(player, false);
         if (state.stage() == MatchState.Stage.WAITING) {
+            if (popup(server,player,0)) return;
             player.sendSystemMessage(Component.literal("§8━━━━━━━━━━━━━━━━━━━━━━━━━━"));
             player.sendSystemMessage(Component.literal("◆ 바운티 헌터").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
             player.sendSystemMessage(Component.literal("바운티 헌터에 오신 것을 환영합니다!"));
@@ -61,20 +100,22 @@ final class BountyMenu {
             show(server, player);
             return;
         }
+        if (popup(server,player,2)) return;
         clearMenu(player, false);
         var rules=session.snapshot().rules();
-        boolean operator=BountyCommands.isGameAdmin(player.createCommandSourceStack());
-        boolean owner=BountyCommands.isLocalHost(server,player);
         player.sendSystemMessage(Component.literal("§8━━━━━━━━━━━━━━━━━━━━━━━━━━"));
         player.sendSystemMessage(Component.literal("§6§l[ 바운티 헌터 · 모드 설정 ]"));
         player.sendSystemMessage(Component.literal("접속 중인 모든 플레이어가 함께 시작합니다."));
         var nickname = Component.literal("내 닉네임: " + BountyServer.nickname(server, player) + " ");
-        append(nickname, Component.literal("[설정]").withStyle(style -> style.withBold(true).withColor(ChatFormatting.AQUA)
-                .withClickEvent(new ClickEvent.SuggestCommand("/bountyhunter nickname set "))
-                .withHoverEvent(new HoverEvent.ShowText(Component.literal("한글·영문·숫자·밑줄 1~16자 입력 후 Enter")))));
+        append(nickname, button("[설정]", "nickname open", ChatFormatting.AQUA, "닉네임 입력 창 열기"));
         append(nickname, button("[기본값]", "nickname reset", ChatFormatting.GRAY, "원래 Minecraft 이름으로 복원"));
         player.sendSystemMessage(nickname);
-        if(operator||owner) {
+        if (BountyServer.resetsInventory(server))
+            player.sendSystemMessage(Component.literal("주의: 시작 시 모든 참가자의 소지품이 삭제됩니다.").withStyle(ChatFormatting.RED));
+        boolean confirmed = BountyServer.confirmed(server, player.getUUID());
+        player.sendSystemMessage(button(confirmed ? "[준비 취소]" : "[준비 완료]",
+                confirmed ? "unready" : "ready " + BountyServer.revision(server), ChatFormatting.YELLOW, "내 준비 상태 변경"));
+        if (BountyServer.isHost(server,player)) {
             player.sendSystemMessage(button("[티어 표 수정]","config tiers 0",ChatFormatting.AQUA,"출제 후보의 티어 변경"));
             player.sendSystemMessage(Component.literal("제한 시간: "+(rules.minutes()==0?"무제한":rules.minutes()+"분")));
             var times=Component.empty();
@@ -90,6 +131,12 @@ final class BountyMenu {
             append(reset,button("[ON]","config resettime on",rules.resetTime()?ChatFormatting.GREEN:ChatFormatting.GRAY,"시작할 때 아침으로 초기화"));
             append(reset,button("[OFF]","config resettime off",!rules.resetTime()?ChatFormatting.GREEN:ChatFormatting.GRAY,"현재 월드 시간 유지"));
             player.sendSystemMessage(reset);
+            var inventoryReset = Component.literal("인벤토리 초기화 ");
+            append(inventoryReset, button("[ON]", "config resetinventory on", BountyServer.resetsInventory(server)?ChatFormatting.GREEN:ChatFormatting.GRAY,
+                    "주의: 게임 시작 시 모든 참가자의 소지품·방어구·보조 손 삭제"));
+            append(inventoryReset, button("[OFF]", "config resetinventory off", !BountyServer.resetsInventory(server)?ChatFormatting.GREEN:ChatFormatting.GRAY,
+                    "기존 소지품 유지 (기본값)"));
+            player.sendSystemMessage(inventoryReset);
             player.sendSystemMessage(button("[게임 시작]","matchui start",ChatFormatting.GREEN,"접속 중인 모든 플레이어와 시작"));
         } else {
             player.sendSystemMessage(Component.literal("제한 시간: "+(rules.minutes()==0?"무제한":rules.minutes()+"분")+" · "+(rules.teamCount()==0?"개인전":"팀전 "+rules.teamCount()+"팀")));
@@ -102,6 +149,7 @@ final class BountyMenu {
     static void teams(MinecraftServer server,ServerPlayer player) {
         var session=BountyServer.session(server);
         if(session==null || session.snapshot().rules().teamCount()==0) { setup(server,player); return; }
+        if (popup(server,player,3)) return;
         clearMenu(player,false);
         var rules=session.snapshot().rules();
         player.sendSystemMessage(Component.literal("§6§l[ 팀 배정 ]"));

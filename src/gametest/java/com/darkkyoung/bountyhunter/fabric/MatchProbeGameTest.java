@@ -18,7 +18,7 @@ public final class MatchProbeGameTest {
 
     public static void seedTeamMatch(Path path, UUID player, String name) {
         var catalog = PlaytestCatalog.load();
-        var ids = List.of("minecraft:dirt", "minecraft:cobblestone", "minecraft:beacon");
+        var ids = List.of("minecraft:spruce_boat", "minecraft:cobblestone", "minecraft:beacon");
         var slots = ids.stream().map(id -> catalog.entries().stream().filter(entry -> entry.itemId().equals(id))
                 .findFirst().map(entry -> new Board.Slot(entry, 1)).orElseThrow()).toList();
         UUID ally = new UUID(0, 11), rival = new UUID(0, 12), other = new UUID(0, 13);
@@ -26,13 +26,18 @@ public final class MatchProbeGameTest {
         var state = new MatchState(new UUID(0, 20), MatchState.Stage.RUNNING, Map.of(
                 player, new MatchState.Participant(name, new Board(slots, 150)),
                 ally, new MatchState.Participant("RedScout", new Board(slots, 450)),
-                rival, new MatchState.Participant("BlueScout", new Board(slots, 605)),
+                rival, new MatchState.Participant("BlueScout", new Board(slots, 604)),
                 other, new MatchState.Participant("GreenScout", new Board(slots, 300))), rules, -1);
         try {
             new MatchStore(path, catalog).write(state);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+    }
+
+    public static void readyPlayer(MinecraftServer server) {
+        if (!BountyServer.setReady(server, server.getPlayerList().getPlayers().getFirst(), BountyServer.revision(server)))
+            throw new AssertionError("Cannot ready dedicated client");
     }
 
     public static MatchState snapshot(MinecraftServer server) {
