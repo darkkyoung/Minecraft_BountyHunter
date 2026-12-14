@@ -114,11 +114,29 @@ final class BountyHud {
             int alpha = Math.min(255, BountyClient.receiptTicks * 30);
             int accent = (alpha << 24) | (receipt.success() ? 0xFFDC84 : 0xFFA287);
             int x = graphics.guiWidth() / 2, y = graphics.guiHeight() / 2;
-            String text = fit(mc.font, receipt.text(), graphics.guiWidth() - 30);
-            int half = mc.font.width(text) / 2;
-            graphics.fill(x - half - 9, y - 9, x + half + 9, y + 9, (alpha * 9 / 10 << 24) | 0x241711);
-            graphics.fill(x - half - 7, y + 8, x + half + 7, y + 9, accent);
-            graphics.text(mc.font, text, x - half, y - 4, accent, true);
+            String raw = receipt.text();
+            int chargeStart = raw.lastIndexOf("  −");
+            String charge = chargeStart >= 0 ? raw.substring(chargeStart).strip() : "";
+            String message = chargeStart >= 0 ? raw.substring(0, chargeStart) : raw;
+            if (message.startsWith("방향 발견")) {
+                message = "방향 발견!";
+                y = Math.round(graphics.guiHeight() * 0.39f);
+            }
+            String text = fit(mc.font, message, graphics.guiWidth() - 30);
+            int half = Math.max(mc.font.width(text), (int) Math.ceil(mc.font.width(charge) * 0.75f)) / 2;
+            int bottom = y + (charge.isEmpty() ? 9 : 19);
+            graphics.fill(x - half - 9, y - 9, x + half + 9, bottom, (alpha * 9 / 10 << 24) | 0x241711);
+            graphics.fill(x - half - 7, bottom - 1, x + half + 7, bottom, accent);
+            graphics.text(mc.font, text, x - mc.font.width(text) / 2, y - 4, accent, true);
+            if (!charge.isEmpty()) {
+                var pose = graphics.pose();
+                pose.pushMatrix();
+                try {
+                    pose.translate(x, y + 7);
+                    pose.scale(0.75f);
+                    graphics.text(mc.font, charge, -mc.font.width(charge) / 2, 0, (alpha << 24) | 0xFFA287, true);
+                } finally { pose.popMatrix(); }
+            }
         }
     }
 

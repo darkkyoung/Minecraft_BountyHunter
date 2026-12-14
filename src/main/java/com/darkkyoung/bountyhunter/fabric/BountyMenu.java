@@ -68,6 +68,12 @@ final class BountyMenu {
         player.sendSystemMessage(Component.literal("§8━━━━━━━━━━━━━━━━━━━━━━━━━━"));
         player.sendSystemMessage(Component.literal("§6§l[ 바운티 헌터 · 모드 설정 ]"));
         player.sendSystemMessage(Component.literal("접속 중인 모든 플레이어가 함께 시작합니다."));
+        var nickname = Component.literal("내 닉네임: " + BountyServer.nickname(server, player) + " ");
+        append(nickname, Component.literal("[설정]").withStyle(style -> style.withBold(true).withColor(ChatFormatting.AQUA)
+                .withClickEvent(new ClickEvent.SuggestCommand("/bountyhunter nickname set "))
+                .withHoverEvent(new HoverEvent.ShowText(Component.literal("한글·영문·숫자·밑줄 1~16자 입력 후 Enter")))));
+        append(nickname, button("[기본값]", "nickname reset", ChatFormatting.GRAY, "원래 Minecraft 이름으로 복원"));
+        player.sendSystemMessage(nickname);
         if(operator||owner) {
             player.sendSystemMessage(button("[티어 표 수정]","config tiers 0",ChatFormatting.AQUA,"출제 후보의 티어 변경"));
             player.sendSystemMessage(Component.literal("제한 시간: "+(rules.minutes()==0?"무제한":rules.minutes()+"분")));

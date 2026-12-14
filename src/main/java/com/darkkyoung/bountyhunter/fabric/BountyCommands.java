@@ -50,6 +50,11 @@ final class BountyCommands {
                     .then(Commands.literal("end").executes(ctx -> menuChange(ctx.getSource(), Stage.FINISHED)))
                     .then(Commands.literal("reset").executes(ctx -> menuChange(ctx.getSource(), Stage.WAITING))))
                 .then(Commands.literal("join").executes(ctx -> join(ctx.getSource())))
+                .then(Commands.literal("nickname")
+                    .then(Commands.literal("reset").executes(ctx -> nickname(ctx.getSource(), "")))
+                    .then(Commands.literal("set")
+                        .then(Commands.argument("name", StringArgument.greedyString())
+                            .executes(ctx -> nickname(ctx.getSource(), StringArgument.getString(ctx, "name"))))))
                 .then(Commands.literal("config")
                     .then(Commands.argument("action", StringArgument.word())
                         .then(Commands.argument("value", StringArgument.word())
@@ -112,6 +117,15 @@ final class BountyCommands {
         return 1;
     }
 
+    private static int nickname(CommandSourceStack source, String name) {
+        var player = source.getPlayer();
+        var server = source.getServer();
+        if (player == null || BountyServer.session(server) == null) return unavailable(source);
+        if (!BountyServer.setNickname(server, player, name))
+            return fail(source, "게임 시작 전에만 설정할 수 있습니다. 한글·영문·숫자·밑줄 1~16자.");
+        BountyMenu.setup(server, player);
+        return 1;
+    }
     private static int config(CommandSourceStack source, String action, String value, String extra) {
         var server=source.getServer();
         var player=source.getPlayer();

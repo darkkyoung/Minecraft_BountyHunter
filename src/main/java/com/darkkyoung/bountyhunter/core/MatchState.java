@@ -21,7 +21,7 @@ public record MatchState(UUID matchId, Stage stage, Map<UUID, Participant> parti
 
     public record Participant(String name, Board board) {
         public Participant {
-            if (name == null || !name.matches("[A-Za-z0-9_]{1,16}"))
+            if (name == null || name.length() > 16 || !name.matches("[\\p{L}\\p{N}_]{1,16}"))
                 throw new IllegalArgumentException("Invalid player name");
         }
     }
