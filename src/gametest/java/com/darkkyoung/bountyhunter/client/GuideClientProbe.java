@@ -129,6 +129,17 @@ public final class GuideClientProbe {
             check(rankAfter.x() > rankBefore.x() + 10 && rankAfter.scale() < rankBefore.scale(),
                     "Rank HUD did not move and resize independently");
             context.clickScreenButton("대상: 순위표");
+            var remoteBefore=context.computeOnClient(c->((HudEditorScreen)c.gui.screen()).remoteBox());
+            drag(context,sx,sy,remoteBefore.x()+12,remoteBefore.y()+7,remoteBefore.x()+12,10);
+            var remoteAfter=context.computeOnClient(c->((HudEditorScreen)c.gui.screen()).remoteBox());
+            check(remoteAfter.y()<remoteBefore.y()-20,"Remote did not move independently");
+            context.clickScreenButton("접기");
+            check(context.computeOnClient(c->((HudEditorScreen)c.gui.screen()).remoteBox().height())==18,"Remote did not collapse");
+            context.clickScreenButton("펼치기");
+            var timer=context.computeOnClient(c->((HudEditorScreen)c.gui.screen()).previewBox());
+            drag(context,sx,sy,timer.x()+20,timer.y()+5,timer.x()+20,h-2);
+            var movedTimer=context.computeOnClient(c->((HudEditorScreen)c.gui.screen()).previewBox());
+            check(movedTimer.bottom()>=h-2,"Timer cannot reach bottom");
             context.clickScreenButton("대상: 타이머");
             var book = context.computeOnClient(c -> ((HudEditorScreen)c.gui.screen()).previewBox());
             drag(context, sx, sy, book.x()+3, book.y()+3, book.x()+3, book.y()-35);
@@ -145,6 +156,8 @@ public final class GuideClientProbe {
                         "Real mouse move or resize was not committed: " + live);
                 var path = FabricLoader.getInstance().getConfigDir().resolve("bountyhunter-hud.properties");
                 check(HudPreferences.layout().equals(HudPreferences.loadLayout(path)), "Both placements did not round-trip");
+                check(HudPreferences.layout().timer().fullScreen() && HudPreferences.layout().timer().vertical()>0.98,"Timer bottom was not saved");
+                check(HudPreferences.layout().remote().vertical()<0.1,"Remote position not saved");
                 check(HudPreferences.layout().rankings().horizontal() > 0 && HudPreferences.layout().rankings().scale() < 0.9,
                         "Rank preferences did not save");
             });
@@ -198,6 +211,7 @@ public final class GuideClientProbe {
         context.waitTicks(2);
         var shop = context.computeOnClient(c -> (BountyShopScreen) c.gui.screen());
         context.runOnClient(c -> {
+            check(shop.layoutFits(), "Shop content overlaps header or footer");
             var button = shop.luckyButton();
             check(button.active && button.getMessage().getString().equals("10 G"), "Missing fourth 10 G shop offer");
             check(button.getY() >= 0 && button.getY() + button.getHeight() <= c.getWindow().getGuiScaledHeight(),
