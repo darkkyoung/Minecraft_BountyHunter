@@ -51,6 +51,7 @@ final class BountyCommands {
                     .then(Commands.literal("reset").executes(ctx -> menuChange(ctx.getSource(), Stage.WAITING))))
                 .then(Commands.literal("join").executes(ctx -> join(ctx.getSource())))
                 .then(Commands.literal("nickname")
+                    .then(Commands.literal("open").executes(ctx -> openNickname(ctx.getSource())))
                     .then(Commands.literal("reset").executes(ctx -> nickname(ctx.getSource(), "")))
                     .then(Commands.literal("set")
                         .then(Commands.argument("name", StringArgument.greedyString())
@@ -117,6 +118,19 @@ final class BountyCommands {
         return 1;
     }
 
+    private static int openNickname(CommandSourceStack source) {
+        var player = source.getPlayer();
+        var server = source.getServer();
+        var session = BountyServer.session(server);
+        if (player == null || session == null || session.snapshot().stage() != Stage.WAITING || BountyServer.countingDown(server))
+            return fail(source, "게임 시작 전에만 닉네임을 설정할 수 있습니다.");
+        if (!net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(player, BountyPackets.OpenNickname.TYPE))
+            return fail(source, "클라이언트 모드를 업데이트해 주세요.");
+        net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player,
+                new BountyPackets.OpenNickname(session.snapshot().matchId(), BountyServer.nickname(server, player), player.getGameProfile().name()));
+        return 1;
+    }
+
     private static int nickname(CommandSourceStack source, String name) {
         var player = source.getPlayer();
         var server = source.getServer();
@@ -149,6 +163,10 @@ final class BountyCommands {
                 case "resettime" -> {
                     if (!value.equals("on") && !value.equals("off")) return fail(source,"ON/OFF를 선택하세요.");
                     ok=BountyServer.configure(server,r->r.timeReset(value.equals("on")));
+                }
+                case "resetinventory" -> {
+                    if (!value.equals("on") && !value.equals("off")) return fail(source,"ON/OFF를 선택하세요.");
+                    ok=BountyServer.setInventoryReset(server,value.equals("on"));
                 }
                 case "mode" -> {
                     int n=Integer.parseInt(value);

@@ -39,6 +39,7 @@ public final class BountyClient implements ClientModInitializer {
 
     static BountyPackets.Receipt receipt;
     static int receiptTicks;
+    static View receiptTarget;
 
     public static BountyPackets.Wallet wallet() { return wallet; }
     static String balanceLabel() {
@@ -108,6 +109,12 @@ public final class BountyClient implements ClientModInitializer {
         });
         ClientPlayNetworking.registerGlobalReceiver(BountyPackets.Receipt.TYPE, (packet, context) -> {
             receipt = packet;
+            receiptTarget = null;
+            for (int i = 0; i < submitted.length; i++) {
+                var animation = submitted[i];
+                if (packet.success() && packet.text().startsWith("바운티 #" + (i+1) + " 교체") && animation != null && animation.refresh())
+                    receiptTarget = animation.completed();
+            }
             receiptTicks = 44;
             var player = context.client().player;
             if (player != null) player.playSound(packet.success() ? net.minecraft.sounds.SoundEvents.EXPERIENCE_ORB_PICKUP
@@ -118,6 +125,8 @@ public final class BountyClient implements ClientModInitializer {
         });
         ClientPlayNetworking.registerGlobalReceiver(BountyPackets.OpenGuide.TYPE,
                 (packet, context) -> context.client().gui.setScreen(new GuideScreen(packet.match())));
+        ClientPlayNetworking.registerGlobalReceiver(BountyPackets.OpenNickname.TYPE,
+                (packet, context) -> context.client().gui.setScreen(new NicknameScreen(packet)));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> reset());
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (fieldGuide.consumeClick()) {
@@ -153,6 +162,7 @@ public final class BountyClient implements ClientModInitializer {
         snapshot = null;
         wallet = null;
         receipt = null;
+        receiptTarget = null;
         receiptTicks = 0;
         TrackingCompass.clear();
         rankings = Rankings.empty();
@@ -191,6 +201,9 @@ public final class BountyClient implements ClientModInitializer {
             insufficient = 25;
         } else {
             insufficient = 0;
+            // The vanilla use method normally sends the selected slot before its use packet.
+            // Our HEAD cancellation bypasses that, so explicitly synchronize it first.
+            ((com.darkkyoung.bountyhunter.mixin.CarriedItemAccess)client.gameMode).bountyhunter$syncCarriedItem();
             ClientPlayNetworking.send(new Submit(snapshot.matchId(), slot, target.generation(), offHand));
         }
         return true;

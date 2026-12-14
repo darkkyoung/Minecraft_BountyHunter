@@ -122,6 +122,12 @@ final class BountyHud {
                 message = "방향 발견!";
                 y = Math.round(graphics.guiHeight() * 0.39f);
             }
+            boolean refreshed = message.startsWith("바운티 #") && message.contains("교체 완료");
+            boolean missed = message.startsWith("꽝");
+            if (refreshed || missed) {
+                drawSpecialReceipt(mc, graphics, refreshed, missed, charge, alpha);
+                return;
+            }
             String text = fit(mc.font, message, graphics.guiWidth() - 30);
             int half = Math.max(mc.font.width(text), (int) Math.ceil(mc.font.width(charge) * 0.75f)) / 2;
             int bottom = y + (charge.isEmpty() ? 9 : 19);
@@ -275,7 +281,7 @@ final class BountyHud {
                 g.fill(x + 4 + dx, y + 5 + dy, x + 6 + dx, y + 6 + dy, 0x353F2A19);
         var item = BuiltInRegistries.ITEM.getValue(Identifier.parse(view.itemId()));
         var icon = item == null ? ItemStack.EMPTY : new ItemStack(item);
-        if (!icon.isEmpty()) g.item(icon, x + 4, y + 6);
+        if (!icon.isEmpty()) drawCenteredItem(g, icon, x + 2, y + 3, 21);
         String name = view.koreanName().isEmpty() && !icon.isEmpty() ? icon.getHoverName().getString() : view.koreanName();
         g.text(mc.font, fit(mc.font, name, 47), x + 25, y + 7, success ? WHITE : INK, false);
         String requirement = success ? "✓ 완료" : "×" + view.quantity();
@@ -288,6 +294,63 @@ final class BountyHud {
         int rewardWidth = mc.font.width(reward) + 4;
         g.fill(x + 75 - rewardWidth, y + 22, x + 75, y + 32, success ? 0xFF225E43 : tier.ink());
         g.text(mc.font, reward, x + 73 - mc.font.width(reward), y + 23, success ? GREEN : tier.light(), false);
+    }
+
+    private static void drawCenteredItem(GuiGraphicsExtractor g, ItemStack item, int x, int y, int size) {
+        var pose = g.pose();
+        pose.pushMatrix();
+        try {
+            pose.translate(x + (size - 16) / 2f, y + (size - 16) / 2f);
+            g.item(item, 0, 0);
+        } finally { pose.popMatrix(); }
+    }
+
+    private static void drawSpecialReceipt(Minecraft mc, GuiGraphicsExtractor g, boolean refresh, boolean missed, String charge, int alpha) {
+        var font = mc.font;
+        int cx = g.guiWidth()/2, cy = g.guiHeight()/2;
+        var target = BountyClient.receiptTarget;
+        ItemStack item = ItemStack.EMPTY;
+        String name = "";
+        if (target != null) {
+            var type = BuiltInRegistries.ITEM.getValue(Identifier.parse(target.itemId()));
+            if (type != null) item = new ItemStack(type);
+            name = target.koreanName().isEmpty() ? item.getHoverName().getString() : target.koreanName();
+        }
+        String label = missed ? "꽝!" : name.isEmpty() ? "바운티 교체" : name + " 바운티 교체";
+        int available = Math.max(35, g.guiWidth()/2 - 24);
+        label = fit(font, label, available - (item.isEmpty() ? 0 : 22));
+        int textW = font.width(label), iconW = item.isEmpty() ? 0 : 22;
+        int half = Math.max(54, textW + iconW + 8);
+        int height = missed ? 45 : 31;
+        int color = (alpha << 24) | (missed ? 0xFF9B85 : 0xFFDC84);
+        var pose = g.pose();
+        pose.pushMatrix();
+        try {
+            // The outgoing refresh notice also flies away; the HUD card has its own existing flight.
+            float t = refresh ? Math.max(0, (12 - BountyClient.receiptTicks)/12f) : 0;
+            pose.translate(cx + 25*t, cy - 65*t*t);
+            pose.rotate(0.32f*t);
+            pose.scale(1 - 0.65f*t);
+            g.fill(-half,-18,half,height,(alpha*9/10<<24)|0x241711);
+            g.fill(-half+2,height-1,half-2,height,color);
+            pose.pushMatrix();
+            try {
+                pose.translate(-textW-iconW, -12);
+                pose.scale(2f);
+                if (!item.isEmpty()) g.item(item, 0, -3);
+                if (missed) g.text(font, "×", -11, 0, color, true);
+                g.text(font,label,iconW,0,color,true);
+            } finally { pose.popMatrix(); }
+            if (missed) g.text(font,"범위 내에 없음",-font.width("범위 내에 없음")/2,13,color,true);
+            if (!charge.isEmpty()) {
+                pose.pushMatrix();
+                try {
+                    pose.translate(0,missed ? 28 : 14);
+                    pose.scale(1.5f);
+                    g.text(font,charge,-font.width(charge)/2,0,(alpha<<24)|0xFFA287,true);
+                } finally { pose.popMatrix(); }
+            }
+        } finally { pose.popMatrix(); }
     }
 
     static String fit(Font font, String text, int width) {

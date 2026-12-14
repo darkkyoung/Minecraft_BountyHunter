@@ -69,9 +69,7 @@ final class BountyMenu {
         player.sendSystemMessage(Component.literal("§6§l[ 바운티 헌터 · 모드 설정 ]"));
         player.sendSystemMessage(Component.literal("접속 중인 모든 플레이어가 함께 시작합니다."));
         var nickname = Component.literal("내 닉네임: " + BountyServer.nickname(server, player) + " ");
-        append(nickname, Component.literal("[설정]").withStyle(style -> style.withBold(true).withColor(ChatFormatting.AQUA)
-                .withClickEvent(new ClickEvent.SuggestCommand("/bountyhunter nickname set "))
-                .withHoverEvent(new HoverEvent.ShowText(Component.literal("한글·영문·숫자·밑줄 1~16자 입력 후 Enter")))));
+        append(nickname, button("[설정]", "nickname open", ChatFormatting.AQUA, "닉네임 입력 창 열기"));
         append(nickname, button("[기본값]", "nickname reset", ChatFormatting.GRAY, "원래 Minecraft 이름으로 복원"));
         player.sendSystemMessage(nickname);
         if(operator||owner) {
@@ -90,6 +88,14 @@ final class BountyMenu {
             append(reset,button("[ON]","config resettime on",rules.resetTime()?ChatFormatting.GREEN:ChatFormatting.GRAY,"시작할 때 아침으로 초기화"));
             append(reset,button("[OFF]","config resettime off",!rules.resetTime()?ChatFormatting.GREEN:ChatFormatting.GRAY,"현재 월드 시간 유지"));
             player.sendSystemMessage(reset);
+            var inventoryReset = Component.literal("인벤토리 초기화 ");
+            append(inventoryReset, button("[ON]", "config resetinventory on", BountyServer.resetsInventory(server)?ChatFormatting.GREEN:ChatFormatting.GRAY,
+                    "주의: 게임 시작 시 모든 참가자의 소지품·방어구·보조 손 삭제"));
+            append(inventoryReset, button("[OFF]", "config resetinventory off", !BountyServer.resetsInventory(server)?ChatFormatting.GREEN:ChatFormatting.GRAY,
+                    "기존 소지품 유지 (기본값)"));
+            player.sendSystemMessage(inventoryReset);
+            if (BountyServer.resetsInventory(server))
+                player.sendSystemMessage(Component.literal("주의: 시작 시 모든 참가자의 인벤토리를 삭제합니다.").withStyle(ChatFormatting.RED));
             player.sendSystemMessage(button("[게임 시작]","matchui start",ChatFormatting.GREEN,"접속 중인 모든 플레이어와 시작"));
         } else {
             player.sendSystemMessage(Component.literal("제한 시간: "+(rules.minutes()==0?"무제한":rules.minutes()+"분")+" · "+(rules.teamCount()==0?"개인전":"팀전 "+rules.teamCount()+"팀")));

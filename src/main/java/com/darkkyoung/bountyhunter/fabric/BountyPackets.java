@@ -29,6 +29,8 @@ public final class BountyPackets {
         PayloadTypeRegistry.clientboundPlay().register(OpenGuide.TYPE, OpenGuide.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(PurchaseRequest.TYPE, PurchaseRequest.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(ApplyTiers.TYPE, ApplyTiers.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(OpenNickname.TYPE, OpenNickname.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(ApplyNickname.TYPE, ApplyNickname.CODEC);
     }
 
     public record Submit(UUID matchId, int slot, long generation, boolean offHand) implements CustomPacketPayload {
@@ -182,6 +184,21 @@ public final class BountyPackets {
                 (buf, p) -> { buf.writeUUID(p.match()); buf.writeUtf(p.dimension(), 128); buf.writeBlockPos(p.position()); },
                 buf -> new Tracking(buf.readUUID(), buf.readUtf(128), buf.readBlockPos()));
         @Override public Type<Tracking> type() { return TYPE; }
+    }
+
+    public record OpenNickname(UUID match, String name, String account) implements CustomPacketPayload {
+        public static final Type<OpenNickname> TYPE = new Type<>(Identifier.fromNamespaceAndPath("bountyhunter", "open_nickname_v1"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, OpenNickname> CODEC = StreamCodec.of(
+                (buf,p)->{buf.writeUUID(p.match());buf.writeUtf(p.name(),16);buf.writeUtf(p.account(),16);},
+                buf->new OpenNickname(buf.readUUID(),buf.readUtf(16),buf.readUtf(16)));
+        @Override public Type<OpenNickname> type(){return TYPE;}
+    }
+    public record ApplyNickname(UUID match, String name) implements CustomPacketPayload {
+        public static final Type<ApplyNickname> TYPE = new Type<>(Identifier.fromNamespaceAndPath("bountyhunter", "apply_nickname_v1"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, ApplyNickname> CODEC = StreamCodec.of(
+                (buf,p)->{buf.writeUUID(p.match());buf.writeUtf(p.name(),16);},
+                buf->new ApplyNickname(buf.readUUID(),buf.readUtf(16)));
+        @Override public Type<ApplyNickname> type(){return TYPE;}
     }
 
     public record OpenGuide(UUID match) implements CustomPacketPayload {

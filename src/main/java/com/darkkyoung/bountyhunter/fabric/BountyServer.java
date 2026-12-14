@@ -49,6 +49,7 @@ public final class BountyServer {
         private boolean legacy;
         private int countdownTicks;
         private int countdownSeconds = 5;
+        private boolean resetInventory;
         private int playTicks;
         private MatchState persisted;
         private boolean faulted;
@@ -67,6 +68,16 @@ public final class BountyServer {
     public static void register() {
         BountyPackets.register();
         BountyCommands.register();
+        ServerPlayNetworking.registerGlobalReceiver(BountyPackets.ApplyNickname.TYPE, (packet, context) -> {
+            var player = context.player();
+            var server = player.level().getServer();
+            var session = session(server);
+            if (session == null || !session.snapshot().matchId().equals(packet.match()) || !setNickname(server, player, packet.name())) {
+                message(player, "닉네임 설정 실패 · 게임 시작 전 한글·영문·숫자·밑줄 1~16자");
+                return;
+            }
+            BountyMenu.setup(server, player);
+        });
         ServerLifecycleEvents.SERVER_STARTED.register(BountyServer::load);
         ServerTickEvents.END_SERVER_TICK.register(BountyServer::tickCountdown);
         ServerTickEvents.END_SERVER_TICK.register(BountyServer::tickGame);
@@ -360,6 +371,17 @@ public final class BountyServer {
         }
     }
 
+    static boolean resetsInventory(MinecraftServer server) {
+        var world = SESSIONS.get(server);
+        return world != null && world.resetInventory;
+    }
+    static boolean setInventoryReset(MinecraftServer server, boolean value) {
+        var world = SESSIONS.get(server);
+        var session = session(server);
+        if (world == null || session == null || countingDown(server) || session.snapshot().stage() != Stage.WAITING) return false;
+        world.resetInventory = value;
+        return true;
+    }
     static boolean countingDown(MinecraftServer server) {
         var world = SESSIONS.get(server);
         return world != null && world.countdownTicks > 0;
@@ -458,7 +480,14 @@ public final class BountyServer {
         if (remaining == 0) {
             restoreCountdownPlayers(server, session);
             try {
-                if (!session.start(id -> eligible(session.catalog(), server.getPlayerList().getPlayer(id)))) return;
+                if (!session.start(id -> eligible(session.catalog(), server.getPlayerList().getPlayer(id), !world.resetInventory))) return;
+                if (world.resetInventory) {
+                    for (var id : session.snapshot().participants().keySet()) {
+                        var player = server.getPlayerList().getPlayer(id);
+                        clearStartingInventory(player);
+                    }
+                    world.resetInventory = false; // destructive option is opt-in for each new round
+                }
                 world.playTicks = 0;
                 if (session.snapshot().rules().resetTime()) command(server, "time of minecraft:overworld set 0");
             } catch (RuntimeException failure) {
@@ -528,6 +557,7 @@ public final class BountyServer {
         var world = SESSIONS.get(server);
         if (world == null) return;
         world.nicknames.clear();
+        world.resetInventory = false;
         if (!world.legacy) return;
         var catalog = PlaytestCatalog.load();
         world.store = new MatchStore(server.getWorldPath(LevelResource.ROOT).resolve(MATCH_FILE), catalog);
@@ -629,11 +659,21 @@ public final class BountyServer {
                 packet.slot(), packet.generation()), tick, held::shrink, eligible(session.catalog(), player));
     }
 
+    static void clearStartingInventory(ServerPlayer player) {
+        var inventory = player.getInventory();
+        for (int i = 0; i < inventory.getContainerSize(); i++) inventory.setItem(i, ItemStack.EMPTY);
+        player.containerMenu.setCarried(ItemStack.EMPTY);
+        player.containerMenu.broadcastChanges();
+    }
+
     // Draw-time progression gate. Existing assignments remain valid after travel.
     private static Predicate<Catalog.Entry> eligible(Catalog catalog, ServerPlayer player) {
+        return eligible(catalog, player, true);
+    }
+    private static Predicate<Catalog.Entry> eligible(Catalog catalog, ServerPlayer player, boolean includeInventory) {
         if (!catalog.expanded()) return e -> true;
         var possessed = new java.util.HashSet<String>();
-        if (player != null) {
+        if (player != null && includeInventory) {
             var inventory = player.getInventory();
             for (int i = 0; i < inventory.getContainerSize(); i++) {
                 var stack = inventory.getItem(i);
