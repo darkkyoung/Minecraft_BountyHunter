@@ -198,7 +198,7 @@ public final class BountyPackets {
     public record Lobby(int page, boolean admin, String nickname, int minutes, int teams, boolean resetTime,
                         boolean resetInventory, boolean ready, int revision, int countdown, List<LobbyMember> members) implements CustomPacketPayload {
         public Lobby { members=List.copyOf(members); }
-        public static final int UPDATE = 255;
+        public static final int ROOM = 4, UPDATE = 255;
         public boolean canStart() {
             return admin && ready && !members.isEmpty() && members.stream().allMatch(m -> m.confirmed() && m.eligible());
         }

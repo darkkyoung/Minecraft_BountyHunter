@@ -15,7 +15,7 @@ import net.minecraft.resources.Identifier;
 /** Only explicit navigation opens a screen. Roster updates never take focus from another screen. */
 public final class LobbyScreen extends Screen {
     private static final int GOLD=0xFFFFDC84, PAPER=0xFFFFECD0, GREEN=0xFF99E49D, ALERT=0xFFFFA287;
-    private static final int HOME=0, HELP=1, SETTINGS=2, TEAMS=3, ROOM=4;
+    private static final int HOME=0, HELP=1, SETTINGS=2, TEAMS=3, ROOM=Lobby.ROOM;
     private static final Identifier SUNSET=Identifier.fromNamespaceAndPath("bountyhunter","frontier_scene_0");
     private static final Identifier TRADE=Identifier.fromNamespaceAndPath("bountyhunter","frontier_scene_1");
     private Lobby data;
@@ -105,6 +105,7 @@ public final class LobbyScreen extends Screen {
     }
 
     private void pagination(int y) {
+        if (lastPage()==0) return;
         button("‹",12,y,21,false,()->{teamPage--; rebuildWidgets();}).active=teamPage>0;
         button("›",72,y,21,false,()->{teamPage++; rebuildWidgets();}).active=teamPage<lastPage();
     }
@@ -206,9 +207,10 @@ public final class LobbyScreen extends Screen {
 
     private void roster(GuiGraphicsExtractor g) {
         boolean room=page==ROOM;
-        line(g,(teamPage+1)+"/"+(lastPage()+1),36,137,PAPER);
+        if (lastPage()>0) line(g,(teamPage+1)+"/"+(lastPage()+1),36,137,PAPER);
+        else if (room) line(g,"참가자 "+data.members().size()+"명",13,137,GOLD);
         if (room) {
-            line(g,mode()+"  ·  "+duration()+"  ·  "+data.countdown()+"초 후 출발  ·  "+(data.resetTime()?"아침 시작":"시간 유지"),12,29,PAPER);
+            line(g,mode()+"  ·  "+duration()+"  ·  카운트다운 "+data.countdown()+"초  ·  "+(data.resetTime()?"아침 시작":"시간 유지"),12,29,PAPER);
             line(g,inventory(),12,42,data.resetInventory()?ALERT:PAPER);
             long count=data.members().stream().filter(LobbyMember::confirmed).count();
             line(g,"준비 "+count+" / "+data.members().size(),w-92,42,GREEN);
@@ -216,17 +218,19 @@ public final class LobbyScreen extends Screen {
                     !data.ready()?"팀 배정 필요":data.members().stream().anyMatch(m->!m.eligible())?"모드 버전 · 생존 상태 확인":
                     count==data.members().size()?"전원 준비 완료":"모두 준비하면 방장이 시작합니다";
             line(g,status,100,137,data.canStart()?GREEN:GOLD);
+            g.fill(left+12,top+155,left+w-12,top+156,0xFF865731);
         } else line(g,data.ready()?"팀 배정 완료":"각 팀에 한 명 이상 필요",120,33,GOLD);
         for(int i=teamPage*4;i<Math.min(data.members().size(),teamPage*4+4);i++) {
             var member=data.members().get(i);
             int y=(room?55:52)+(i%4)*18;
             boolean mine=member.id().equals(minecraft.player.getUUID());
-            g.fill(left+12,top+y,left+w-12,top+y+17,mine?0xFF583B24:0xFF34241C);
+            g.fill(left+12,top+y,left+w-12,top+y+17,mine?0xEF583B24:0xDE34241C);
             var info=minecraft.getConnection()==null?null:minecraft.getConnection().getPlayerInfo(member.id());
             var skin=info!=null?info.getSkin():DefaultPlayerSkin.get(member.id());
             PlayerFaceExtractor.extractRenderState(g,skin,left+15,top+y+2,13);
             String name=(member.host()?"[방장] ":"")+member.name();
-            line(g,BountyHud.fit(font,name,room?w-154:w/2-40),33,y+4,mine?GOLD:PAPER);
+            int nameWidth=room?(data.teams()==0?w-108:w-149):w/2-40;
+            line(g,BountyHud.fit(font,name,nameWidth),33,y+4,mine?GOLD:PAPER);
             if (room) {
                 if(data.teams()>0) line(g,MatchRules.teamName(member.team()),w-114,y+4,GOLD);
                 line(g,!member.eligible()?"참가 불가":member.confirmed()?"준비 완료":"대기 중",w-70,y+4,
@@ -248,9 +252,19 @@ public final class LobbyScreen extends Screen {
                 default -> data.admin()?"모드 설정":"개인 설정";
             };
             line(g,title,(w-font.width(title))/2,10,GOLD);
+            if (page==ROOM || (page==SETTINGS && !data.admin())) {
+                int y=26;
+                g.blitSprite(GuiPipeline.TEXTURED,SUNSET,left+5,top+y,w-10,100);
+                g.fill(left+5,top+y,left+w-5,top+y+100,0xC9211710);
+                for(int i=0;i<32;i++)
+                    g.fill(left+5,top+y+68+i,left+w-5,top+y+69+i,((i+1)*7<<24)|0x211710);
+            }
             if (page==ROOM || page==TEAMS) roster(g);
             else {
-                line(g,BountyHud.fit(font,"나 · "+data.nickname(),w-172),12,31,PAPER);
+                var info=minecraft.getConnection()==null?null:minecraft.getConnection().getPlayerInfo(minecraft.player.getUUID());
+                var skin=info!=null?info.getSkin():DefaultPlayerSkin.get(minecraft.player.getUUID());
+                PlayerFaceExtractor.extractRenderState(g,skin,left+12,top+28,14);
+                line(g,BountyHud.fit(font,data.nickname(),w-192),31,31,PAPER);
                 if (data.admin()) {
                     line(g,"제한 시간 · "+duration(),12,51,PAPER);
                     line(g,"직접 입력",12,93,PAPER);

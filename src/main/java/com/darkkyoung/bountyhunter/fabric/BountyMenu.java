@@ -34,11 +34,12 @@ final class BountyMenu {
                 .thenComparing(BountyPackets.LobbyMember::name).thenComparing(BountyPackets.LobbyMember::id)).toList();
     }
 
-    static void refresh(MinecraftServer server) {
+    static void refresh(MinecraftServer server, boolean reopenRoom) {
         var members = members(server);
         boolean assigned = BountyServer.session(server).snapshot().rules().ready(BountyServer.online(server).keySet());
         for (var player : server.getPlayerList().getPlayers())
-            sendLobby(server, player, BountyPackets.Lobby.UPDATE, members, assigned);
+            sendLobby(server, player, reopenRoom && !BountyServer.usesChatMenu(server, player)
+                    ? BountyPackets.Lobby.ROOM : BountyPackets.Lobby.UPDATE, members, assigned);
     }
 
     private static void sendLobby(MinecraftServer server, ServerPlayer player, int page,
@@ -102,8 +103,6 @@ final class BountyMenu {
         if (popup(server,player,2)) return;
         clearMenu(player, false);
         var rules=session.snapshot().rules();
-        boolean operator=BountyCommands.isGameAdmin(player.createCommandSourceStack());
-        boolean owner=BountyCommands.isLocalHost(server,player);
         player.sendSystemMessage(Component.literal("§8━━━━━━━━━━━━━━━━━━━━━━━━━━"));
         player.sendSystemMessage(Component.literal("§6§l[ 바운티 헌터 · 모드 설정 ]"));
         player.sendSystemMessage(Component.literal("접속 중인 모든 플레이어가 함께 시작합니다."));

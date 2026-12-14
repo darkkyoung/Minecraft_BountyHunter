@@ -67,6 +67,10 @@ public final class ClientBootGameTest implements FabricClientGameTest {
                 context.waitFor(client -> client.player != null && available(client.player.connection, "join"), 200);
                 profile = context.computeOnClient(client -> client.player.getGameProfile());
                 context.waitForScreen(com.darkkyoung.bountyhunter.client.LobbyScreen.class);
+                capture(context, "bountyhunter-lobby-join-with-vanilla-notices");
+                // Capture the artwork separately after native connection toasts. Never clear these in the mod.
+                context.runOnClient(client -> client.gui.toastManager().clear());
+                context.waitTicks(4);
                 capture(context, "bountyhunter-lobby-welcome");
                 context.clickScreenButton("시작하기");
                 capture(context, "bountyhunter-lobby-instructions");
@@ -491,6 +495,13 @@ public final class ClientBootGameTest implements FabricClientGameTest {
             context.runOnClient(client -> check(!available(client.player.connection, "start"), "Cheats should still be disabled"));
             context.clickScreenButton("대기방");
             check(!context.computeOnClient(client -> startEnabled(client.gui.screen())), "Start enabled before confirmation");
+            context.clickScreenButton("준비 완료");
+            context.waitFor(client -> startEnabled(client.gui.screen()), 60);
+            context.clickScreenButton("모드 설정");
+            context.clickScreenButton("15분");
+            context.waitTicks(8);
+            context.clickScreenButton("대기방");
+            check(!context.computeOnClient(client -> startEnabled(client.gui.screen())), "Rule change retained readiness");
             context.clickScreenButton("준비 완료");
             context.waitFor(client -> startEnabled(client.gui.screen()), 60);
             context.clickScreenButton("준비 취소");

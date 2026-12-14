@@ -52,6 +52,7 @@ public final class BountyServer {
         private boolean resetInventory;
         private final com.darkkyoung.bountyhunter.core.LobbyReady ready = new com.darkkyoung.bountyhunter.core.LobbyReady();
         private boolean lobbyDirty;
+        private boolean reopenRoom;
         private UUID lastHost;
         private java.util.Set<UUID> lastEligible = java.util.Set.of();
         private void invalidateLobby() {
@@ -503,7 +504,8 @@ public final class BountyServer {
             world.lastHost = host;
             world.lastEligible = eligible;
             world.lobbyDirty = false;
-            BountyMenu.refresh(server);
+            BountyMenu.refresh(server, world.reopenRoom);
+            world.reopenRoom = false;
         }
     }
 
@@ -538,6 +540,8 @@ public final class BountyServer {
         var world = SESSIONS.get(server);
         if (world == null || world.countdownTicks <= 0) return false;
         world.countdownTicks = 0;
+        world.reopenRoom = true;
+        world.invalidateLobby();
         restoreCountdownPlayers(server, world.session);
         for (var id : world.session.snapshot().participants().keySet()) {
             var player = server.getPlayerList().getPlayer(id);
@@ -645,6 +649,7 @@ public final class BountyServer {
         var world = SESSIONS.get(server);
         if (world == null) return;
         world.invalidateLobby();
+        world.reopenRoom = true;
         world.nicknames.clear();
         world.resetInventory = false;
         if (!world.legacy) return;
@@ -652,6 +657,7 @@ public final class BountyServer {
         world.store = new MatchStore(server.getWorldPath(LevelResource.ROOT).resolve(MATCH_FILE), catalog);
         world.session = new SessionBoards(catalog, new Random(), world.session.snapshot());
         world.legacy = false;
+        server.getPlayerList().getPlayers().forEach(player -> syncTiers(server, player));
     }
 
     static SessionBoards session(MinecraftServer server) {
