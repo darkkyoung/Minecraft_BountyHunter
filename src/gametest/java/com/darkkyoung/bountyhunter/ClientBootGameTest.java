@@ -453,6 +453,7 @@ public final class ClientBootGameTest implements FabricClientGameTest {
             context.waitFor(client -> BountyClient.teamRankings().teams().stream()
                     .anyMatch(t -> t.id() == 0 && t.rank() == 3 && t.score().intValue() == earned - 550), 100);
             GuideClientProbe.openShopDirect(context);
+            GuideClientProbe.verifyLuckyOffer(context);
             context.clickScreenButton("10 G");
             context.clickScreenButton("10 G 확인");
             GuideClientProbe.waitForLucky(context);

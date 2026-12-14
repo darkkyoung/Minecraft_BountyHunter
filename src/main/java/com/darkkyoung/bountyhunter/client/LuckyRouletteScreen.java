@@ -25,8 +25,14 @@ final class LuckyRouletteScreen extends Screen {
     }
     @Override protected void init() {
         panel=Math.min(306,width-12);left=(width-panel)/2;top=(height-150)/2;
-        back=addRenderableWidget(new FrontierButton(font,"상점으로",left+(panel-82)/2,top+119,82,20,true,this::onClose));
-        back.visible=complete();
+        back = null;
+        if (complete()) showBackButton();
+    }
+    private void showBackButton() {
+        if (back == null) {
+            back = addRenderableWidget(new FrontierButton(font, "상점으로",
+                    left + (panel - 82) / 2, top + 119, 82, 20, true, this::onClose));
+        }
     }
     private double position() {
         double t=Math.clamp((System.nanoTime()-start)/(LuckyDraw.SPIN_TICKS*50_000_000.0),0,1);
@@ -43,7 +49,7 @@ final class LuckyRouletteScreen extends Screen {
         if(complete()) {
             if(revealedTicks++==0 && minecraft.player!=null)
                 minecraft.player.playSound(roll.tier().equals("X")?SoundEvents.VILLAGER_NO:SoundEvents.EXPERIENCE_ORB_PICKUP,0.9f,1.15f);
-            back.visible=true;
+            showBackButton();
         }
     }
     @Override public void extractBackground(GuiGraphicsExtractor g){g.fill(0,0,width,height,0x99100905);}

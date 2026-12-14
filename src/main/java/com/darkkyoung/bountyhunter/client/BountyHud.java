@@ -287,8 +287,8 @@ final class BountyHud {
         if (!icon.isEmpty()) drawCenteredItem(g, icon, x + 2, y + 3, 22);
         String name = view.koreanName().isEmpty() && !icon.isEmpty() ? icon.getHoverName().getString() : view.koreanName();
         g.text(mc.font, fit(mc.font, name, 47), x + 25, y + 7, success ? WHITE : INK, false);
-        String requirement = success ? "✓ 완료" : "×" + view.quantity();
-        g.text(mc.font, requirement, x + 25, y + 16, success ? WHITE : tier.ink(), false);
+        String requirement = posterRequirement(view.quantity(), success);
+        if (!requirement.isEmpty()) g.text(mc.font, requirement, x + 25, y + 16, success ? WHITE : tier.ink(), false);
 
         // Each badge hangs over the edge of its card by roughly a quarter.
         g.fill(x + 62, y - 3, x + 75, y + 7, tier.ink());
@@ -297,6 +297,10 @@ final class BountyHud {
         int rewardWidth = mc.font.width(reward) + 4;
         g.fill(x + 75 - rewardWidth, y + 22, x + 75, y + 32, success ? 0xFF225E43 : tier.ink());
         g.text(mc.font, reward, x + 73 - mc.font.width(reward), y + 23, success ? GREEN : tier.light(), false);
+    }
+
+    static String posterRequirement(int quantity, boolean success) {
+        return success ? "✓ 완료" : quantity > 1 ? "×" + quantity : "";
     }
 
     private static void drawCenteredItem(GuiGraphicsExtractor g, ItemStack item, int x, int y, int size) {
