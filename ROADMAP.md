@@ -1,10 +1,11 @@
 # Bounty Hunter — 개발 로드맵
 
-## 2026-12-14 — Alpha 17 중앙 시작 메뉴 및 단일 아이템 경제 후보
+## 2026-12-14 · Alpha 17 멀티 대기방과 단일 수집
 
-- 월드 접속 시 작은 중앙 환영 팝업, 시작하기 → 게임 방법 → 모드 설정 → 게임 시작 → 카운트다운. 월드 배경 가리지 않음. 서버가 방장 권한, 경기 설정, 팀 배정을 검증. 닉네임/티어 편집 후 설정 복귀. 명령과 /bountyhunter chatmenu 호환 유지.
-- 새 26.4 경기의 모든 활성 후보 1개, 보상 F/E/D/C/B/A=5/25/150/750/4000/25000 G. 가격은 플레이테스트 초안, 상점 비용과 티어 확률 유지. 이전 full(100), bulk, legacy 저장은 기존 카탈로그로 복원; 새 경기부터 단일 아이템(101). 도감은 서버 경제 모드로 동기화.
-- 앞선 Alpha 17 PR #19의 CI 49237836033은 성공. 새 변경은 별도 재검증 및 배포 대상. 실제 다인 UX와 경제 밸런스는 사용자 플레이테스트 필요.
+[dev-mc26.4-74-c87caf5d2045](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-74-c87caf5d2045) · [PR #19](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/19) · [검증 607cae9f](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49277743370) · [main c87caf5d](https://github.com/darkkyoung/Minecraft_BountyHunter/commit/c87caf5d20452222e5efb21c86e041e8e66cc0ac) · [개발판 배포 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49278390289)
+
+- 완료한 범위는 시작과 설명 일러스트, 호스트·참가자 설정 분리, 서버가 확인하는 준비 상태, B/N/U 바로가기와 전 티어 1개 제출이다.
+- 다음 알파에서는 서로 다른 PC 두 대 이상으로 팀 배정 변경, 재접속, 준비 취소 및 재시작을 확인한다. 첫 구매까지 걸린 시간과 티어별 보상 기여도를 기록한 뒤 가격을 재검토한다.
 
 ## 2026-12-14 — Alpha 17 경기 설정 및 구매 연출 후보
 

@@ -1,10 +1,12 @@
 # 개발일지
 
-## 2026-12-14 — Alpha 17 중앙 시작 메뉴 및 단일 아이템 경제 후보
+## 2026-12-14 · Alpha 17 멀티 대기방과 단일 수집
 
-- 월드 접속 시 작은 중앙 환영 팝업, 시작하기 → 게임 방법 → 모드 설정 → 게임 시작 → 카운트다운. 월드 배경 가리지 않음. 서버가 방장 권한, 경기 설정, 팀 배정을 검증. 닉네임/티어 편집 후 설정 복귀. 명령과 /bountyhunter chatmenu 호환 유지.
-- 새 26.4 경기의 모든 활성 후보 1개, 보상 F/E/D/C/B/A=5/25/150/750/4000/25000 G. 가격은 플레이테스트 초안, 상점 비용과 티어 확률 유지. 이전 full(100), bulk, legacy 저장은 기존 카탈로그로 복원; 새 경기부터 단일 아이템(101). 도감은 서버 경제 모드로 동기화.
-- 앞선 Alpha 17 PR #19의 CI 49237836033은 성공. 새 변경은 별도 재검증 및 배포 대상. 실제 다인 UX와 경제 밸런스는 사용자 플레이테스트 필요.
+[dev-mc26.4-74-c87caf5d2045](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-74-c87caf5d2045) · [PR #19](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/19) · [검증 607cae9f](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49277743370) · [main c87caf5d](https://github.com/darkkyoung/Minecraft_BountyHunter/commit/c87caf5d20452222e5efb21c86e041e8e66cc0ac) · [개발판 배포 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49278390289)
+
+- 기존 실패 화면에서 늦게 도착한 설정 팝업이 HUD를 가렸다. 설명에서 설정으로 바로 이동하고 수신한 참가자 갱신은 열린 화면에만 반영한다. 단축키 그림은 각각 별도 영역에서 확인한다.
+- 방장을 포함한 전원 준비를 서버에서 검사한다. 설정 버전이 다른 준비 입력은 거절한다. F부터 A까지 기존 초안 가격을 10/50/200/800/3,500/15,000 G로 변경했다.
+- 단위 검사, [전용 서버 6건과 JAR 재현성](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49278390289/job/151614502001), [실제 Fabric 클라이언트](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49278390289/job/151614501317), [Windows 런처](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49278390289/job/151615533405), [공개 파일 다운로드·기존 EXE 갱신·재실행](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49278390289/job/151616636388)을 통과했다. PR과 dev 74의 JAR SHA-256은 `59d969204751cd8f1f6c027e21cbabb90ed98fd2221d2bfaa85377b6a0ebee2c`로 일치한다. 실사용 PC 여러 대의 동시 조작과 밸런스는 미검증이다.
 
 ## 2026-12-14 — Alpha 17 경기 설정 및 구매 연출 후보
 

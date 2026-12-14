@@ -1,10 +1,12 @@
 # 프로젝트 인수인계
 
-## 2026-12-14 — Alpha 17 중앙 시작 메뉴 및 단일 아이템 경제 후보
+## 2026-12-14 · Alpha 17 멀티 대기방과 단일 수집
 
-- 월드 접속 시 작은 중앙 환영 팝업, 시작하기 → 게임 방법 → 모드 설정 → 게임 시작 → 카운트다운. 월드 배경 가리지 않음. 서버가 방장 권한, 경기 설정, 팀 배정을 검증. 닉네임/티어 편집 후 설정 복귀. 명령과 /bountyhunter chatmenu 호환 유지.
-- 새 26.4 경기의 모든 활성 후보 1개, 보상 F/E/D/C/B/A=5/25/150/750/4000/25000 G. 가격은 플레이테스트 초안, 상점 비용과 티어 확률 유지. 이전 full(100), bulk, legacy 저장은 기존 카탈로그로 복원; 새 경기부터 단일 아이템(101). 도감은 서버 경제 모드로 동기화.
-- 앞선 Alpha 17 PR #19의 CI 49237836033은 성공. 새 변경은 별도 재검증 및 배포 대상. 실제 다인 UX와 경제 밸런스는 사용자 플레이테스트 필요.
+[dev-mc26.4-74-c87caf5d2045](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-74-c87caf5d2045) · [PR #19](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/19) · [검증 607cae9f](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49277743370) · [main c87caf5d](https://github.com/darkkyoung/Minecraft_BountyHunter/commit/c87caf5d20452222e5efb21c86e041e8e66cc0ac) · [개발판 배포 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49278390289)
+
+서버·클라이언트 동일 빌드가 필요하다. `lobby_v2`로 접속자, 준비, 버전, 방장, 팀 및 초기화 옵션을 공유한다. 대기방의 준비 상태는 서버 메모리에만 둔다. [운영 안내](docs/MATCH_OPERATIONS.md)와 [확인 항목](docs/TESTING.md)을 참고한다.
+
+다음 완료 조건은 2인 이상이 팀전에서 다른 스킨 및 닉네임을 확인하고, 준비 후 설정 변경과 재접속 시 시작이 차단되며, 전원 재확인 후 정상 시작하는 것이다. 실제 사용자 환경의 플레이 시간별 경제 지표도 수집한다.
 
 ## 2026-12-14 — Alpha 17 경기 설정 및 구매 연출 후보
 

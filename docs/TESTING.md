@@ -1,5 +1,13 @@
 # 검증 계획
 
+## 2026-12-14 · Alpha 17 멀티 대기방과 단일 수집
+
+[PR #19](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/19) · [검증 607cae9f](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49277743370) · [main c87caf5d](https://github.com/darkkyoung/Minecraft_BountyHunter/commit/c87caf5d20452222e5efb21c86e041e8e66cc0ac) · [개발판 배포 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49278390289)
+
+- 자동 검사에서 복수 UUID의 준비·취소·이전 버전 거절, 참가자와 방장의 화면 전환, 준비 전 시작 차단, U 편집과 저장·취소, B 도감과 N 상점, 새 경기의 단일 수량을 확인한다.
+- 추가로 로컬 Java에서 후보 1,391종 각각의 제출과 중복 거절, 여섯 티어 강제 적용(8,346가지), 1~1,000개 UUID의 준비 상태를 검사했다. 실제 접속 부하 시험은 별개다.
+- 별도 실사용 확인 항목은 실제 2인 이상 동시 접속, 다섯 명 이상 명단의 페이지 전환, 운영자 이탈, 서로 다른 GUI 배율과 변경된 단축키, 장시간 플레이 보상 분포다.
+
 Phase 1은 모드 빌드·서버/클라이언트 부트, Windows와 공개 배포 자동 검사를 구현한다. 실제 실행 결과는 DEVLOG와 해당 SHA의 Actions를 확인한다. Phase 2에서 아래 현상금의 자동 검증을 추가했다. 실제 통과 여부는 DEVLOG와 해당 PR/배포 SHA의 Actions를 확인한다. 경기 종료·서버 재시작 저장·실플레이는 별도 범위이다.
 
 | 영역 | 테스트 |
