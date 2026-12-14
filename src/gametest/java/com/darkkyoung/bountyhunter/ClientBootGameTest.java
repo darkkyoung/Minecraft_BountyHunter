@@ -2,6 +2,7 @@ package com.darkkyoung.bountyhunter;
 
 import com.darkkyoung.bountyhunter.client.BountyClient;
 import com.mojang.authlib.GameProfile;
+import com.mojang.blaze3d.platform.InputConstants;
 import java.math.BigInteger;
 import com.darkkyoung.bountyhunter.client.GuideClientProbe;
 import com.darkkyoung.bountyhunter.core.MatchState.Stage;
