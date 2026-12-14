@@ -42,6 +42,7 @@ public final class BountyServer {
     private BountyServer() {}
 
     private record Travel(UUID match, SafeTravel.Search search) {}
+    private record Lucky(UUID match, com.darkkyoung.bountyhunter.core.LuckyDraw.Prize prize, int due) {}
 
     private static final class WorldMatch {
         private MatchStore store;
@@ -67,6 +68,8 @@ public final class BountyServer {
         private final Map<UUID, String> nicknames = new HashMap<>();
         private final java.util.LinkedHashMap<UUID, DirectionSearch> tracking = new java.util.LinkedHashMap<>();
         private final Map<UUID, Travel> travel = new HashMap<>();
+        private final Map<UUID, Lucky> lucky = new HashMap<>();
+        private final Random luckyRandom = new Random();
 
         private WorldMatch(MatchStore store, SessionBoards session, MatchState persisted) {
             this.store = store;
@@ -94,6 +97,7 @@ public final class BountyServer {
         ServerTickEvents.END_SERVER_TICK.register(BountyServer::tickGame);
         ServerTickEvents.END_SERVER_TICK.register(BountyServer::tickTracking);
         ServerTickEvents.END_SERVER_TICK.register(BountyServer::tickTravel);
+        ServerTickEvents.END_SERVER_TICK.register(BountyServer::tickLucky);
         ServerPlayNetworking.registerGlobalReceiver(BountyPackets.PurchaseRequest.TYPE,
                 (packet, context) -> purchase(context.player(), packet));
         ServerPlayNetworking.registerGlobalReceiver(BountyPackets.ApplyTiers.TYPE,
@@ -102,6 +106,10 @@ public final class BountyServer {
             if (force || !server.overworld().noSave()) save(server);
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(BountyServer::cancelCountdown);
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+            var world=SESSIONS.get(server);
+            if(world!=null) for(var player:server.getPlayerList().getPlayers()) finishLucky(world,player,false);
+        });
         ServerLifecycleEvents.SERVER_STOPPED.register(SESSIONS::remove);
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
             var session = session(server);
@@ -109,6 +117,7 @@ public final class BountyServer {
             restoreCountdownMode(handler.player);
             var world = SESSIONS.get(server);
             if (world != null) {
+                finishLucky(world,handler.player,false);
                 world.purchaseTokens.remove(handler.player.getUUID());
                 world.chatMenu.remove(handler.player.getUUID());
                 world.invalidateLobby();
@@ -186,6 +195,38 @@ public final class BountyServer {
             syncWallet(server, player);
             return;
         }
+        if (world.lucky.containsKey(id)) {
+            receipt(player,"룰렛 진행 중 · 잠시 후 다시 시도하세요",false);
+            syncWallet(server,player);
+            return;
+        }
+        if (packet.product() == PurchaseRequest.LUCKY) {
+            if (!ServerPlayNetworking.canSend(player,BountyPackets.LuckyStart.TYPE)
+                    || !ServerPlayNetworking.canSend(player,BountyPackets.LuckyDone.TYPE)) {
+                receipt(player,"룰렛을 지원하는 최신 모드가 필요합니다",false);
+                syncWallet(server,player);
+                return;
+            }
+            if (session.snapshot().balance(id).compareTo(java.math.BigInteger.valueOf(SessionBoards.LUCKY_PRICE))<0) {
+                receipt(player,"골드가 부족합니다",false);
+                syncWallet(server,player);
+                return;
+            }
+            var roll=com.darkkyoung.bountyhunter.core.LuckyDraw.draw(session.catalog(),world.luckyRandom);
+            var item=BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.parse(roll.prize().itemId()));
+            if(item==net.minecraft.world.item.Items.AIR || session.buyLucky(id,packet.match())!=SessionBoards.Purchase.OK) {
+                receipt(player,"룰렛 구매 실패 · 차감 없음",false);
+                syncWallet(server,player);
+                return;
+            }
+            world.lucky.put(id,new Lucky(packet.match(),roll.prize(),
+                    server.getTickCount()+com.darkkyoung.bountyhunter.core.LuckyDraw.SPIN_TICKS));
+            syncWallets(server);
+            syncRankings(server,server.getPlayerList().getPlayers());
+            ServerPlayNetworking.send(player,new BountyPackets.LuckyStart(packet.match(),roll.strip(),
+                    roll.prize().tier(),koreanName(roll.prize().itemId())));
+            return;
+        }
         if (packet.product() == PurchaseRequest.TRACK && (world.tracking.containsKey(id) || world.tracking.size() >= 16
                 || !ServerPlayNetworking.canSend(player, BountyPackets.Tracking.TYPE))) {
             receipt(player, "탐색 중입니다 · 잠시 후 다시 시도하세요", false);
@@ -237,6 +278,43 @@ public final class BountyServer {
         }
         syncWallets(server);
         syncRankings(server, server.getPlayerList().getPlayers());
+    }
+
+    private static void tickLucky(MinecraftServer server) {
+        var world=SESSIONS.get(server);
+        if(world==null || world.lucky.isEmpty()) return;
+        for(var entry:java.util.List.copyOf(world.lucky.entrySet())) {
+            var player=server.getPlayerList().getPlayer(entry.getKey());
+            if(player!=null && (server.getTickCount()-entry.getValue().due()>=0 || !player.isAlive()))
+                finishLucky(world,player,true);
+        }
+    }
+
+    private static void finishLucky(WorldMatch world, ServerPlayer player, boolean notify) {
+        var lucky=world.lucky.remove(player.getUUID());
+        if(lucky==null) return;
+        var item=BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.parse(lucky.prize().itemId()));
+        boolean dropped=deliverLucky(player,new ItemStack(item,1));
+        if(notify && ServerPlayNetworking.canSend(player,BountyPackets.LuckyDone.TYPE)) {
+            ServerPlayNetworking.send(player,new BountyPackets.LuckyDone(lucky.match(),dropped));
+        }
+    }
+
+    /** Try ordinary inventory insertion (including stacks), then Q-like forward toss of remainder only. */
+    static boolean deliverLucky(ServerPlayer player, ItemStack stack) {
+        if(player.isAlive() && survival(player)) player.getInventory().add(stack);
+        if(stack.isEmpty()) {
+            player.containerMenu.broadcastChanges();
+            return false;
+        }
+        var thrown=new net.minecraft.world.entity.item.ItemEntity(player.level(),player.getX(),
+                player.getEyeY()-0.3,player.getZ(),stack);
+        var look=player.getLookAngle();
+        thrown.setDeltaMovement(look.x*0.3,look.y*0.3+0.1,look.z*0.3);
+        thrown.setPickUpDelay(40);
+        player.level().addFreshEntity(thrown);
+        player.containerMenu.broadcastChanges();
+        return true;
     }
 
     private static void tickTravel(MinecraftServer server) {

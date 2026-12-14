@@ -1,5 +1,11 @@
 # 개발일지
 
+## 2026-12-14 — Alpha 18 행운 상자 (검증 후보)
+
+- 10 G, 한 번에 아이템 1개. 꽝은 흙 25%; F/E/D/C/B/A는 30/24/13/6/1.8/0.2%의 초기 알파 확률(빈 티어는 비꽝 확률 내 재정규화). 승인된 활성 카탈로그에서 흙은 일반 풀 제외. 생존 중 개인/팀 지갑과 기존 구매 토큰으로 서버에서 결정하며 중복 구매 차단. 룰렛 90틱, 당첨 결과에 맞춰 감속. 인벤토리 삽입 우선, 남은 수량만 정면 투척. 정상 종료/접속 해제 시 지급 처리. 비정상 종료 중 트랜잭션 영속성과 실제 다인 플레이는 별도 검증 대상.
+- PR 검증 전 공개판은 dev 74 유지. 컴파일, 서버 인벤토리/차감, 실제 클라이언트, Windows 및 공개 업데이트 검사 성공 후 배포.
+
+
 ## 2026-12-14 · Alpha 17 멀티 대기방과 단일 수집
 
 [dev-mc26.4-74-c87caf5d2045](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-74-c87caf5d2045) · [PR #19](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/19) · [검증 607cae9f](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49277743370) · [main c87caf5d](https://github.com/darkkyoung/Minecraft_BountyHunter/commit/c87caf5d20452222e5efb21c86e041e8e66cc0ac) · [개발판 배포 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49278390289)
