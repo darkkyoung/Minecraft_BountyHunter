@@ -11,13 +11,15 @@ import net.minecraft.network.chat.Component;
 
 public final class NicknameScreen extends Screen {
     private final BountyPackets.OpenNickname data;
+    private final Screen parent;
     private EditBox name;
     private FrontierButton save;
     private int left, top;
     private String value;
-    public NicknameScreen(BountyPackets.OpenNickname data) {
+    public NicknameScreen(BountyPackets.OpenNickname data,Screen parent) {
         super(Component.literal("닉네임 설정"));
         this.data = data;
+        this.parent = parent;
         this.value = data.name();
     }
     @Override protected void init() {
@@ -43,7 +45,7 @@ public final class NicknameScreen extends Screen {
         if (event.key()==257 || event.key()==335) { if(valid(value)) apply(value); return true; }
         return super.keyPressed(event);
     }
-    @Override public void onClose() { minecraft.gui.setScreen(new ChatScreen("", false)); }
+    @Override public void onClose() { minecraft.gui.setScreen(parent); }
     @Override public void extractBackground(GuiGraphicsExtractor g) { g.fill(0,0,width,height,0x99000000); }
     @Override public void extractRenderState(GuiGraphicsExtractor g) {
         g.fill(left,top,left+218,top+104,0xFF48271A);

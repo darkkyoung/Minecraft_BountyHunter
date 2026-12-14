@@ -50,6 +50,7 @@ public final class BountyServer {
         private int countdownTicks;
         private int countdownSeconds = 5;
         private boolean resetInventory;
+        private final java.util.Set<UUID> chatMenu = new java.util.HashSet<>();
         private int playTicks;
         private MatchState persisted;
         private boolean faulted;
@@ -99,6 +100,7 @@ public final class BountyServer {
             var world = SESSIONS.get(server);
             if (world != null) {
                 world.purchaseTokens.remove(handler.player.getUUID());
+                world.chatMenu.remove(handler.player.getUUID());
                 world.tracking.remove(handler.player.getUUID());
                 world.travel.remove(handler.player.getUUID());
             }
@@ -149,7 +151,10 @@ public final class BountyServer {
         if (configure(server, rules -> {
             for (var entry : packet.edits().entrySet()) rules = rules.tier(entry.getKey(), entry.getValue());
             return rules;
-        })) message(player, "티어 표를 저장했습니다.");
+        })) {
+            message(player, "티어 표를 저장했습니다.");
+            if (!usesChatMenu(server,player)) BountyMenu.setup(server,player);
+        }
     }
 
     private static void purchase(ServerPlayer player, BountyPackets.PurchaseRequest packet) {
@@ -307,6 +312,11 @@ public final class BountyServer {
             } catch (IOException mismatch) {
                 // Only the known previous catalog is a valid fallback; corruption remains fatal.
                 if (!"Match catalog mismatch".equals(mismatch.getMessage())) throw mismatch;
+                catalog = PlaytestCatalog.loadPreviousFull();
+                store = new MatchStore(file, catalog);
+                try { state = store.load(); }
+                catch (IOException fullMismatch) {
+                    if (!"Match catalog mismatch".equals(fullMismatch.getMessage())) throw fullMismatch;
                 catalog = PlaytestCatalog.loadBulk();
                 store = new MatchStore(file, catalog);
                 try { state = store.load(); }
@@ -315,6 +325,7 @@ public final class BountyServer {
                     catalog = PlaytestCatalog.loadLegacy();
                     store = new MatchStore(file, catalog);
                     state = store.load();
+                }
                 }
                 legacy = true;
             }
@@ -371,6 +382,14 @@ public final class BountyServer {
         }
     }
 
+    static boolean usesChatMenu(MinecraftServer server, ServerPlayer player) {
+        var world = SESSIONS.get(server);
+        return world != null && world.chatMenu.contains(player.getUUID());
+    }
+    static void setChatMenu(MinecraftServer server, ServerPlayer player, boolean enabled) {
+        var world = SESSIONS.get(server);
+        if (world != null) { if(enabled) world.chatMenu.add(player.getUUID()); else world.chatMenu.remove(player.getUUID()); }
+    }
     static boolean resetsInventory(MinecraftServer server) {
         var world = SESSIONS.get(server);
         return world != null && world.resetInventory;
@@ -572,6 +591,8 @@ public final class BountyServer {
 
     private static void syncTiers(MinecraftServer server,ServerPlayer p) {
         var session=session(server);
+        if(session!=null && ServerPlayNetworking.canSend(p,BountyPackets.Economy.TYPE))
+            ServerPlayNetworking.send(p,new BountyPackets.Economy(session.catalog().entries().stream().allMatch(e->e.weight()==101)));
         if(session!=null && ServerPlayNetworking.canSend(p,BountyPackets.TierConfig.TYPE))
             ServerPlayNetworking.send(p,new BountyPackets.TierConfig(session.snapshot().rules().tiers()));
     }

@@ -22,6 +22,20 @@ final class BountyMenu {
             ServerPlayNetworking.send(player, new BountyPackets.MenuUi(close));
     }
 
+    private static boolean popup(MinecraftServer server,ServerPlayer player,int page) {
+        var session=BountyServer.session(server);
+        if(session==null||BountyServer.countingDown(server)||session.snapshot().stage()!=MatchState.Stage.WAITING
+                || BountyServer.usesChatMenu(server,player)||!ServerPlayNetworking.canSend(player,BountyPackets.Lobby.TYPE))return false;
+        var rules=session.snapshot().rules();
+        var online=BountyServer.online(server);
+        var members=online.entrySet().stream().sorted(java.util.Map.Entry.<java.util.UUID,String>comparingByValue().thenComparing(java.util.Map.Entry.comparingByKey()))
+                .map(e->new BountyPackets.LobbyMember(e.getKey(),e.getValue(),rules.teams().getOrDefault(e.getKey(),-1))).toList();
+        boolean admin=BountyCommands.isGameAdmin(player.createCommandSourceStack())||BountyCommands.isLocalHost(server,player);
+        ServerPlayNetworking.send(player,new BountyPackets.Lobby(page,admin,BountyServer.nickname(server,player),rules.minutes(),
+                rules.teamCount(),rules.resetTime(),BountyServer.resetsInventory(server),rules.ready(online.keySet()),members));
+        return true;
+    }
+
     static void show(MinecraftServer server, ServerPlayer player) {
         var session = BountyServer.session(server);
         if (session == null) {
@@ -38,6 +52,7 @@ final class BountyMenu {
         }
         clearMenu(player, false);
         if (state.stage() == MatchState.Stage.WAITING) {
+            if (popup(server,player,0)) return;
             player.sendSystemMessage(Component.literal("§8━━━━━━━━━━━━━━━━━━━━━━━━━━"));
             player.sendSystemMessage(Component.literal("◆ 바운티 헌터").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
             player.sendSystemMessage(Component.literal("바운티 헌터에 오신 것을 환영합니다!"));
@@ -61,6 +76,7 @@ final class BountyMenu {
             show(server, player);
             return;
         }
+        if (popup(server,player,2)) return;
         clearMenu(player, false);
         var rules=session.snapshot().rules();
         boolean operator=BountyCommands.isGameAdmin(player.createCommandSourceStack());
@@ -108,6 +124,7 @@ final class BountyMenu {
     static void teams(MinecraftServer server,ServerPlayer player) {
         var session=BountyServer.session(server);
         if(session==null || session.snapshot().rules().teamCount()==0) { setup(server,player); return; }
+        if (popup(server,player,3)) return;
         clearMenu(player,false);
         var rules=session.snapshot().rules();
         player.sendSystemMessage(Component.literal("§6§l[ 팀 배정 ]"));

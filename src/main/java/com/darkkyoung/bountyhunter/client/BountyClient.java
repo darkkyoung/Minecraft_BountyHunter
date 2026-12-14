@@ -40,6 +40,7 @@ public final class BountyClient implements ClientModInitializer {
     static BountyPackets.Receipt receipt;
     static int receiptTicks;
     static View receiptTarget;
+    private static BountyPackets.Lobby pendingLobby;
 
     public static BountyPackets.Wallet wallet() { return wallet; }
     static String balanceLabel() {
@@ -91,8 +92,12 @@ public final class BountyClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(com.darkkyoung.bountyhunter.fabric.BountyPackets.MenuUi.TYPE, (packet, context) -> {
             var client = context.client();
             client.gui.hud.getChat().clearMessages(false);
-            if (packet.closeChat() && client.gui.screen() instanceof net.minecraft.client.gui.screens.ChatScreen)
-                client.gui.setScreen(null);
+            if (packet.closeChat()) {
+                pendingLobby=null;
+                if (client.gui.screen() instanceof net.minecraft.client.gui.screens.ChatScreen
+                        || client.gui.screen() instanceof LobbyScreen || client.gui.screen() instanceof NicknameScreen
+                        || client.gui.screen() instanceof GuideScreen) client.gui.setScreen(null);
+            }
         });
         ClientPlayNetworking.registerGlobalReceiver(com.darkkyoung.bountyhunter.fabric.BountyPackets.TierConfig.TYPE,(packet,context)->GuideCatalog.setOverrides(packet.tiers()));
         ClientPlayNetworking.registerGlobalReceiver(Rankings.TYPE, (packet, context) -> {
@@ -124,9 +129,18 @@ public final class BountyClient implements ClientModInitializer {
             if (packet.dimension().isEmpty()) TrackingCompass.clear(); else TrackingCompass.start(packet);
         });
         ClientPlayNetworking.registerGlobalReceiver(BountyPackets.OpenGuide.TYPE,
-                (packet, context) -> context.client().gui.setScreen(new GuideScreen(packet.match())));
+                (packet, context) -> context.client().gui.setScreen(new GuideScreen(packet.match()).returnTo(context.client().gui.screen())));
+        ClientPlayNetworking.registerGlobalReceiver(BountyPackets.Economy.TYPE,(packet,context)->GuideCatalog.setSingle(packet.single()));
+        ClientPlayNetworking.registerGlobalReceiver(BountyPackets.Lobby.TYPE,(packet,context)->{
+            var client=context.client();
+            var old=client.gui.screen();
+            if(client.player!=null && client.level!=null && (old instanceof LobbyScreen || old instanceof NicknameScreen
+                    || old instanceof GuideScreen || old instanceof net.minecraft.client.gui.screens.ChatScreen))
+                client.gui.setScreen(new LobbyScreen(packet));
+            else pendingLobby=packet;
+        });
         ClientPlayNetworking.registerGlobalReceiver(BountyPackets.OpenNickname.TYPE,
-                (packet, context) -> context.client().gui.setScreen(new NicknameScreen(packet)));
+                (packet, context) -> context.client().gui.setScreen(new NicknameScreen(packet, context.client().gui.screen())));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> reset());
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (fieldGuide.consumeClick()) {
@@ -137,6 +151,9 @@ public final class BountyClient implements ClientModInitializer {
                 if (client.player != null && client.level != null && client.gui.screen() == null
                         && snapshot != null && wallet != null && ClientPlayNetworking.canSend(BountyPackets.PurchaseRequest.TYPE))
                     client.gui.setScreen(new BountyShopScreen(null, 0));
+            }
+            if(pendingLobby!=null && client.player!=null && client.level!=null && client.gui.screen()==null) {
+                var menu=pendingLobby;pendingLobby=null;client.gui.setScreen(new LobbyScreen(menu));
             }
             TrackingCompass.tick(client);
             if (receiptTicks > 0) receiptTicks--;
@@ -155,6 +172,8 @@ public final class BountyClient implements ClientModInitializer {
     private static void reset() {
         clearBoard();
         consumedPress = false;
+        pendingLobby=null;
+        GuideCatalog.setSingle(true);
         GuideCatalog.setOverrides(java.util.Map.of());
     }
 

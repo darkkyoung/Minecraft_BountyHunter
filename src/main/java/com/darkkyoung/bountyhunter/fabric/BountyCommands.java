@@ -43,6 +43,8 @@ final class BountyCommands {
                 .executes(ctx -> menu(ctx.getSource()))
                 .then(Commands.literal("version").executes(ctx -> ok(ctx.getSource(), BountyHunter.bootReport())))
                 .then(Commands.literal("setup").executes(ctx -> setup(ctx.getSource())))
+                .then(Commands.literal("chatmenu").executes(ctx -> chooseMenu(ctx.getSource(),true)))
+                .then(Commands.literal("popupmenu").executes(ctx -> chooseMenu(ctx.getSource(),false)))
                 // Vanilla checks privileged nodes before executing click events. These
                 // menu-only actions check the issuer on the server in their handlers.
                 .then(Commands.literal("matchui")
@@ -101,6 +103,11 @@ final class BountyCommands {
         return change(source, goal);
     }
 
+    private static int chooseMenu(CommandSourceStack source,boolean chat) {
+        var player=source.getPlayer();if(player==null)return 0;
+        BountyServer.setChatMenu(source.getServer(),player,chat);
+        return menu(source);
+    }
     private static int menu(CommandSourceStack source) {
         var player = source.getPlayer();
         if (player == null) return status(source);

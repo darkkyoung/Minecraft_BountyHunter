@@ -30,6 +30,7 @@ final class GuideScreen extends Screen {
     private final Map<String, String> searchIndex = new HashMap<>();
     private final Map<String, String> draft = new java.util.LinkedHashMap<>();
     private final UUID editMatch;
+    private Screen parent;
     private String tierSelection;
     private int selectedShopSlot;
     private String query = "";
@@ -51,6 +52,8 @@ final class GuideScreen extends Screen {
         this.editMatch = editMatch;
     }
 
+    GuideScreen returnTo(Screen parent) { this.parent=parent; return this; }
+    @Override public void onClose() { minecraft.gui.setScreen(parent); }
     @Override protected void init() {
         columns = Math.max(1, Math.min(MAX_COLUMNS, (width - 42) / CELL));
         int controls = editMatch == null ? 74 : 96;
@@ -101,7 +104,7 @@ final class GuideScreen extends Screen {
             command("저장", panelLeft + panelWidth - 60, footer, 48, () -> {
                 if (!draft.isEmpty() && ClientPlayNetworking.canSend(BountyPackets.ApplyTiers.TYPE))
                     ClientPlayNetworking.send(new BountyPackets.ApplyTiers(editMatch, Map.copyOf(draft)));
-                minecraft.gui.setScreen(null);
+                onClose();
             });
             command("취소", panelLeft + panelWidth - 112, footer, 48, this::onClose);
         }

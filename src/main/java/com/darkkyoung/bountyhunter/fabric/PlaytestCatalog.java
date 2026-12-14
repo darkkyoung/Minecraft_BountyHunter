@@ -21,7 +21,9 @@ final class PlaytestCatalog {
             "minecraft:dirt", "minecraft:cobblestone", "minecraft:oak_log", "minecraft:birch_log",
             "minecraft:sand", "minecraft:stick", "minecraft:coal", "minecraft:iron_ingot");
 
-    static Catalog load() {
+    static Catalog load() { return loadReviewed(true); }
+    static Catalog loadPreviousFull() { return loadReviewed(false); }
+    private static Catalog loadReviewed(boolean single) {
         if (!minecraftVersion().equals("26.4")) return load(false);
         var entries = new ArrayList<Catalog.Entry>();
         var ranges = new HashMap<String, Catalog.Range>();
@@ -32,9 +34,9 @@ final class PlaytestCatalog {
             var item = BuiltInRegistries.ITEM.getValue(id);
             if (item == null || item == Items.AIR || row.id().endsWith("_spawn_egg")) throw new IllegalStateException("Invalid candidate: " + id);
             int stack = new ItemStack(item).getMaxStackSize();
-            int min = Math.min(row.min(), stack), max = Math.min(row.max(), stack);
+            int min = single ? 1 : Math.min(row.min(), stack), max = single ? 1 : Math.min(row.max(), stack);
             // Distinct weight marker keeps old fixed-quantity saves from matching this catalog.
-            entries.add(new Catalog.Entry(row.id(), row.tier(), min, FullReview.reward(row.tier()), 100));
+            entries.add(new Catalog.Entry(row.id(), row.tier(), min, single ? FullReview.singleReward(row.tier()) : FullReview.reward(row.tier()), single ? 101 : 100));
             ranges.put(row.id(), new Catalog.Range(max, row.condition()));
         }
         return new Catalog(entries, ranges);

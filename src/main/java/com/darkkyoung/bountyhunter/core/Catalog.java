@@ -22,7 +22,7 @@ public record Catalog(List<Entry> entries, Map<String, Range> ranges) {
             int limit = switch (tier) { case "A" -> 1; case "B" -> 4; case "C" -> 16; default -> 64; };
             var range = ranges.get(e.itemId());
             int lo = Math.min(e.quantity(),limit), hi = Math.min(range.maximum(),limit);
-            changed.add(new Entry(e.itemId(),tier,lo,FullReview.reward(tier),e.weight()));
+            changed.add(new Entry(e.itemId(),tier,lo,(e.weight()==101 ? FullReview.singleReward(tier) : FullReview.reward(tier)),e.weight()));
             changedRanges.put(e.itemId(),new Range(hi,range.condition()));
         }
         return new Catalog(changed,changedRanges);
