@@ -16,7 +16,7 @@ import java.util.random.RandomGenerator;
 
 /** Mutable aggregate confined to one server thread. Persist its immutable snapshot on world save. */
 public final class SessionBoards {
-    public static final int REFRESH_PRICE = 50, TRACK_PRICE = 200, EYE_PRICE = 100;
+    public static final int REFRESH_PRICE = 50, TRACK_PRICE = 200, EYE_PRICE = 100, LUCKY_PRICE = 10;
     public enum Purchase { OK, INACTIVE, INSUFFICIENT, NO_ALTERNATIVES, NO_DESTINATION, STALE }
 
     private final Map<UUID, Integer> lastSubmission = new HashMap<>();
@@ -137,6 +137,13 @@ public final class SessionBoards {
         if (state.balance(player).compareTo(BigInteger.valueOf(EYE_PRICE)) < 0) return Purchase.INSUFFICIENT;
         if (!teleport.getAsBoolean()) return Purchase.NO_DESTINATION;
         charge(player, EYE_PRICE, current(player));
+        return Purchase.OK;
+    }
+
+    public Purchase buyLucky(UUID player, UUID match) {
+        if (!active(player, match)) return Purchase.INACTIVE;
+        if (state.balance(player).compareTo(BigInteger.valueOf(LUCKY_PRICE)) < 0) return Purchase.INSUFFICIENT;
+        charge(player, LUCKY_PRICE, current(player));
         return Purchase.OK;
     }
 

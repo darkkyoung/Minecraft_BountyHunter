@@ -15,6 +15,9 @@ public final class GuideClientProbe {
         var original = context.computeOnClient(client -> HudPreferences.layout());
         try {
             context.runOnClient(client -> {
+                check(BountyHud.posterRequirement(1, false).isEmpty(), "Single-item poster must not print ×1");
+                check(BountyHud.posterRequirement(3, false).equals("×3"), "Legacy quantity must stay visible");
+                check(BountyHud.posterRequirement(1, true).equals("✓ 완료"), "Completion label must stay visible");
                 client.gui.toastManager().clear();
                 client.gui.hud.getChat().clearMessages(false);
                 for (var entry : GuideCatalog.ENTRIES) {
@@ -56,21 +59,23 @@ public final class GuideClientProbe {
             double scale = context.computeOnClient(client -> client.getWindow().getGuiScale());
             int guiW = context.computeOnClient(client -> client.getWindow().getGuiScaledWidth());
             int guiH = context.computeOnClient(client -> client.getWindow().getGuiScaledHeight());
-            int x = (guiW - 274) / 2;
-            int rows = Math.min(7, ((guiH - 8) * 3 / 4 - 74) / 20);
-            int y = (guiH - (rows * 20 + 74) * 4 / 3) / 2;
+            var guideScreen = context.computeOnClient(c -> (GuideScreen) c.gui.screen());
+            int x = guideScreen.headerX(), y = guideScreen.headerY(), wHeader = guideScreen.headerWidth();
+            check(GuideScreen.HEADER_HEIGHT <= 28 && guideScreen.scrollbarY() - y < 70,
+                    "Guide header must stay compact");
             int warmPixels = 0;
-            for (int sy = (int) ((y + 4) * scale); sy < (y + 40) * scale; sy++) {
-                for (int sx = (int) ((x + 8) * scale); sx < (x + 52) * scale; sx++) {
+            var shades = new java.util.HashSet<Integer>();
+            for (int sy = (int) ((y + 2) * scale); sy < (y + 19) * scale; sy++) {
+                for (int sx = (int) ((x + wHeader / 2) * scale); sx < (x + wHeader - 30) * scale; sx++) {
                     int rgb = guide.getRGB(sx, sy);
                     int red = (rgb >> 16) & 255, green = (rgb >> 8) & 255, blue = rgb & 255;
                     if (red - green >= 15 && green - blue >= 8) warmPixels++;
+                    shades.add(rgb);
                 }
             }
-            check(warmPixels >= 40, "Missing western ledger artwork");
+            check(warmPixels >= 40 && shades.size() >= 12, "Missing western guide panorama");
             double clickSx = context.computeOnClient(c -> c.getWindow().getScreenWidth() / (double) guiW);
             double clickSy = context.computeOnClient(c -> c.getWindow().getScreenHeight() / (double) guiH);
-            var guideScreen = context.computeOnClient(c -> (GuideScreen) c.gui.screen());
             context.runOnClient(client -> {
                 var nativeOrder = net.minecraft.world.item.CreativeModeTabs.searchTab().getDisplayItems().stream()
                         .map(stack -> BuiltInRegistries.ITEM.getKey(stack.getItem()).toString()).distinct()
@@ -188,9 +193,42 @@ public final class GuideClientProbe {
         openShopDirect(context);
     }
 
+    public static void verifyLuckyOffer(ClientGameTestContext context) {
+        context.getInput().setCursorPos(2, 2);
+        context.waitTicks(2);
+        var shop = context.computeOnClient(c -> (BountyShopScreen) c.gui.screen());
+        context.runOnClient(c -> {
+            var button = shop.luckyButton();
+            check(button.active && button.getMessage().getString().equals("10 G"), "Missing fourth 10 G shop offer");
+            check(button.getY() >= 0 && button.getY() + button.getHeight() <= c.getWindow().getGuiScaledHeight(),
+                    "Fourth offer clipped");
+        });
+        try {
+            var shot = ImageIO.read(context.takeScreenshot("bountyhunter-shop-lucky").toFile());
+            int gw = context.computeOnClient(c -> c.getWindow().getGuiScaledWidth());
+            int gh = context.computeOnClient(c -> c.getWindow().getGuiScaledHeight());
+            int x = shop.luckyIconX(), y = shop.luckyIconY();
+            boolean warm = false, cool = false, white = false;
+            for (int dy = 2; dy < 14; dy++) for (int dx = 2; dx < 14; dx++) {
+                int rgb = shot.getRGB((int)((x + dx + 0.5) * shot.getWidth() / gw),
+                        (int)((y + dy + 0.5) * shot.getHeight() / gh));
+                int r = rgb >> 16 & 255, g = rgb >> 8 & 255, b = rgb & 255;
+                warm |= r > 180 && r > b + 45;
+                cool |= b > 150 && b > r + 25;
+                white |= r > 235 && g > 230 && b > 210;
+            }
+            check(warm && cool && white, "Rainbow question badge not rendered in the fourth shop row");
+        } catch (IOException e) { throw new AssertionError(e); }
+    }
+
     public static void openShopDirect(ClientGameTestContext context) {
         context.getInput().pressKey(InputConstants.KEY_N);
         context.waitForScreen(BountyShopScreen.class);
+    }
+
+    public static void waitForLucky(ClientGameTestContext context) {
+        context.waitForScreen(LuckyRouletteScreen.class);
+        context.waitFor(client->client.gui.screen() instanceof LuckyRouletteScreen screen && screen.resultReady(),300);
     }
 
     public static void verifyRefresh(ClientGameTestContext context, String oldId) {

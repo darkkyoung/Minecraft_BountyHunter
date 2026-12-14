@@ -15,17 +15,21 @@ import net.minecraft.world.item.Items;
 
 final class BountyShopScreen extends Screen {
     private static final Identifier SHOP = Identifier.fromNamespaceAndPath("bountyhunter", "frontier_shop");
+    private static final Identifier LUCKY = Identifier.fromNamespaceAndPath("bountyhunter", "lucky_question");
     private static final int WIDTH = 306, HEIGHT = 230, GOLD = 0xFFFFD478;
+    private static final int FIRST_ROW = 103, ROW_STEP = 25, LUCKY_ROW = 3, ICON_X = 23, ICON_Y = 5;
     private record Offer(int id, String name, int price, String detail, ItemStack icon) {}
     private final Offer[] offers = {
         new Offer(PurchaseRequest.TRACK, "나침반", SessionBoards.TRACK_PRICE, "선택 목표 방향을 10초간 표시", new ItemStack(Items.COMPASS)),
         new Offer(PurchaseRequest.REFRESH, "새로고침", SessionBoards.REFRESH_PRICE, "선택한 바운티 한 칸만 교체", ItemStack.EMPTY),
-        new Offer(PurchaseRequest.EYE, "엔더의 눈", SessionBoards.EYE_PRICE, "2,000블록 내 안전 지점으로 이동", new ItemStack(Items.ENDER_EYE))
+        new Offer(PurchaseRequest.EYE, "엔더의 눈", SessionBoards.EYE_PRICE, "2,000블록 내 안전 지점으로 이동", new ItemStack(Items.ENDER_EYE)),
+        new Offer(PurchaseRequest.LUCKY, "행운 상자", SessionBoards.LUCKY_PRICE, "랜덤 아이템 1개 · 꽝은 흙", ItemStack.EMPTY)
     };
     private final Screen parent;
     private final BountyPackets.Snapshot board = BountyClient.snapshot();
-    private final FrontierButton[] slots = new FrontierButton[3], buy = new FrontierButton[3];
+    private final FrontierButton[] slots = new FrontierButton[3], buy = new FrontierButton[4];
     private int selected, left, top, confirm = -1;
+    private java.util.UUID pendingLucky;
 
     BountyShopScreen(Screen parent, int selected) {
         super(Component.literal("상점"));
@@ -42,11 +46,14 @@ final class BountyShopScreen extends Screen {
             var view = board.slots().get(i);
             var icon = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(view.itemId())));
             String name = view.koreanName().isBlank() ? icon.getHoverName().getString() : view.koreanName();
-            slots[i] = addRenderableWidget(new FrontierButton(font, name, left + 16 + 92 * i, top + 91, 90, 23,
+            slots[i] = addRenderableWidget(new FrontierButton(font, name, left + 16 + 92 * i, top + 80, 90, 23,
                     false, () -> { selected = index; confirm = -1; update(); }));
             slots[i].icon = icon;
             slots[i].setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(name + " ×" + view.quantity())));
-            buy[i] = addRenderableWidget(new FrontierButton(font, "", left + 226, top + 120 + i * 29, 62, 19,
+        }
+        for (int i=0;i<offers.length;i++) {
+            final int index=i;
+            buy[i] = addRenderableWidget(new FrontierButton(font, "", left + 226, rowY(i) + 3, 62, 19,
                     true, () -> purchase(index)));
         }
         update();
@@ -56,8 +63,13 @@ final class BountyShopScreen extends Screen {
         update();
         if (!buy[index].active) return;
         if (confirm != index) { confirm = index; update(); return; }
-        if (BountyClient.purchase(offers[index].id(), selected, board.slots().get(selected).generation()))
-            minecraft.gui.setScreen(null);
+        if (BountyClient.purchase(offers[index].id(), selected, board.slots().get(selected).generation())) {
+            if (offers[index].id()==PurchaseRequest.LUCKY) {
+                pendingLucky=BountyClient.wallet().token();
+                confirm=-1;
+                update();
+            } else minecraft.gui.setScreen(null);
+        }
     }
 
     private void update() {
@@ -67,27 +79,37 @@ final class BountyShopScreen extends Screen {
         for (int i = 0; i < slots.length; i++) {
             slots[i].active = current;
             slots[i].selected = i == selected;
-            buy[i].active = current && BountyClient.canPurchase(offers[i].price());
+        }
+        if(pendingLucky!=null && (BountyClient.wallet()==null || !pendingLucky.equals(BountyClient.wallet().token())))
+            pendingLucky=null;
+        for(int i=0;i<offers.length;i++) {
+            buy[i].active = pendingLucky==null && current && BountyClient.canPurchase(offers[i].price());
             if (!buy[i].active && confirm == i) confirm = -1;
             buy[i].setMessage(Component.literal(offers[i].price() + " G" + (confirm == i ? " 확인" : "")));
         }
     }
 
+    private int rowY(int i) { return top + FIRST_ROW + i * ROW_STEP; }
+    int luckyIconX() { return left + ICON_X; }
+    int luckyIconY() { return rowY(LUCKY_ROW) + ICON_Y; }
+    Button luckyButton() { return buy[LUCKY_ROW]; }
     Button targetButton(int number) { return slots[number]; }
     @Override public void tick() { update(); }
     @Override public void extractBackground(GuiGraphicsExtractor g) { g.fill(0, 0, width, height, 0xAB100905); }
     @Override public void extractRenderState(GuiGraphicsExtractor g) {
         g.blitSprite(GuiPipeline.TEXTURED, SHOP, left, top, WIDTH, HEIGHT);
-        g.text(font, Component.literal("현상금 상점").withStyle(net.minecraft.ChatFormatting.BOLD), left + 18, top + 77, GOLD, true);
-        g.text(font, "바운티 선택", left + 86, top + 77, 0xFFBBCEC2, false);
+        g.text(font, Component.literal("현상금 상점").withStyle(net.minecraft.ChatFormatting.BOLD), left + 18, top + 66, GOLD, true);
+        g.text(font, "바운티 선택", left + 86, top + 66, 0xFFBBCEC2, false);
         String wallet = BountyHud.fit(font, BountyClient.balanceLabel(), 130);
-        g.text(font, wallet, left + WIDTH - 18 - font.width(wallet), top + 77, GOLD, true);
+        g.text(font, wallet, left + WIDTH - 18 - font.width(wallet), top + 66, GOLD, true);
         for (int i = 0; i < offers.length; i++) {
             var offer = offers[i];
-            int x = left + 17, y = top + 117 + i * 29;
-            g.fill(x, y, left + WIDTH - 17, y + 26, confirm == i ? 0xAA72521F : 0x8B163D39);
-            g.fill(x, y, x + 2, y + 26, confirm == i ? GOLD : 0xFF92642C);
-            if (offer.icon().isEmpty()) refreshIcon(g, x + 6, y + 5);
+            int x = left + 17, y = rowY(i);
+            g.fill(x, y, left + WIDTH - 17, y + 24, confirm == i ? 0xAA72521F : 0x8B163D39);
+            g.fill(x, y, x + 2, y + 24, confirm == i ? GOLD : 0xFF92642C);
+            if (offer.id() == PurchaseRequest.LUCKY)
+                g.blitSprite(GuiPipeline.TEXTURED, LUCKY, luckyIconX(), luckyIconY(), 16, 16);
+            else if (offer.id() == PurchaseRequest.REFRESH) refreshIcon(g, x + 6, y + 5);
             else g.item(offer.icon(), x + 6, y + 5);
             g.text(font, Component.literal(offer.name()).withStyle(net.minecraft.ChatFormatting.BOLD), x + 27, y + 3, GOLD, false);
             g.text(font, offer.detail(), x + 27, y + 14, 0xFFF6EEDB, false);
@@ -96,8 +118,9 @@ final class BountyShopScreen extends Screen {
                 : confirm == 0 ? "로드된 반경 1,000블록 내에 없으면 꽝 · 환불 불가"
                 : confirm == 1 ? "선택한 " + (selected + 1) + "번 바운티만 바꿉니다"
                 : confirm == 2 ? "안전한 곳이 없으면 골드를 차감하지 않습니다"
+                : confirm == LUCKY_ROW ? "25% 꽝(흙) · 공간이 없으면 앞으로 투척"
                 : "나침반 · 로드된 반경 1,000블록 내 탐색 / 없으면 꽝";
-        g.text(font, hint, left + (WIDTH - font.width(hint)) / 2, top + 206, 0xFFEFD19B, false);
+        g.text(font, hint, left + (WIDTH - font.width(hint)) / 2, top + 210, 0xFFEFD19B, false);
         super.extractRenderState(g);
     }
 

@@ -37,6 +37,21 @@ public final class BountyServerGameTest {
         helper.succeed();
     }
 
+    @GameTest public void luckyDeliveryAndOverflow(GameTestHelper helper) {
+        var player=helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        player.getInventory().setItem(0,new ItemStack(Items.DIRT,63));
+        var dirt=new ItemStack(Items.DIRT);
+        helper.assertTrue(!BountyServer.deliverLucky(player,dirt) && dirt.isEmpty()
+                && player.getInventory().getItem(0).getCount()==64,"Lucky dirt must merge into inventory");
+        for(int i=0;i<36;i++)player.getInventory().setItem(i,new ItemStack(Items.COBBLESTONE,64));
+        var item=new ItemStack(Items.DIAMOND);
+        helper.assertTrue(BountyServer.deliverLucky(player,item),"Full inventory must use world drop");
+        for(int i=0;i<36;i++)helper.assertTrue(player.getInventory().getItem(i).getCount()==64
+                && player.getInventory().getItem(i).is(Items.COBBLESTONE),"Overflow must not replace existing items");
+        helper.succeed();
+    }
+
     @GameTest public void clearStartingInventoryOnly(GameTestHelper helper) {
         var player = helper.makeMockServerPlayerInLevel();
         player.getInventory().setItem(0,new ItemStack(Items.DIRT,64));

@@ -25,7 +25,8 @@ import net.minecraft.world.item.ItemStack;
 final class GuideScreen extends Screen {
     private static final int CELL = 20, MAX_COLUMNS = 12, MAX_ROWS = 7;
     private static final int SLOT = 18, TEXT = 0xFF402316;
-    private static final Identifier LEDGER = Identifier.fromNamespaceAndPath("bountyhunter", "frontier_ledger");
+    static final int HEADER_HEIGHT = 27;
+    private static final Identifier HEADER = Identifier.fromNamespaceAndPath("bountyhunter", "frontier_guide_header");
     private final Map<String, ItemStack> icons = new HashMap<>();
     private final Map<String, String> searchIndex = new HashMap<>();
     private final Map<String, String> draft = new java.util.LinkedHashMap<>();
@@ -55,12 +56,12 @@ final class GuideScreen extends Screen {
     @Override protected void init() {
         columns = Math.max(1, Math.min(MAX_COLUMNS, (width - 42) / CELL));
         int controls = editMatch == null ? 74 : 96;
-        rows = Math.max(1, Math.min(MAX_ROWS, ((height - 8) * 3 / 4 - controls) / CELL));
+        rows = Math.max(1, Math.min(MAX_ROWS, (height - 8 - HEADER_HEIGHT - controls) / CELL));
         panelWidth = Math.min(width - 8, Math.max(220, columns * CELL + 34));
-        panelHeight = (rows * CELL + controls) * 4 / 3;
+        panelHeight = HEADER_HEIGHT + rows * CELL + controls;
         panelLeft = (width - panelWidth) / 2;
         panelTop = (height - panelHeight) / 2;
-        contentY = panelTop + panelHeight / 4;
+        contentY = panelTop + HEADER_HEIGHT;
         firstRow = Math.min(firstRow, maxScroll());
         dragging = false;
         int tabWidth = (panelWidth - 24) / GuideCatalog.FILTERS.size();
@@ -100,7 +101,7 @@ final class GuideScreen extends Screen {
             });
             command("취소", panelLeft + panelWidth - 112, footer, 48, this::onClose);
         }
-        command("×", panelLeft + panelWidth - 28, panelTop + 9, 18, this::onClose);
+        command("×", panelLeft + panelWidth - 28, panelTop + 4, 18, this::onClose);
         creativeOrder = creativeOrder();
         refreshEntries();
     }
@@ -195,6 +196,9 @@ final class GuideScreen extends Screen {
     private int maxScroll() { return Math.max(0, totalRows() - rows); }
     private void scrollTo(int value) { firstRow = Math.max(0, Math.min(maxScroll(), value)); }
     int firstVisibleRow() { return firstRow; }
+    int headerX() { return panelLeft + 3; }
+    int headerY() { return panelTop + 3; }
+    int headerWidth() { return panelWidth - 6; }
     int firstSlotX() { return panelLeft + 13; }
     java.util.List<String> visibleIds() { return entries.stream().map(GuideCatalog.Entry::id).toList(); }
     int scrollbarX() { return panelLeft + panelWidth - 16; }
@@ -218,17 +222,19 @@ final class GuideScreen extends Screen {
     @Override public void extractRenderState(GuiGraphicsExtractor g) {
         int x = panelLeft, y = panelTop;
         var tint = TierPalette.of(tier);
-        g.blitSprite(GuiPipeline.TEXTURED, LEDGER, x, y, panelWidth, panelHeight);
-        int titleX = x + panelWidth / 5, titleY = y + (contentY - y - 26) / 2;
-        g.fill(titleX, titleY, titleX + 74, titleY + 26, 0xE73B170F);
-        g.fill(titleX, titleY + 25, titleX + 74, titleY + 26, 0xFFEDB361);
+        g.fill(x, y, x + panelWidth, y + panelHeight, 0xFF28160F);
+        g.fill(x + 1, y + 1, x + panelWidth - 1, y + panelHeight - 1, 0xFF996A3F);
+        g.fill(x + 3, y + 3, x + panelWidth - 3, y + panelHeight - 3, 0xFFDBB887);
+        g.blitSprite(GuiPipeline.TEXTURED, HEADER, headerX(), headerY(), headerWidth(), HEADER_HEIGHT - 4);
+        g.fill(headerX(), contentY - 1, headerX() + headerWidth(), contentY, 0xFFB38854);
+        int titleX = x + 13;
         g.text(font, Component.literal(editMatch == null ? "현상금 도감" : "티어 표 수정").withStyle(net.minecraft.ChatFormatting.BOLD),
-                titleX + 5, titleY + 3, 0xFFFFE1A1, false);
+                titleX, y + 5, 0xFFFFE1A1, true);
         g.fill(x + 12, contentY + 24, x + panelWidth - 12, contentY + 39, search.isFocused() ? 0xFFB56325 : 0xFF885122);
         g.fill(x + 13, contentY + 25, x + panelWidth - 13, contentY + 38, 0xFF3A2118);
         String payment = tier.matches("[A-F]") ? tier + " · " + number(GuideCatalog.reward(tier)) + " G" :
                 tier.equals("제외") ? "추첨 제외" : "티어별 보상";
-        g.text(font, payment, titleX + 5, titleY + 14, tint.light(), false);
+        g.text(font, payment, titleX, y + 16, tint.light(), true);
         var snapshot = BountyClient.snapshot();
 
         int first = firstRow * columns, gridX = x + 12, gridY = scrollbarY();

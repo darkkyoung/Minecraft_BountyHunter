@@ -1,5 +1,10 @@
 # 검증 계획
 
+## Alpha 18 행운 상자 · 검증 후보
+
+10 G / 1개 / 흙 25%, F 30%, E 24%, D 13%, C 6%, B 1.8%, A 0.2%. 빈 티어는 일반 당첨 내에서 재정규화. 서버가 구매 토큰·차감·추첨을 처리하고 90틱 후 지급한다. 슬롯 중첩을 먼저 시도하고 넘치는 아이템만 정면에 투척한다. 클라이언트는 결과와 룰렛을 표시한다. 자동 검사: 확률과 결과 정합성, 잔액 및 슬롯 불변, 인벤토리 병합/초과, 실제 클라이언트 구매 및 복귀. 비정상 종료 중 지급 영속성은 미보장.
+
+
 ## 2026-12-14 · Alpha 17 멀티 대기방과 단일 수집
 
 [PR #19](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/19) · [검증 607cae9f](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49277743370) · [main c87caf5d](https://github.com/darkkyoung/Minecraft_BountyHunter/commit/c87caf5d20452222e5efb21c86e041e8e66cc0ac) · [개발판 배포 검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49278390289)

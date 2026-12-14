@@ -128,6 +128,14 @@ public final class BountyClient implements ClientModInitializer {
             if (player != null) player.playSound(packet.success() ? net.minecraft.sounds.SoundEvents.EXPERIENCE_ORB_PICKUP
                     : net.minecraft.sounds.SoundEvents.VILLAGER_NO, 0.8f, packet.success() ? 1.25f : 0.95f);
         });
+        ClientPlayNetworking.registerGlobalReceiver(BountyPackets.LuckyStart.TYPE,(packet,context)->{
+            var client=context.client();
+            if(snapshot!=null && packet.match().equals(snapshot.matchId()))
+                client.gui.setScreen(new LuckyRouletteScreen(packet));
+        });
+        ClientPlayNetworking.registerGlobalReceiver(BountyPackets.LuckyDone.TYPE,(packet,context)->{
+            if(context.client().gui.screen() instanceof LuckyRouletteScreen screen) screen.delivered(packet);
+        });
         ClientPlayNetworking.registerGlobalReceiver(BountyPackets.Tracking.TYPE, (packet, context) -> {
             if (packet.dimension().isEmpty()) TrackingCompass.clear(); else TrackingCompass.start(packet);
         });

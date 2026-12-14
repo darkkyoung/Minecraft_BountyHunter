@@ -33,6 +33,8 @@ public final class BountyPackets {
         PayloadTypeRegistry.serverboundPlay().register(ApplyNickname.TYPE, ApplyNickname.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Lobby.TYPE, Lobby.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Economy.TYPE, Economy.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(LuckyStart.TYPE, LuckyStart.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(LuckyDone.TYPE, LuckyDone.CODEC);
     }
 
     public record Submit(UUID matchId, int slot, long generation, boolean offHand) implements CustomPacketPayload {
@@ -171,12 +173,35 @@ public final class BountyPackets {
     }
 
     public record PurchaseRequest(UUID match, UUID token, int product, int slot, long generation) implements CustomPacketPayload {
-        public static final int TRACK = 0, REFRESH = 1, EYE = 2;
+        public static final int TRACK = 0, REFRESH = 1, EYE = 2, LUCKY = 3;
         public static final Type<PurchaseRequest> TYPE = new Type<>(Identifier.fromNamespaceAndPath("bountyhunter", "purchase_v2"));
         public static final StreamCodec<RegistryFriendlyByteBuf, PurchaseRequest> CODEC = StreamCodec.of(
                 (buf, p) -> { buf.writeUUID(p.match()); buf.writeUUID(p.token()); buf.writeByte(p.product()); buf.writeByte(p.slot()); buf.writeVarLong(p.generation()); },
                 buf -> new PurchaseRequest(buf.readUUID(), buf.readUUID(), buf.readByte(), buf.readByte(), buf.readVarLong()));
         @Override public Type<PurchaseRequest> type() { return TYPE; }
+    }
+
+    public record LuckyStart(UUID match, List<String> strip, String tier, String name) implements CustomPacketPayload {
+        public LuckyStart {
+            strip=List.copyOf(strip);
+            if(strip.size()!=com.darkkyoung.bountyhunter.core.LuckyDraw.STRIP_SIZE || !tier.matches("[A-FX]"))
+                throw new IllegalArgumentException("Invalid roulette");
+        }
+        public static final Type<LuckyStart> TYPE=new Type<>(Identifier.fromNamespaceAndPath("bountyhunter","lucky_start_v1"));
+        public static final StreamCodec<RegistryFriendlyByteBuf,LuckyStart> CODEC=StreamCodec.of(
+                (buf,p)->{buf.writeUUID(p.match());for(var id:p.strip())buf.writeUtf(id,96);buf.writeUtf(p.tier(),1);buf.writeUtf(p.name(),64);},
+                buf->{var match=buf.readUUID();var strip=new ArrayList<String>();
+                    for(int i=0;i<com.darkkyoung.bountyhunter.core.LuckyDraw.STRIP_SIZE;i++)strip.add(buf.readUtf(96));
+                    return new LuckyStart(match,strip,buf.readUtf(1),buf.readUtf(64));});
+        @Override public Type<LuckyStart> type(){return TYPE;}
+    }
+
+    public record LuckyDone(UUID match, boolean dropped) implements CustomPacketPayload {
+        public static final Type<LuckyDone> TYPE=new Type<>(Identifier.fromNamespaceAndPath("bountyhunter","lucky_done_v1"));
+        public static final StreamCodec<RegistryFriendlyByteBuf,LuckyDone> CODEC=StreamCodec.of(
+                (buf,p)->{buf.writeUUID(p.match());buf.writeBoolean(p.dropped());},
+                buf->new LuckyDone(buf.readUUID(),buf.readBoolean()));
+        @Override public Type<LuckyDone> type(){return TYPE;}
     }
 
     public record Tracking(UUID match, String dimension, net.minecraft.core.BlockPos position) implements CustomPacketPayload {
