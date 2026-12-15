@@ -1,13 +1,13 @@
 # Bounty Hunter — 개발 로드맵
 
 
-## 2026-12-15 · Alpha 21 대기방·룰렛·도감 (검증 후보)
+## 2026-12-15 · Alpha 21 대기방·룰렛·도감 (공개 dev 85)
 
 - 설정의 닉네임 옆 연필, 하단 UI 편집, 팀 색상 행 및 서버 확정 팀의 개인별 룰렛 연출.
 - 행운 상자 연속 필름 스트립과 고정 선택 프레임, 엔더의 눈 성공 영수증, 나침반 하단 안내 삭제.
 - [도감 전수 상태 점검](docs/CATALOG_REVIEW_ALPHA21.md): 검토 101/보류 68/제외 126은 실제 미출제. 출제 목록과 경제 설정을 변경하지 않는다.
 - 프레임타임: 수직 동기화 60Hz, 렌더 거리 23→12, 시뮬레이션 거리 27 및 4GiB 힙 확인. 동일 장면 모드 유무 A/B 측정은 사용자 PC에서 필요. 그래픽/JVM 설정 자동 변경 없음.
-- 공개 배포 이전 CI 확인 필수. 
+- [PR #23](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/23) · [PR CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49520397613) · [main CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49521006431) · [공개 릴리스](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-85-1da22a7440a2). 배포 SHA `1da22a7440a2e3faa1b07b007c46ab805403fff1`, 게시 2026-12-15 19:44 KST. PR 및 main의 JAR/전용 서버(GameTest 필수 7개)/실제 Fabric 클라이언트/Windows EXE·WPF·아이콘 검사 성공. 공개 다운로드 및 이전 공개판 EXE 업데이트 검증 성공. 실사용 PC 프레임과 실제 멀티 참가자 동시 룰렛, 시각 디자인은 사용자 재확인 필요. 
 
 ## 2026-12-15 · Alpha 20 아이콘·상점·성능 (공개 dev 83)
 

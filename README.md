@@ -1,6 +1,6 @@
 # Bounty Hunter
 
-**Minecraft 26.4 Alpha 20 최신 개발판** · [dev 83](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-83-e99a3b181f6f) · [Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-83-e99a3b181f6f/BountyHunter-Setup.exe) · [검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49513146263)
+**Minecraft 26.4 Alpha 21 최신 개발판** · [dev 85](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-85-1da22a7440a2) · [Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-85-1da22a7440a2/BountyHunter-Setup.exe) · [검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49521006431)
 
 작업 표시줄 아이콘, 상점 하단 문구 및 나침반 꽝 표시, HUD 캐싱·탐색 시간 분할을 반영했습니다. **아이콘 수정은 새 Windows EXE로 교체**해야 합니다. 기존 그래픽·메모리 설정은 유지합니다. 서버와 참가자는 동일 빌드를 사용하세요.
 
