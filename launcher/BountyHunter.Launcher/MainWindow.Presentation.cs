@@ -36,6 +36,7 @@ public partial class MainWindow
     {
         base.OnSourceInitialized(e);
         UpdateCaptionTheme();
+        InstallTaskbarIcons();
     }
     private void Window_SizeChanged(object sender, SizeChangedEventArgs e) => UpdateResponsiveLayout();
     private void UpdateResponsiveLayout()

@@ -12,9 +12,9 @@ public partial class MainWindow
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern IntPtr SendMessage(IntPtr hwnd, uint message, IntPtr wParam, IntPtr lParam);
 
-    protected override void OnSourceInitialized(EventArgs e)
+    private void InstallTaskbarIcons()
     {
-        base.OnSourceInitialized(e);
+        if (taskbarSmall != IntPtr.Zero || taskbarLarge != IntPtr.Zero) return;
         var hwnd = new WindowInteropHelper(this).Handle;
         var large = new IntPtr[1];
         var small = new IntPtr[1];
