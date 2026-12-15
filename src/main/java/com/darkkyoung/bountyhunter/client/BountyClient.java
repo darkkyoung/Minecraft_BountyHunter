@@ -98,7 +98,7 @@ public final class BountyClient implements ClientModInitializer {
                 pendingLobby=latestLobby=null;
                 if (client.gui.screen() instanceof net.minecraft.client.gui.screens.ChatScreen
                         || client.gui.screen() instanceof LobbyScreen || client.gui.screen() instanceof NicknameScreen
-                        || client.gui.screen() instanceof GuideScreen
+                        || client.gui.screen() instanceof GuideScreen || client.gui.screen() instanceof TeamRouletteScreen
                         || (client.gui.screen() instanceof HudEditorScreen editor && editor.fromLobby())) client.gui.setScreen(null);
             }
         });
@@ -155,6 +155,13 @@ public final class BountyClient implements ClientModInitializer {
                     || old instanceof GuideScreen || old instanceof net.minecraft.client.gui.screens.ChatScreen))
                 client.gui.setScreen(new LobbyScreen(packet).retainPage(old instanceof LobbyScreen lobby ? lobby.teamPage() : 0));
             else pendingLobby=packet;
+        });
+        ClientPlayNetworking.registerGlobalReceiver(BountyPackets.TeamRoll.TYPE,(packet,context)->{
+            var client=context.client();
+            if(snapshot!=null || client.player==null || client.level==null) return;
+            var old=client.gui.screen();
+            if(old instanceof TeamRouletteScreen rolling) old=rolling.returnTo();
+            client.gui.setScreen(new TeamRouletteScreen(packet,old));
         });
         ClientPlayNetworking.registerGlobalReceiver(BountyPackets.OpenNickname.TYPE,
                 (packet, context) -> context.client().gui.setScreen(new NicknameScreen(packet, context.client().gui.screen())));

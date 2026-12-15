@@ -146,6 +146,15 @@ final class BountyMenu {
         player.sendSystemMessage(Component.literal("§8━━━━━━━━━━━━━━━━━━━━━━━━━━"));
     }
 
+    static void teamRoll(MinecraftServer server) {
+        var rules=BountyServer.session(server).snapshot().rules();
+        for(var player:server.getPlayerList().getPlayers()) {
+            Integer team=rules.teams().get(player.getUUID());
+            if(team!=null && team>=0 && team<rules.teamCount() && ServerPlayNetworking.canSend(player,BountyPackets.TeamRoll.TYPE))
+                ServerPlayNetworking.send(player,new BountyPackets.TeamRoll(rules.teamCount(),team,BountyServer.revision(server)));
+        }
+    }
+
     static void teams(MinecraftServer server,ServerPlayer player) {
         var session=BountyServer.session(server);
         if(session==null || session.snapshot().rules().teamCount()==0) { setup(server,player); return; }

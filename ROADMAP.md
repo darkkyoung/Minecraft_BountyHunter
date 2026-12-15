@@ -1,5 +1,14 @@
 # Bounty Hunter — 개발 로드맵
 
+
+## 2026-12-15 · Alpha 21 대기방·룰렛·도감 (검증 후보)
+
+- 설정의 닉네임 옆 연필, 하단 UI 편집, 팀 색상 행 및 서버 확정 팀의 개인별 룰렛 연출.
+- 행운 상자 연속 필름 스트립과 고정 선택 프레임, 엔더의 눈 성공 영수증, 나침반 하단 안내 삭제.
+- [도감 전수 상태 점검](docs/CATALOG_REVIEW_ALPHA21.md): 검토 101/보류 68/제외 126은 실제 미출제. 출제 목록과 경제 설정을 변경하지 않는다.
+- 프레임타임: 수직 동기화 60Hz, 렌더 거리 23→12, 시뮬레이션 거리 27 및 4GiB 힙 확인. 동일 장면 모드 유무 A/B 측정은 사용자 PC에서 필요. 그래픽/JVM 설정 자동 변경 없음.
+- 공개 배포 이전 CI 확인 필수. 
+
 ## 2026-12-15 · Alpha 20 아이콘·상점·성능 (공개 dev 83)
 
 - [PR #22](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/22) · [PR CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49512521746) · [공개 릴리스](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-83-e99a3b181f6f) · [main CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49513146263). 배포 SHA `e99a3b181f6ff7f79cbcea09942cdcaa8aeaa4b3`, 공개 2026-12-15 19:01 KST. 전용 서버/JAR 재현성, 실제 Fabric 클라이언트, Windows WPF/PE 및 native HWND 소형·대형 아이콘 검증, 공개 다운로드 및 구버전 EXE 업데이트 모두 성공.

@@ -537,6 +537,10 @@ public final class BountyServer {
         }
         catch (IllegalArgumentException failure) { return false; }
     }
+    static void finishTeamRoll(MinecraftServer server,int previousRevision) {
+        if(revision(server)==previousRevision) SESSIONS.get(server).invalidateLobby();
+        BountyMenu.refresh(server,false);
+    }
     // Local world owner, or the first connected operator on a dedicated server.
     static UUID host(MinecraftServer server) {
         for (var player : server.getPlayerList().getPlayers()) {

@@ -98,7 +98,6 @@ final class BountyHud {
         if (!visible(mc)) return;
         if (!mc.player.isSpectator()) drawShortcut(mc, graphics, bookBox(mc, HudPreferences.layout().book(),
                 graphics.guiWidth(), graphics.guiHeight(), false));
-        TrackingCompass.label(mc, graphics);
         var board = layout(mc, graphics);
         if (board != null) {
             drawBoard(mc, graphics, board, BountyClient.snapshot(), false);
@@ -145,8 +144,9 @@ final class BountyHud {
             }
             boolean refreshed = message.startsWith("바운티 #") && message.contains("교체 완료");
             boolean missed = message.startsWith("꽝");
-            if (refreshed || missed) {
-                drawSpecialReceipt(mc, graphics, refreshed, missed, charge, alpha);
+            boolean moved=receipt.success() && message.startsWith("엔더의 눈") && message.contains("이동 완료");
+            if (refreshed || missed || moved) {
+                drawSpecialReceipt(mc, graphics, refreshed, missed, moved, charge, alpha);
                 return;
             }
             String text = fit(mc.font, message, graphics.guiWidth() - 30);
@@ -335,7 +335,7 @@ final class BountyHud {
         } finally { pose.popMatrix(); }
     }
 
-    private static void drawSpecialReceipt(Minecraft mc, GuiGraphicsExtractor g, boolean refresh, boolean missed, String charge, int alpha) {
+    private static void drawSpecialReceipt(Minecraft mc, GuiGraphicsExtractor g, boolean refresh, boolean missed, boolean moved, String charge, int alpha) {
         var font = mc.font;
         int cx = g.guiWidth()/2, cy = g.guiHeight()/2;
         var target = BountyClient.receiptTarget;
@@ -346,7 +346,7 @@ final class BountyHud {
             if (type != null) item = new ItemStack(type);
             name = target.koreanName().isEmpty() ? item.getHoverName().getString() : target.koreanName();
         }
-        String label = missed ? "꽝!" : name.isEmpty() ? "바운티 교체" : name + " 바운티 교체";
+        String label = moved ? "이동 완료!" : missed ? "꽝!" : name.isEmpty() ? "바운티 교체" : name + " 바운티 교체";
         int available = Math.max(35, g.guiWidth()/2 - 24);
         label = fit(font, label, available - (item.isEmpty() ? 0 : 22));
         int textW = font.width(label), iconW = item.isEmpty() ? 0 : 22;
@@ -354,7 +354,7 @@ final class BountyHud {
         String missDetail = missed ? fit(font, missDetail(), Math.max(1, g.guiWidth() - 24)) : "";
         if (missed) half = Math.max(half, (font.width(missDetail) + 1) / 2 + 8);
         int height = missed ? 45 : 31;
-        int color = (alpha << 24) | (missed ? 0xFF9B85 : 0xFFDC84);
+        int color = (alpha << 24) | (moved ? 0x9BE6A5 : missed ? 0xFF9B85 : 0xFFDC84);
         var pose = g.pose();
         pose.pushMatrix();
         try {

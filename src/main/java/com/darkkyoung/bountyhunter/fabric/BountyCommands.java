@@ -193,8 +193,14 @@ final class BountyCommands {
                 }
                 case "reroll" -> {
                     if (session.snapshot().rules().teamCount()==0) return fail(source,"팀전을 먼저 선택하세요.");
+                    int revision=BountyServer.revision(server);
                     ok=BountyServer.configure(server,r->r.randomize(BountyServer.online(server).keySet(),new java.util.Random()));
-                    if(ok) { BountyMenu.teams(server,player); return 1; }
+                    if(ok) {
+                        BountyServer.finishTeamRoll(server,revision);
+                        BountyMenu.teams(server,player);
+                        BountyMenu.teamRoll(server);
+                        return 1;
+                    }
                 }
                 case "teams" -> { BountyMenu.teams(server,player); return 1; }
                 case "assign" -> {

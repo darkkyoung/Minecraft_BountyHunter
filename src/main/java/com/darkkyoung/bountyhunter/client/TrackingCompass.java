@@ -6,16 +6,13 @@ import com.darkkyoung.bountyhunter.mixin.ItemDisplayAccess;
 import com.mojang.math.Transformation;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.Brightness;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -91,21 +88,4 @@ final class TrackingCompass {
                 && compass.itemRenderState() != null && compass.renderState() != null;
     }
 
-    static void label(Minecraft client, GuiGraphicsExtractor g) {
-        if (target == null || compass == null || client.player == null) return;
-        var camera = client.gameRenderer.mainCamera();
-        var pos = Vec3.atCenterOf(target.position()).subtract(camera.position());
-        float yaw = Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-pos.x, pos.z)) - camera.yRot());
-        String horizontal = Math.abs(yaw) > 145 ? "뒤쪽" : yaw > 16 ? "오른쪽" : yaw < -16 ? "왼쪽" : "정면";
-        String vertical = pos.y > Math.max(2, pos.horizontalDistance() * 0.24) ? " ↑"
-                : pos.y < -Math.max(2, pos.horizontalDistance() * 0.24) ? " ↓" : "";
-        String label = horizontal + vertical + " · " + ((remaining + 19) / 20) + "초";
-        // Keep the needle unobscured and the caption clear of the centered purchase receipt.
-        int w = client.font.width(label);
-        int x = (g.guiWidth() - w) / 2;
-        int y = Math.round(g.guiHeight() * 0.72f);
-        g.fill(x - 4, y - 3, x + w + 4, y + 11, 0xD02A1910);
-        g.fill(x - 4, y - 3, x - 3, y + 11, 0xFFF2BD67);
-        g.text(client.font, label, x, y, 0xFFFCE295, true);
-    }
 }
