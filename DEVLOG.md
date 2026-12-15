@@ -1,11 +1,16 @@
 # 개발일지
 
+## 2026-12-15 · Alpha 20 아이콘·상점·성능 (공개 dev 83)
+
+- [PR #22](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/22) · [PR CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49512521746) · [공개 릴리스](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-83-e99a3b181f6f) · [main CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49513146263). 배포 SHA `e99a3b181f6ff7f79cbcea09942cdcaa8aeaa4b3`, 공개 2026-12-15 19:01 KST. 전용 서버/JAR 재현성, 실제 Fabric 클라이언트, Windows WPF/PE 및 native HWND 소형·대형 아이콘 검증, 공개 다운로드 및 구버전 EXE 업데이트 모두 성공.
+- 초기 CI 49511843104의 WPF OnSourceInitialized 중복 선언은 기존 초기화 훅에 통합해 해결했다. 시작/상점/게임 규칙, 사용자 그래픽·JVM 설정 유지. 실제 PC FPS/프레임타임 및 Explorer의 고정 아이콘 캐시는 사용자 재검증 필요. 새 EXE로 교체한 뒤 필요하면 고정 해제/다시 고정.
+
 ## 2026-12-15 · Alpha 20 아이콘·상점·성능 (검증 후보)
 
 - 사용자 Alpha 19 피드백: Windows 작업 표시줄 아이콘, 상점 하단 안내 제거 및 나침반 실패 문구 변경, 프레임 하락. ICO 소형 DIB 프레임·256 PNG, 런처 AppUserModelID 및 HWND native small/large icon을 보강하며 기존 EXE는 직접 교체해야 한다.
 - 상점의 기본/확인 하단 문구를 없애고 구매 버튼의 필요한 위험 안내는 툴팁으로 제공한다. 나침반 실패 문구를 1,000 블록 범위 내 없음으로 변경. 로드된 청크만 검사, 가격 및 실패 과금 불변.
 - HUD 수배지/순위 문자열과 아이템을 용량 제한 캐시에서 재사용하고 20 클라이언트 틱마다 갱신(리소스 변경 대비). 타이머는 초 변경 시만 포맷. 나침반은 기존 셀/청크 예산 외 2ms 목표 시간 슬라이스, 128셀 단위로 양보하며 기존 탐색 순서·반경 유지. 개별 청크 조사 자체는 선점할 수 없다.
-- 새 실제 Fabric 클라이언트·Windows HWND 검사 및 캐시 단위 테스트를 CI에서 실행한다. 사용자 PC의 FPS/프레임타임과 Windows Explorer 캐시 동작은 별도 검증; 23청크, 4GiB 힙 92% 사용 상태에서 12~16청크 및 시스템 RAM 여유 시 6GiB 비교 권장. 그래픽·JVM 설정 자동 변경 없음. CI 성공 전 공개판은 dev 80 유지.
+- 새 실제 Fabric 클라이언트·Windows HWND 검사 및 캐시 단위 테스트를 CI에서 실행한다. 사용자 PC의 FPS/프레임타임과 Windows Explorer 캐시 동작은 별도 검증; 23청크, 4GiB 힙 92% 사용 상태에서 12~16청크 및 시스템 RAM 여유 시 6GiB 비교 권장. 그래픽·JVM 설정 자동 변경 없음. 이 후보의 검증 및 공개 결과는 위의 dev 83 기록 참조.
 
 
 ## 2026-12-15 · Alpha 19 UI 편집 리모컨 (공개 dev 80)

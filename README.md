@@ -1,6 +1,10 @@
 # Bounty Hunter
 
-**Minecraft 26.4 Alpha 19 최신 개발판** · [dev 80](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-80-e94fdd447cfb) · [Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-80-e94fdd447cfb/BountyHunter-Setup.exe) · [검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49335229493)
+**Minecraft 26.4 Alpha 20 최신 개발판** · [dev 83](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-83-e99a3b181f6f) · [Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-83-e99a3b181f6f/BountyHunter-Setup.exe) · [검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49513146263)
+
+작업 표시줄 아이콘, 상점 하단 문구 및 나침반 꽝 표시, HUD 캐싱·탐색 시간 분할을 반영했습니다. **아이콘 수정은 새 Windows EXE로 교체**해야 합니다. 기존 그래픽·메모리 설정은 유지합니다. 서버와 참가자는 동일 빌드를 사용하세요.
+
+**Minecraft 26.4 Alpha 19 이전 개발판** · [dev 80](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-80-e94fdd447cfb) · [Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-80-e94fdd447cfb/BountyHunter-Setup.exe) · [검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49335229493)
 
 상점 네 상품과 안내 문구의 레이아웃을 수정하고 U 편집을 이동·접기 가능한 리모컨으로 개편했습니다. HUD를 화면 하단까지 이동할 수 있습니다. 기존 26.4 EXE에서 업데이트 조회 후 설치하세요. 서버와 참가자는 동일 빌드를 사용하세요.
 
