@@ -20,7 +20,24 @@ final class RankHud {
     private static final int ROW = 13, HEADER = 16;
     private static final int TEAM_ROW = 11, MEMBER_ROW = 12, SECTION = 14, FOOTER = 11;
     private static final int GOLD = 0xFFF1CD76;
+    private record RankText(Component ordinal, Component name, String score, int scoreX) {}
+    private static final HudCache<RankRow, RankText> RANK_TEXT = new HudCache<>(16);
+    private static final HudCache<BigInteger, String> SCORE_TEXT = new HudCache<>(24);
+    static void clearPresentation() { RANK_TEXT.clear(); SCORE_TEXT.clear(); }
     private RankHud() {}
+
+    private static RankText rankText(Minecraft mc, RankRow row) {
+        return RANK_TEXT.get(row, () -> {
+            String score = String.format(Locale.ROOT, "%,d", row.score());
+            if (mc.font.width(score) > 43) score = String.format(Locale.ROOT, "%.1e", (double) row.score());
+            int scoreX = W - 20 - mc.font.width(score);
+            int nameWidth = scoreX - 36 - 10;
+            String name = BountyHud.fit(mc.font, row.name(), nameWidth);
+            while (nameWidth > 0 && mc.font.width(marked(name, row.rank())) > scoreX - 36 - 10)
+                name = BountyHud.fit(mc.font, row.name(), --nameWidth);
+            return new RankText(marked(Integer.toString(row.rank()), row.rank()), marked(name, row.rank()), score, scoreX);
+        });
+    }
 
     static int height(TeamRankings teams) {
         return teams == null ? HudPlacement.RANK_HEIGHT : HEADER + teams.teams().size() * TEAM_ROW + SECTION
@@ -62,20 +79,13 @@ final class RankHud {
                 g.fill(1, y, W - 1, y + ROW, me ? 0xFF4A3924 : i % 2 == 0 ? 0xFF2D2220 : 0xFF382823);
                 if (me) g.fill(1, y, 3, y + ROW, GOLD);
                 if (i == Rankings.TOP) g.fill(3, y, W - 3, y + 1, 0xFFA17A46);
-                String ordinal = Integer.toString(row.rank());
-                g.text(mc.font, marked(ordinal, row.rank()), 5, y + 3, tint, false);
+                var text = rankText(mc, row);
+                g.text(mc.font, text.ordinal(), 5, y + 3, tint, false);
                 var info = mc.getConnection() == null ? null : mc.getConnection().getPlayerInfo(row.player());
                 var skin = info != null ? info.getSkin() : DefaultPlayerSkin.get(row.player());
                 PlayerFaceExtractor.extractRenderState(g, skin, 23, y + 2, 9);
-                String score = String.format(Locale.ROOT, "%,d", row.score());
-                if (mc.font.width(score) > 43) score = String.format(Locale.ROOT, "%.1e", (double) row.score());
-                int scoreX = W - 20 - mc.font.width(score);
-                int nameWidth = scoreX - 36 - 10;
-                String name = BountyHud.fit(mc.font, row.name(), nameWidth);
-                while (nameWidth > 0 && mc.font.width(marked(name, row.rank())) > scoreX - 36 - 10)
-                    name = BountyHud.fit(mc.font, row.name(), --nameWidth);
-                g.text(mc.font, marked(name, row.rank()), 36, y + 3, tint, false);
-                g.text(mc.font, score, scoreX, y + 3, me ? GOLD : 0xFFE9D8B9, false);
+                g.text(mc.font, text.name(), 36, y + 3, tint, false);
+                g.text(mc.font, text.score(), text.scoreX(), y + 3, me ? GOLD : 0xFFE9D8B9, false);
                 coin(g, W - 14, y + 3);
             }
         } finally {
@@ -155,8 +165,11 @@ final class RankHud {
         g.fill(x+3,y+5,x+6,y+6,0xFFD88C24);
     }
     private static String scoreText(Minecraft mc, BigInteger value, String suffix) {
-        String exact = String.format(Locale.ROOT, "%,d", value) + suffix;
-        return mc.font.width(exact) <= 56 ? exact : String.format(Locale.ROOT, "%.1e", value.doubleValue()) + suffix;
+        // All callers use an empty suffix; cache numeric formatting across render frames.
+        return SCORE_TEXT.get(value, () -> {
+            String exact = String.format(Locale.ROOT, "%,d", value);
+            return mc.font.width(exact) <= 56 ? exact : String.format(Locale.ROOT, "%.1e", value.doubleValue());
+        }) + suffix;
     }
 
     private static int teamColor(int team) {

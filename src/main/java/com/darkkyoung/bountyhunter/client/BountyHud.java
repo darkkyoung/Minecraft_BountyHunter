@@ -27,6 +27,27 @@ final class BountyHud {
     private static final Identifier POSTER = Identifier.fromNamespaceAndPath("bountyhunter", "wanted_parchment");
     private static final int TOAST_GAP = 5;
     private static final int VANILLA_BOSS_WIDTH = 182;
+    private static final String MISS_DETAIL = "1,000 블록 범위 내 없음";
+    private static final Identifier FIELD_JOURNAL = Identifier.fromNamespaceAndPath("bountyhunter", "field_journal");
+    private static final Identifier HUD_MOVE = Identifier.fromNamespaceAndPath("bountyhunter", "hud_move");
+    private record PosterData(ItemStack icon, String name, String reward, int rewardWidth, String requirement) {}
+    private static final HudCache<View, PosterData> POSTERS = new HudCache<>(12);
+    private static int timerSeconds = Integer.MIN_VALUE;
+    private static String timerText;
+
+    // Refresh font-dependent layout periodically, including after a resource/language reload.
+    static void clearPresentation() { POSTERS.clear(); RankHud.clearPresentation(); }
+    static String missDetail() { return MISS_DETAIL; }
+
+    private static PosterData posterData(Minecraft mc, View view) {
+        return POSTERS.get(view, () -> {
+            var item = BuiltInRegistries.ITEM.getValue(Identifier.parse(view.itemId()));
+            var icon = item == null ? ItemStack.EMPTY : new ItemStack(item);
+            var name = view.koreanName().isEmpty() && !icon.isEmpty() ? icon.getHoverName().getString() : view.koreanName();
+            var reward = String.format(Locale.ROOT, "%,d G", view.reward());
+            return new PosterData(icon, fit(mc.font, name, 47), reward, mc.font.width(reward), posterRequirement(view.quantity(), false));
+        });
+    }
     private static final Snapshot PREVIEW = new Snapshot(new UUID(0, 0), List.of(
             new View("minecraft:oak_log", "참나무 원목", "F", 1, 10, 0),
             new View("minecraft:diamond", "다이아몬드", "C", 1, 800, 0),
@@ -167,7 +188,7 @@ final class BountyHud {
             pose.translate(box.x(), box.y());
             pose.scale(box.scale());
             InventoryFrame.slot(g, 0, 0, 20, InventoryFrame.Palette.HUD, false);
-            g.blitSprite(GuiPipeline.TEXTURED, Identifier.fromNamespaceAndPath("bountyhunter", "field_journal"), 1, 1, 17, 17);
+            g.blitSprite(GuiPipeline.TEXTURED, FIELD_JOURNAL, 1, 1, 17, 17);
             InventoryFrame.slot(g, 22, 0, 20, InventoryFrame.Palette.HUD, false);
             // Pixel-art frontier storefront, separate from the key label and the original journal.
             int x = 24, y = 2;
@@ -184,7 +205,7 @@ final class BountyHud {
             if (BountyClient.wallet() == null && mc.gui.screen() == null)
                 g.fill(23, 1, 41, 19, 0x40000000);
             InventoryFrame.slot(g, 44, 0, 20, InventoryFrame.Palette.HUD, false);
-            g.blitSprite(GuiPipeline.TEXTURED, Identifier.fromNamespaceAndPath("bountyhunter", "hud_move"), 46, 2, 16, 16);
+            g.blitSprite(GuiPipeline.TEXTURED, HUD_MOVE, 46, 2, 16, 16);
             drawShortcutKey(mc, g, 63, BountyClient.editorKey());
             drawShortcutKey(mc, g, 19, BountyClient.guideKey());
             drawShortcutKey(mc, g, 41, BountyClient.shopKey());
@@ -209,7 +230,11 @@ final class BountyHud {
         try {
             pose.translate(box.x(), box.y());
             pose.scale(box.scale());
-            var text = String.format(Locale.ROOT, "%02d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60);
+            if (timerSeconds != seconds) {
+                timerSeconds = seconds;
+                timerText = String.format(Locale.ROOT, "%02d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60);
+            }
+            var text = timerText;
             InventoryFrame.panel(g, 0, 0, HudPlacement.TIMER_WIDTH, HudPlacement.TIMER_HEIGHT, InventoryFrame.Palette.HUD);
             g.text(mc.font, text, (HudPlacement.TIMER_WIDTH - mc.font.width(text)) / 2, 3,
                     seconds < 60 ? 0xFFFFA190 : GOLD, true);
@@ -282,21 +307,19 @@ final class BountyHud {
         for (int dy = 0; dy < 17; dy += 4)
             for (int dx = (dy / 4 % 2) * 3; dx < 16; dx += 6)
                 g.fill(x + 4 + dx, y + 5 + dy, x + 6 + dx, y + 6 + dy, 0x353F2A19);
-        var item = BuiltInRegistries.ITEM.getValue(Identifier.parse(view.itemId()));
-        var icon = item == null ? ItemStack.EMPTY : new ItemStack(item);
-        if (!icon.isEmpty()) drawCenteredItem(g, icon, x + 2, y + 3, 22);
-        String name = view.koreanName().isEmpty() && !icon.isEmpty() ? icon.getHoverName().getString() : view.koreanName();
-        g.text(mc.font, fit(mc.font, name, 47), x + 25, y + 7, success ? WHITE : INK, false);
-        String requirement = posterRequirement(view.quantity(), success);
+        var data = posterData(mc, view);
+        if (!data.icon().isEmpty()) drawCenteredItem(g, data.icon(), x + 2, y + 3, 22);
+        g.text(mc.font, data.name(), x + 25, y + 7, success ? WHITE : INK, false);
+        String requirement = success ? "✓ 완료" : data.requirement();
         if (!requirement.isEmpty()) g.text(mc.font, requirement, x + 25, y + 16, success ? WHITE : tier.ink(), false);
 
         // Each badge hangs over the edge of its card by roughly a quarter.
         g.fill(x + 62, y - 3, x + 75, y + 7, tier.ink());
         g.text(mc.font, view.tier(), x + 68 - mc.font.width(view.tier()) / 2, y - 2, tier.light(), false);
-        String reward = String.format(Locale.ROOT, "%,d G", view.reward());
-        int rewardWidth = mc.font.width(reward) + 4;
+        String reward = data.reward();
+        int rewardWidth = data.rewardWidth() + 4;
         g.fill(x + 75 - rewardWidth, y + 22, x + 75, y + 32, success ? 0xFF225E43 : tier.ink());
-        g.text(mc.font, reward, x + 73 - mc.font.width(reward), y + 23, success ? GREEN : tier.light(), false);
+        g.text(mc.font, reward, x + 73 - data.rewardWidth(), y + 23, success ? GREEN : tier.light(), false);
     }
 
     static String posterRequirement(int quantity, boolean success) {
@@ -328,6 +351,8 @@ final class BountyHud {
         label = fit(font, label, available - (item.isEmpty() ? 0 : 22));
         int textW = font.width(label), iconW = item.isEmpty() ? 0 : 22;
         int half = Math.max(54, textW + iconW + 8);
+        String missDetail = missed ? fit(font, missDetail(), Math.max(1, g.guiWidth() - 24)) : "";
+        if (missed) half = Math.max(half, (font.width(missDetail) + 1) / 2 + 8);
         int height = missed ? 45 : 31;
         int color = (alpha << 24) | (missed ? 0xFF9B85 : 0xFFDC84);
         var pose = g.pose();
@@ -348,7 +373,7 @@ final class BountyHud {
                 if (missed) g.text(font, "×", -11, 0, color, true);
                 g.text(font,label,iconW,0,color,true);
             } finally { pose.popMatrix(); }
-            if (missed) g.text(font,"범위 내에 없음",-font.width("범위 내에 없음")/2,13,color,true);
+            if (missed) g.text(font,missDetail,-font.width(missDetail)/2,13,color,true);
             if (!charge.isEmpty()) {
                 pose.pushMatrix();
                 try {

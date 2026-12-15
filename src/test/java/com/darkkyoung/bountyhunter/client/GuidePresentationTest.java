@@ -10,6 +10,19 @@ import org.junit.jupiter.api.io.TempDir;
 import static org.junit.jupiter.api.Assertions.*;
 
 final class GuidePresentationTest {
+    @Test void hudCacheReusesPresentationAndEvictsOldEntries() {
+        var cache = new HudCache<String, Object>(2);
+        var first = cache.get("one", Object::new);
+        cache.get("two", Object::new);
+        assertSame(first, cache.get("one", Object::new));
+        cache.get("three", Object::new);
+        assertSame(first, cache.get("one", Object::new));
+        var recent = cache.get("three", Object::new);
+        assertSame(recent, cache.get("three", Object::new));
+        cache.clear();
+        assertNotSame(first, cache.get("one", Object::new));
+    }
+
     @Test void draftContainsEveryReviewRowOnceAndDoesNotPriceTheExcludedEgg() {
         var rows = GuideCatalog.ENTRIES;
         assertEquals(1686, rows.size());

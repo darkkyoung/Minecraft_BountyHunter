@@ -211,7 +211,8 @@ public final class GuideClientProbe {
         context.waitTicks(2);
         var shop = context.computeOnClient(c -> (BountyShopScreen) c.gui.screen());
         context.runOnClient(c -> {
-            check(shop.layoutFits(), "Shop content overlaps header or footer");
+            check(BountyHud.missDetail().equals("1,000 블록 범위 내 없음"), "Compass miss text");
+            check(shop.layoutFits(), "Shop content overlaps header or bottom padding");
             var button = shop.luckyButton();
             check(button.active && button.getMessage().getString().equals("10 G"), "Missing fourth 10 G shop offer");
             check(button.getY() >= 0 && button.getY() + button.getHeight() <= c.getWindow().getGuiScaledHeight(),

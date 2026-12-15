@@ -1,5 +1,13 @@
 # Bounty Hunter — 개발 로드맵
 
+## 2026-12-15 · Alpha 20 아이콘·상점·성능 (검증 후보)
+
+- 사용자 Alpha 19 피드백: Windows 작업 표시줄 아이콘, 상점 하단 안내 제거 및 나침반 실패 문구 변경, 프레임 하락. ICO 소형 DIB 프레임·256 PNG, 런처 AppUserModelID 및 HWND native small/large icon을 보강하며 기존 EXE는 직접 교체해야 한다.
+- 상점의 기본/확인 하단 문구를 없애고 구매 버튼의 필요한 위험 안내는 툴팁으로 제공한다. 나침반 실패 문구를 1,000 블록 범위 내 없음으로 변경. 로드된 청크만 검사, 가격 및 실패 과금 불변.
+- HUD 수배지/순위 문자열과 아이템을 용량 제한 캐시에서 재사용하고 20 클라이언트 틱마다 갱신(리소스 변경 대비). 타이머는 초 변경 시만 포맷. 나침반은 기존 셀/청크 예산 외 2ms 목표 시간 슬라이스, 128셀 단위로 양보하며 기존 탐색 순서·반경 유지. 개별 청크 조사 자체는 선점할 수 없다.
+- 새 실제 Fabric 클라이언트·Windows HWND 검사 및 캐시 단위 테스트를 CI에서 실행한다. 사용자 PC의 FPS/프레임타임과 Windows Explorer 캐시 동작은 별도 검증; 23청크, 4GiB 힙 92% 사용 상태에서 12~16청크 및 시스템 RAM 여유 시 6GiB 비교 권장. 그래픽·JVM 설정 자동 변경 없음. CI 성공 전 공개판은 dev 80 유지.
+
+
 ## 2026-12-15 · Alpha 19 UI 편집 리모컨 (공개 dev 80)
 
 - [PR #21](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/21) · [PR CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49334446557) · [공개 배포](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-80-e94fdd447cfb) · [main CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49335229493). 배포 SHA `e94fdd447cfb3229b2198db9b7a2f4fedc891cbd`, 공개 2026-12-15 01:33 KST. 서버/JAR·실제 Fabric 클라이언트·Windows·공개 다운로드 및 기존 EXE 업데이트 모두 성공. 실제 사용자 PC의 GUI 배율/다인 환경은 별도 확인.

@@ -26,7 +26,7 @@ public final class BountyClient implements ClientModInitializer {
     private static KeyMapping fieldGuide, shopKey, editorKey;
     private static Snapshot snapshot;
     private static boolean consumedPress;
-    private static int flash;
+    private static int flash, presentationTicks;
     private static int insufficient;
     private static long gain;
     static final int CONFIRM_HOLD = 9, CONFIRM_DURATION = 24;
@@ -176,6 +176,10 @@ public final class BountyClient implements ClientModInitializer {
             if(pendingLobby!=null && client.player!=null && client.level!=null && client.gui.screen()==null) {
                 var menu=pendingLobby;pendingLobby=null;client.gui.setScreen(new LobbyScreen(menu));
             }
+            if (++presentationTicks >= 20) {
+                presentationTicks = 0;
+                BountyHud.clearPresentation();
+            }
             TrackingCompass.tick(client);
             if (receiptTicks > 0) receiptTicks--;
             if (!client.options.keyUse.isDown()) consumedPress = false;
@@ -199,6 +203,7 @@ public final class BountyClient implements ClientModInitializer {
     }
 
     private static void clearBoard() {
+        BountyHud.clearPresentation();
         snapshot = null;
         wallet = null;
         receipt = null;

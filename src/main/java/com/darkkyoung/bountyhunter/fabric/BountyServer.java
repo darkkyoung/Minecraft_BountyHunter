@@ -359,7 +359,7 @@ public final class BountyServer {
         if (!search.step()) { world.tracking.putLast(next.getKey(), search); return; }
         var found = search.result();
         if (found == null) {
-            receipt(player, "꽝 · 탐색 범위에 목표 없음  −200 G", false);
+            receipt(player, "꽝 · 1,000 블록 범위 내 없음  −200 G", false);
         } else {
             ServerPlayNetworking.send(player, new BountyPackets.Tracking(session.snapshot().matchId(),
                     player.level().dimension().identifier().toString(), found));

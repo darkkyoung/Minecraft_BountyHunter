@@ -184,6 +184,8 @@ public partial class MainWindow
         }
         finally { DestroyIcon(large[0]); DestroyIcon(small[0]); }
         if (Icon is null) throw new IOException("WPF Window icon missing");
+        if (!HasNativeTaskbarIcons()) throw new IOException("Native HWND did not retain the branded small/large taskbar icons");
+        checks.Add("PASS: native HWND WM_GETICON confirms both branded PE handles");
         checks.Add("PASS: actual published PE large/small icon extracted; WPF Window icon loaded");
         File.WriteAllLines("ui-acceptance/results.txt", checks);
     }
