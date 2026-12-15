@@ -32,6 +32,7 @@ public final class BountyPackets {
         PayloadTypeRegistry.clientboundPlay().register(OpenNickname.TYPE, OpenNickname.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(ApplyNickname.TYPE, ApplyNickname.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Lobby.TYPE, Lobby.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(TeamRoll.TYPE, TeamRoll.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Economy.TYPE, Economy.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(LuckyStart.TYPE, LuckyStart.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(LuckyDone.TYPE, LuckyDone.CODEC);
@@ -219,6 +220,17 @@ public final class BountyPackets {
                 (buf,p)->buf.writeBoolean(p.single()),buf->new Economy(buf.readBoolean()));
         @Override public Type<Economy> type(){return TYPE;}
     }
+    public record TeamRoll(int teams,int team,int revision) implements CustomPacketPayload {
+        public TeamRoll {
+            if(teams<2 || teams>4 || team<0 || team>=teams || revision<0) throw new IllegalArgumentException("Invalid team roll");
+        }
+        public static final Type<TeamRoll> TYPE=new Type<>(Identifier.fromNamespaceAndPath("bountyhunter","team_roll_v1"));
+        public static final StreamCodec<RegistryFriendlyByteBuf,TeamRoll> CODEC=StreamCodec.of(
+                (buf,p)->{buf.writeByte(p.teams());buf.writeByte(p.team());buf.writeVarInt(p.revision());},
+                buf->new TeamRoll(buf.readUnsignedByte(),buf.readUnsignedByte(),buf.readVarInt()));
+        @Override public Type<TeamRoll> type(){return TYPE;}
+    }
+
     public record LobbyMember(UUID id,String name,int team,boolean host,boolean confirmed,boolean eligible) {}
     public record Lobby(int page, boolean admin, String nickname, int minutes, int teams, boolean resetTime,
                         boolean resetInventory, boolean ready, int revision, int countdown, List<LobbyMember> members) implements CustomPacketPayload {

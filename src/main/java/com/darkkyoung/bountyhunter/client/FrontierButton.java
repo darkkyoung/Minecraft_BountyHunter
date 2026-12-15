@@ -12,6 +12,7 @@ final class FrontierButton extends Button {
     private final boolean brass;
     ItemStack icon = ItemStack.EMPTY;
     boolean selected;
+    boolean pencil;
 
     FrontierButton(Font font, String label, int x, int y, int width, int height, boolean brass, Runnable action) {
         super(x, y, width, height, Component.literal(label), b -> action.run(), DEFAULT_NARRATION);
@@ -30,6 +31,15 @@ final class FrontierButton extends Button {
         g.fill(x, y + 1, x + w, y + h - 1, 0xFF2A150F);
         g.fill(x + 1, y + 1, x + w - 1, y + h - 2, active ? edge : 0xFF84705B);
         g.fill(x + 2, y + 2, x + w - 2, y + h - 3, face);
+        if (pencil) {
+            int px=x+w/2-5, py=y+h/2-5;
+            for(int i=0;i<8;i++) {
+                g.fill(px+i,py+7-i,px+i+3,py+9-i,0xFFFFDC84);
+            }
+            g.fill(px+8,py,px+11,py+3,0xFFFFA78B);
+            g.fill(px,py+9,px+2,py+11,0xFFFFECD0);
+            return;
+        }
         if (!icon.isEmpty()) g.item(icon, x + 3, y + (h - 16) / 2);
         String text = BountyHud.fit(font, getMessage().getString(), w - (icon.isEmpty() ? 6 : 24));
         g.text(font, text, x + (icon.isEmpty() ? (w - font.width(text)) / 2 : 21), y + (h - 8) / 2 - 1,

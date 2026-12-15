@@ -14,6 +14,7 @@ import net.minecraft.world.item.ItemStack;
 final class LuckyRouletteScreen extends Screen {
     private final BountyPackets.LuckyStart roll;
     private final java.util.List<ItemStack> icons;
+    private final int[] edges;
     private final long start=System.nanoTime();
     private int lastCell=-1, left, top, panel, revealedTicks;
     private Boolean dropped;
@@ -22,6 +23,10 @@ final class LuckyRouletteScreen extends Screen {
         super(Component.literal("행운 상자"));
         this.roll=roll;
         icons=roll.strip().stream().map(id->new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(id)))).toList();
+        edges=roll.strip().stream().mapToInt(id->{
+            var entry=GuideCatalog.base(id);
+            return entry==null?0xFF88613D:TierPalette.of(entry.tier()).rim();
+        }).toArray();
     }
     @Override protected void init() {
         panel=Math.min(306,width-12);left=(width-panel)/2;top=(height-150)/2;
@@ -35,8 +40,7 @@ final class LuckyRouletteScreen extends Screen {
         }
     }
     private double position() {
-        double t=Math.clamp((System.nanoTime()-start)/(LuckyDraw.SPIN_TICKS*50_000_000.0),0,1);
-        return LuckyDraw.WIN_INDEX*(1-Math.pow(1-t,3));
+        return RouletteMotion.position(System.nanoTime()-start,LuckyDraw.SPIN_TICKS*50_000_000L,LuckyDraw.WIN_INDEX);
     }
     boolean resultReady(){return complete();}
     private boolean complete(){return dropped!=null && position()>=LuckyDraw.WIN_INDEX;}
@@ -63,19 +67,36 @@ final class LuckyRouletteScreen extends Screen {
         center(g,"행운 상자",12,0xFFFFD478);
         center(g,"−10 G  ·  아이템 1개",26,0xFFD5B999);
         int mid=left+panel/2, y=top+45, cellWidth=38;
-        g.fill(left+8,y-2,left+panel-8,y+41,0xFF100C08);
+        g.fill(left+7,y-5,left+panel-7,y+44,0xFF8B5B30);
+        g.fill(left+8,y-4,left+panel-8,y+43,0xFF100C08);
         double pos=position();
-        for(int i=Math.max(0,(int)pos-5);i<Math.min(icons.size(),(int)pos+6);i++) {
-            int x=mid-cellWidth/2+(int)Math.round((i-pos)*cellWidth);
-            if(x<left+10 || x+cellWidth>left+panel-10)continue;
+        // The strip continues beyond both edges; partial cells are clipped, not discarded.
+        g.enableScissor(left+10,y-2,left+panel-10,y+41);
+        for(int i=RouletteMotion.first(pos,panel,cellWidth);i<=RouletteMotion.last(pos,panel,cellWidth);i++) {
+            int x=RouletteMotion.x(mid,cellWidth,i,pos);
+            int index=Math.floorMod(i,icons.size());
+            var icon=icons.get(index);
+            if(x+cellWidth<=left+10 || x>=left+panel-10) continue;
+            int edge=edges[index];
+            if(i==LuckyDraw.WIN_INDEX && complete())edge=TierPalette.of(roll.tier()).light();
             g.fill(x+1,y,x+cellWidth-1,y+39,0xFF88613D);
             g.fill(x+2,y+1,x+cellWidth-2,y+38,0xFF38281F);
-            g.item(icons.get(i),x+(cellWidth-16)/2,y+11);
+            g.fill(x+3,y+2,x+cellWidth-3,y+4,edge);
+            for(int j=0;j<3;j++){
+                int hole=x+5+j*10;
+                g.fill(hole,y+5,hole+5,y+7,0xFF1A100D);
+                g.fill(hole,y+32,hole+5,y+34,0xFF1A100D);
+            }
+            g.item(icon,x+(cellWidth-16)/2,y+11);
         }
+        g.disableScissor();
         int rim=complete()?TierPalette.of(roll.tier()).light():0xFFFFD478;
         g.fill(mid-19,y-2,mid+19,y,rim);g.fill(mid-19,y+39,mid+19,y+41,rim);
         g.fill(mid-19,y-2,mid-17,y+41,rim);g.fill(mid+17,y-2,mid+19,y+41,rim);
-        for(int i=0;i<5;i++)g.fill(mid-5+i,y-9+i,mid+6-i,y-8+i,rim);
+        for(int i=0;i<5;i++){
+            g.fill(mid-5+i,y-9+i,mid+6-i,y-8+i,rim);
+            g.fill(mid-5+i,y+46-i,mid+6-i,y+47-i,rim);
+        }
         if(complete()) {
             var icon=icons.get(LuckyDraw.WIN_INDEX);
             String name=roll.name().isBlank()?icon.getHoverName().getString():roll.name();

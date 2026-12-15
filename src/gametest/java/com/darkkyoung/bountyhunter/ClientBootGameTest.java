@@ -477,9 +477,23 @@ public final class ClientBootGameTest implements FabricClientGameTest {
             context.clickScreenButton("모드 설정");
             context.waitFor(client -> client.gui.screen() instanceof com.darkkyoung.bountyhunter.client.LobbyScreen
                     && client.gui.screen().children().stream().anyMatch(w->w instanceof net.minecraft.client.gui.components.Button b
-                            && b.getMessage().getString().equals("닉네임 설정")),100);
+                            && b.getMessage().getString().equals("닉네임 수정")),100);
             capture(context,"bountyhunter-lobby-settings");
-            context.clickScreenButton("닉네임 설정");
+            context.clickScreenButton("팀전 2팀");
+            context.waitFor(client -> client.gui.screen()!=null && client.gui.screen().children().stream()
+                    .anyMatch(w->w instanceof net.minecraft.client.gui.components.Button b && b.getMessage().getString().equals("팀 배정")),100);
+            context.clickScreenButton("팀 배정");
+            context.waitFor(client -> client.gui.screen()!=null && client.gui.screen().children().stream()
+                    .anyMatch(w->w instanceof net.minecraft.client.gui.components.Button b && b.getMessage().getString().equals("랜덤 재배정")),100);
+            context.clickScreenButton("랜덤 재배정");
+            context.waitForScreen(com.darkkyoung.bountyhunter.client.TeamRouletteScreen.class);
+            capture(context,"bountyhunter-team-roulette");
+            context.waitForScreen(com.darkkyoung.bountyhunter.client.LobbyScreen.class);
+            context.clickScreenButton("설정으로");
+            context.clickScreenButton("개인전");
+            context.waitTicks(10);
+
+            context.clickScreenButton("닉네임 수정");
             context.waitForScreen(com.darkkyoung.bountyhunter.client.NicknameScreen.class);
             context.runOnClient(client -> {
                 var field = client.gui.screen().children().stream()

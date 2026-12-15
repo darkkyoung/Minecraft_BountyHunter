@@ -29,6 +29,8 @@ final class GuidePresentationTest {
         assertEquals(1686, rows.stream().map(GuideCatalog.Entry::id).collect(Collectors.toSet()).size());
         assertEquals(28, rows.stream().filter(GuideCatalog.Entry::newItem).count());
         assertEquals(126, rows.stream().filter(e -> e.tier().equals("제외")).count());
+        assertEquals(101, rows.stream().filter(e -> e.status().equals("검토 필요")).count());
+        assertEquals(68, rows.stream().filter(e -> e.status().equals("출제 보류")).count());
         assertEquals(1391, rows.stream().filter(e -> e.status().equals("후보")).count());
         assertTrue(rows.stream().anyMatch(e -> e.id().equals("minecraft:frostbite_spawn_egg") && e.tier().equals("제외")));
         assertTrue(rows.stream().filter(e -> e.tier().equals("A")).allMatch(e -> e.quantity() == 1 && e.maximum() == 1));
@@ -37,6 +39,18 @@ final class GuidePresentationTest {
         assertTrue(rows.stream().filter(e -> e.quantity()>0).allMatch(e->e.quantity()==1 && e.maximum()==1));
         assertEquals(0, GuideCatalog.reward("제외"));
         assertTrue(rows.stream().allMatch(e -> e.quantity() > 0 || e.tier().equals("제외")));
+    }
+
+    @Test void rouletteMovesEveryCellTogetherAndStopsAtServerWinner() {
+        int mid=153,stride=38,winner=40;
+        assertEquals(0.0,RouletteMotion.position(0,1000,winner));
+        assertEquals(winner,RouletteMotion.position(1000,1000,winner),0.00001);
+        double pos=RouletteMotion.position(375,1000,winner);
+        assertEquals(stride,RouletteMotion.x(mid,stride,5,pos)-RouletteMotion.x(mid,stride,4,pos));
+        assertEquals(mid-stride/2,RouletteMotion.x(mid,stride,winner,winner));
+        assertTrue(RouletteMotion.first(0,306,stride)<0);
+        assertTrue(RouletteMotion.last(winner,306,stride)>winner);
+        assertEquals(4,java.util.stream.IntStream.range(0,4).map(TeamColors::fill).distinct().count());
     }
 
     @Test void positionsAndScaleStayInBoundsAtDifferentGuiSizes() {

@@ -112,10 +112,14 @@ public final class LobbyScreen extends Screen {
 
     private void settings() {
         invalidTime=false;
-        button("닉네임 설정",w-158,27,75,false,()->send("nickname open"));
-        button("UI 편집",w-81,27,69,false,()->minecraft.gui.setScreen(new HudEditorScreen(this)));
+        int pencilX=36+font.width(displayNickname());
+        var pencil=button("닉네임 수정",pencilX,27,18,false,()->send("nickname open"));
+        pencil.pencil=true;
+        pencil.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("닉네임 수정")));
         button("뒤로",12,h-25,54,false,()->go(HELP));
         button("대기방",w-98,h-25,86,true,()->go(ROOM));
+        int editWidth=Math.min(69,Math.max(26,w-176));
+        button("UI 편집",66+(w-164-editWidth)/2,h-25,editWidth,false,()->minecraft.gui.setScreen(new HudEditorScreen(this)));
         if (!data.admin()) return;
         button("티어 표 수정",w-97,47,85,false,()->send("config tiers 0"));
         int[] mins={0,15,30,60,90,120};
@@ -155,6 +159,7 @@ public final class LobbyScreen extends Screen {
     private void line(GuiGraphicsExtractor g,String text,int x,int y,int color) {
         g.text(font,BountyHud.fit(font,text,w-x-10),left+x,top+y,color,true);
     }
+    private String displayNickname() { return BountyHud.fit(font,data.nickname(),w-67); }
     private String mode() { return data.teams()==0?"개인전":"팀전 "+data.teams()+"팀"; }
     private String duration() { return data.minutes()==0?"무제한":data.minutes()+"분"; }
     private String inventory() { return data.resetInventory()?"주의! 시작 시 소지품 삭제":"소지품 유지"; }
@@ -224,15 +229,17 @@ public final class LobbyScreen extends Screen {
             var member=data.members().get(i);
             int y=(room?55:52)+(i%4)*18;
             boolean mine=member.id().equals(minecraft.player.getUUID());
-            g.fill(left+12,top+y,left+w-12,top+y+17,mine?0xEF583B24:0xDE34241C);
+            boolean assigned=data.teams()>0 && member.team()>=0 && member.team()<data.teams();
+            g.fill(left+12,top+y,left+w-12,top+y+17,assigned?TeamColors.fill(member.team()):mine?0xEF583B24:0xDE34241C);
+            if(assigned) g.fill(left+12,top+y,left+14,top+y+17,TeamColors.accent(member.team()));
             var info=minecraft.getConnection()==null?null:minecraft.getConnection().getPlayerInfo(member.id());
             var skin=info!=null?info.getSkin():DefaultPlayerSkin.get(member.id());
             PlayerFaceExtractor.extractRenderState(g,skin,left+15,top+y+2,13);
             String name=(member.host()?"[방장] ":"")+member.name();
             int nameWidth=room?(data.teams()==0?w-108:w-149):w/2-40;
-            line(g,BountyHud.fit(font,name,nameWidth),33,y+4,mine?GOLD:PAPER);
+            line(g,BountyHud.fit(font,name,nameWidth),33,y+4,assigned?PAPER:mine?GOLD:PAPER);
             if (room) {
-                if(data.teams()>0) line(g,MatchRules.teamName(member.team()),w-114,y+4,GOLD);
+                if(data.teams()>0) line(g,MatchRules.teamName(member.team()),w-114,y+4,assigned?TeamColors.accent(member.team()):GOLD);
                 line(g,!member.eligible()?"참가 불가":member.confirmed()?"준비 완료":"대기 중",w-70,y+4,
                         !member.eligible()?ALERT:member.confirmed()?GREEN:PAPER);
             }
@@ -264,7 +271,7 @@ public final class LobbyScreen extends Screen {
                 var info=minecraft.getConnection()==null?null:minecraft.getConnection().getPlayerInfo(minecraft.player.getUUID());
                 var skin=info!=null?info.getSkin():DefaultPlayerSkin.get(minecraft.player.getUUID());
                 PlayerFaceExtractor.extractRenderState(g,skin,left+12,top+28,14);
-                line(g,BountyHud.fit(font,data.nickname(),w-192),31,31,PAPER);
+                line(g,displayNickname(),31,31,PAPER);
                 if (data.admin()) {
                     line(g,"제한 시간 · "+duration(),12,51,PAPER);
                     line(g,"직접 입력",12,93,PAPER);

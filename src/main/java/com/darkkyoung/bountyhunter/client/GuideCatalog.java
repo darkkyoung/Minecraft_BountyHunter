@@ -16,7 +16,7 @@ final class GuideCatalog {
     private static List<Entry> current = ENTRIES;
     private static boolean single = true;
     private static java.util.Map<String,String> savedOverrides = java.util.Map.of();
-    static void setSingle(boolean value) { single = value; setOverrides(savedOverrides); }
+    static void setSingle(boolean value) { if(single==value)return; single = value; rebuild(savedOverrides); }
     private static final java.util.Map<String, Entry> BASE = ENTRIES.stream()
             .collect(java.util.stream.Collectors.toUnmodifiableMap(Entry::id, e -> e));
     static List<Entry> entries() { return current; }
@@ -26,6 +26,10 @@ final class GuideCatalog {
                 .toLowerCase(java.util.Locale.ROOT).replaceAll("[\\s_\\-]+", "");
     }
     static void setOverrides(java.util.Map<String,String> overrides) {
+        if(savedOverrides.equals(overrides))return;
+        rebuild(overrides);
+    }
+    private static void rebuild(java.util.Map<String,String> overrides) {
         savedOverrides = java.util.Map.copyOf(overrides);
         var base = single ? ENTRIES : full(false);
         if (overrides.isEmpty()) { current = base; return; }

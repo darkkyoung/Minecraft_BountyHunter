@@ -248,7 +248,8 @@ final class GuideScreen extends Screen {
             var entry = entries.get(index);
             int active = snapshot == null ? -1 : snapshot.indexOf(entry.id());
             String displayedTier = active >= 0 ? snapshot.slots().get(active).tier() : tierOf(entry);
-            var color = TierPalette.of(displayedTier);
+            boolean offered=active>=0 || entry.status().equals("후보");
+            var color = TierPalette.of(offered?displayedTier:"제외");
             var icon = icon(entry);
             if (active >= 0) {
                 g.fill(left + 1, top + 1, left + SLOT - 1, top + SLOT - 1, color.light());
@@ -266,16 +267,22 @@ final class GuideScreen extends Screen {
                 var lines = new ArrayList<Component>();
                 var name = icon.isEmpty() ? Component.literal(entry.name()) : icon.getHoverName();
                 lines.add(name.copy().withColor(color.light() & 0xFFFFFF));
-                lines.add(Component.literal(entry.quantity() > 0 ? displayedTier + " · " + number(GuideCatalog.reward(displayedTier)) + " G"
-                        : "추첨 제외").withColor(color.light() & 0xFFFFFF));
+                String availability=switch(entry.status()) {
+                    case "검토 필요" -> "현상금 미출제 · 검토 중";
+                    case "출제 보류" -> "현상금 미출제 · 보류";
+                    default -> "현상금 미출제";
+                };
+                lines.add(Component.literal(offered ? displayedTier + " · " + number(active>=0?snapshot.slots().get(active).reward():GuideCatalog.reward(displayedTier)) + " G"
+                        : availability).withColor(color.light() & 0xFFFFFF));
                 if (active >= 0) lines.add(Component.literal("현재 내 바운티 #" + (active + 1)).withColor(color.light() & 0xFFFFFF));
                 if (editMatch != null && entry.status().equals("후보")) lines.add(Component.literal("클릭해서 편집할 항목 선택"));
-                if (entry.quantity() > 0) {
+                if (offered && entry.quantity() > 0) {
                     int cap = icon.isEmpty() ? 64 : icon.getMaxStackSize();
-                    int lo = Math.min(entry.quantity(), cap), hi = Math.min(entry.maximum(), cap);
+                    int lo = active>=0?snapshot.slots().get(active).quantity():Math.min(entry.quantity(), cap);
+                    int hi = active>=0?lo:Math.min(entry.maximum(), cap);
                     lines.add(Component.literal("제출 수량: " + (lo == hi ? Integer.toString(lo) : lo + "–" + hi)));
                 }
-                if (!entry.status().equals("후보")) lines.add(Component.literal(entry.status()));
+                if (!offered && displayedTier.matches("[A-F]")) lines.add(Component.literal("검토 티어: " + displayedTier));
                 if (!entry.condition().isBlank()) lines.add(Component.literal(entry.condition()));
                 g.setTooltipForNextFrame(font, lines, java.util.Optional.empty(), g.mouseX(), g.mouseY());
             }
@@ -299,7 +306,7 @@ final class GuideScreen extends Screen {
         super.extractRenderState(g);
     }
 
-    private static String number(int value) { return String.format(Locale.ROOT, "%,d", value); }
+    private static String number(long value) { return String.format(Locale.ROOT, "%,d", value); }
 
     @Override public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
         if (vertical != 0) { scrollTo(firstRow - (int) Math.copySign(Math.max(1, Math.round(Math.abs(vertical))), vertical)); return true; }
