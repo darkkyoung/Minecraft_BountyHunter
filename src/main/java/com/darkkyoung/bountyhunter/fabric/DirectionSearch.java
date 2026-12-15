@@ -19,6 +19,9 @@ import net.minecraft.world.phys.AABB;
 final class DirectionSearch {
     static final int RADIUS = 1000;
     private static final int CELLS_PER_TICK = 8192;
+    // A shared round-robin search is already limited to one player per server tick.
+    // Yield between chunk probes or 128-cell batches rather than monopolizing that tick.
+    private static final long SLICE_NANOS = 2_000_000L;
     private record Section(int x, int y, int z, int distance) {}
     private final ServerLevel level;
     private final BlockPos origin;
@@ -44,7 +47,11 @@ final class DirectionSearch {
     boolean step() {
         int budget = CELLS_PER_TICK, probes = 512, loaded = 32;
         var pos = new BlockPos.MutableBlockPos();
+        long started = System.nanoTime();
+        boolean progressed = false;
         while (budget > 0) {
+            if (progressed && System.nanoTime() - started >= SLICE_NANOS) return false;
+            progressed = true;
             if (order.isEmpty()) {
                 if (ring > 0 && ((ring - 1) * 16 + 1) * ((ring - 1) * 16 + 1) >= best) return true;
                 if (probes-- == 0 || loaded == 0) return false;
@@ -62,12 +69,17 @@ final class DirectionSearch {
             var chunk = level.getChunkSource().getChunkNow(area.x(), area.z());
             if (area.distance() >= best || chunk == null) { order.remove(); cell = 0; continue; }
             var section = chunk.getSection(chunk.getSectionIndexFromSectionY(area.y()));
-            while (cell < 4096 && budget-- > 0) {
-                int x = cell & 15, z = (cell >> 4) & 15, y = cell++ >> 8;
-                if (matches.test(section.getBlockState(x, y, z))) {
-                    pos.set((area.x() << 4) + x, (area.y() << 4) + y, (area.z() << 4) + z);
-                    consider(pos);
+            while (cell < 4096 && budget > 0) {
+                int end = Math.min(4096, cell + Math.min(128, budget));
+                budget -= end - cell;
+                while (cell < end) {
+                    int x = cell & 15, z = (cell >> 4) & 15, y = cell++ >> 8;
+                    if (matches.test(section.getBlockState(x, y, z))) {
+                        pos.set((area.x() << 4) + x, (area.y() << 4) + y, (area.z() << 4) + z);
+                        consider(pos);
+                    }
                 }
+                if (cell < 4096 && System.nanoTime() - started >= SLICE_NANOS) return false;
             }
             if (cell == 4096) { order.remove(); cell = 0; }
         }

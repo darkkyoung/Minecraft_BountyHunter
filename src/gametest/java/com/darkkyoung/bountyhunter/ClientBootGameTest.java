@@ -421,7 +421,7 @@ public final class ClientBootGameTest implements FabricClientGameTest {
                 var wallet = BountyClient.wallet();
                 ClientPlayNetworking.send(new BountyPackets.PurchaseRequest(wallet.match(), wallet.token(), BountyPackets.PurchaseRequest.TRACK, 2, slots.get(2).generation()));
             });
-            GuideClientProbe.waitForReceipt(context, "꽝");
+            GuideClientProbe.waitForReceipt(context, "꽝 · 1,000 블록 범위 내 없음");
             check(chat.stream().noneMatch(line -> line.getString().contains("꽝 ·")), "Purchase leaked into chat");
             context.waitFor(client -> BountyClient.wallet().gold().equals(Integer.toString(earned - 400)), 100);
             var previous = context.computeOnClient(client -> BountyClient.snapshot().slots());

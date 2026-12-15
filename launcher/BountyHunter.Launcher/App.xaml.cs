@@ -1,13 +1,21 @@
 using System.IO;
 using System.Diagnostics;
 using System.Windows;
+using System.Runtime.InteropServices;
 using BountyHunter.Core;
 
 namespace BountyHunter.Launcher;
 public partial class App : Application
 {
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern int SetCurrentProcessExplicitAppUserModelID(string appId);
+    internal const string AppId = "Darkkyoung.BountyHunter.Launcher";
+
     protected override async void OnStartup(StartupEventArgs e)
     {
+        // Set before creating any HWND so Windows groups the branded launcher independently.
+        int result = SetCurrentProcessExplicitAppUserModelID(AppId);
+        if (result < 0) Debug.WriteLine($"Bounty Hunter taskbar identity: 0x{result:X8}");
         base.OnStartup(e);
         var acceptance = e.Args.Contains("--ui-acceptance");
         var publicTest = Array.IndexOf(e.Args, "--verify-public-upgrade");

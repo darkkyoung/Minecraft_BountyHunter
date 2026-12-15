@@ -16,7 +16,7 @@ import net.minecraft.world.item.Items;
 final class BountyShopScreen extends Screen {
     private static final Identifier SHOP = Identifier.fromNamespaceAndPath("bountyhunter", "frontier_shop");
     private static final Identifier LUCKY = Identifier.fromNamespaceAndPath("bountyhunter", "lucky_question");
-    private static final int WIDTH = 306, MAX_HEIGHT = 270, GOLD = 0xFFFFD478;
+    private static final int WIDTH = 306, MAX_HEIGHT = 258, GOLD = 0xFFFFD478;
     private static final int LUCKY_ROW = 3, ICON_X = 23, ICON_Y = 5;
     private record Offer(int id, String name, int price, String detail, ItemStack icon) {}
     private final Offer[] offers = {
@@ -40,10 +40,10 @@ final class BountyShopScreen extends Screen {
     @Override protected void init() {
         left = (width - WIDTH) / 2;
         panelHeight = Math.min(MAX_HEIGHT, height - 8);
-        boolean compact = panelHeight < 250;
+        boolean compact = panelHeight < 238;
         rowStep = compact ? 23 : 27;
         rowHeight = rowStep - 1;
-        header = Math.max(16, panelHeight - (compact ? 162 : 180));
+        header = Math.max(16, panelHeight - (compact ? 150 : 168));
         top = (height - panelHeight) / 2;
         addRenderableWidget(new FrontierButton(font, "×", left + 276, top + 5, 18, 18, false, this::onClose));
         for (int i = 0; i < slots.length; i++) {
@@ -61,6 +61,9 @@ final class BountyShopScreen extends Screen {
             buy[i] = addRenderableWidget(new FrontierButton(font, "", left + 226, rowY(i) + 3, 62, 19,
                     true, () -> purchase(index)));
         }
+        buy[0].setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("탐색 실패 시에도 200 G 차감")));
+        buy[2].setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("안전한 곳이 없으면 차감하지 않습니다")));
+        buy[3].setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("25% 꽝(흙) · 공간이 없으면 앞으로 투척")));
         update();
     }
 
@@ -98,7 +101,7 @@ final class BountyShopScreen extends Screen {
     boolean layoutFits() {
         return top >= 0 && top + panelHeight <= height && header + 4 < header + 16
                 && slots[0].getY() + slots[0].getHeight() <= rowY(0)
-                && rowY(3) + rowHeight + 3 <= top + panelHeight - 20;
+                && rowY(3) + rowHeight + 3 <= top + panelHeight - 10;
     }
     int luckyIconX() { return left + ICON_X; }
     int luckyIconY() { return rowY(LUCKY_ROW) + ICON_Y; }
@@ -127,14 +130,6 @@ final class BountyShopScreen extends Screen {
             g.text(font, Component.literal(offer.name()).withStyle(net.minecraft.ChatFormatting.BOLD), x + 27, y + 3, GOLD, false);
             g.text(font, offer.detail(), x + 27, y + 12, 0xFFF6EEDB, false);
         }
-        String hint = !slots[0].active ? "목록이 바뀌었습니다. 상점을 다시 열어 주세요."
-                : confirm == 0 ? "로드된 반경 1,000블록 내에 없으면 꽝 · 환불 불가"
-                : confirm == 1 ? "선택한 " + (selected + 1) + "번 바운티만 바꿉니다"
-                : confirm == 2 ? "안전한 곳이 없으면 골드를 차감하지 않습니다"
-                : confirm == LUCKY_ROW ? "25% 꽝(흙) · 공간이 없으면 앞으로 투척"
-                : "나침반 · 로드된 반경 1,000블록 내 탐색 / 없으면 꽝";
-        hint = BountyHud.fit(font, hint, WIDTH - 36);
-        g.text(font, hint, left + (WIDTH - font.width(hint)) / 2, top + panelHeight - 20, 0xFFEFD19B, false);
         super.extractRenderState(g);
     }
 

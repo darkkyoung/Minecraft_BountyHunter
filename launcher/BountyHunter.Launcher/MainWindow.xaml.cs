@@ -59,6 +59,7 @@ public partial class MainWindow : Window
     {
         this.smoke = smoke;
         InitializeComponent();
+        Closed += (_, _) => ReleaseTaskbarIcons();
         VersionBox.ItemsSource = GameTargets.Versions;
         VersionBox.SelectedItem = GameTargets.Latest;
         ApplyTheme(smoke ? "Dark" : Appearance.Read(Appearance.DefaultPath));
