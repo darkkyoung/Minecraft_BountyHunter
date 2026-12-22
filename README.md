@@ -1,6 +1,11 @@
 # Bounty Hunter
 
-**Minecraft 26.4 Alpha 21 최신 개발판** · [dev 85](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-85-1da22a7440a2) · [Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-85-1da22a7440a2/BountyHunter-Setup.exe) · [검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49521006431)
+**Minecraft 26.4 Alpha 22 최신 개발판** · [dev 87](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-87-9f15fadf8c3b) · [Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-87-9f15fadf8c3b/BountyHunter-Setup.exe) · [검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/51011638837)
+
+치트 활성 관리자 또는 OP 참가자 전용: 경기 중 `/bountyhunter give 1`, `/bountyhunter give 2`, `/bountyhunter give 3`, `/bountyhunter give all`로 현재 수배 아이템 지급, `/bountyhunter gold 1000`으로 1,000 G 추가. 공간 부족 시 전체 지급 거절, 자동 제출 없음, 팀 공용 잔액 반영. 기존 런처 업데이트 가능.
+
+
+**Minecraft 26.4 Alpha 21 이전 개발판** · [dev 85](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-85-1da22a7440a2) · [Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-85-1da22a7440a2/BountyHunter-Setup.exe) · [검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49521006431)
 
 작업 표시줄 아이콘, 상점 하단 문구 및 나침반 꽝 표시, HUD 캐싱·탐색 시간 분할을 반영했습니다. **아이콘 수정은 새 Windows EXE로 교체**해야 합니다. 기존 그래픽·메모리 설정은 유지합니다. 서버와 참가자는 동일 빌드를 사용하세요.
 
@@ -109,3 +114,4 @@ N 상점 네 번째 상품인 무지개 물음표의 행운 상자에서 10 G로
 Canonical: https://github.com/darkkyoung/Minecraft_BountyHunter
 
 Reference (read-only): https://github.com/darkkyoung/Minecraft_BedDefense — launcher architecture and release pipeline, not gameplay.
+

@@ -1,11 +1,11 @@
 # 개발일지
 
-## 2026-12-22 · Alpha 22 관리자 테스트 지급 (검증 후보)
+## 2026-12-22 · Alpha 22 관리자 테스트 지급 (공개 dev 87)
 
 - `/bountyhunter give 1|2|3|all`: 실행자 본인의 실제 활성 수배 슬롯에서 요구 수량만큼 지급. 36칸 일반 인벤토리에 합치거나 빈 칸에 넣는다. 공간 부족 시 전체 거절, 바닥 드롭이나 기존 아이템 삭제 없음. 자동 제출·슬롯 변경 없음.
 - `/bountyhunter gold <amount>`: 양의 정수(1~2,147,483,647)만 허용; 기존 보유액에 더하고 개인 순위/팀 공용 지갑·팀 순위와 동기화한다. 누적 long 오버플로는 거절하며 기존 저장 구조 사용.
 - 치트 활성 관리자/OP, 진행 중 경기의 살아 있는 참가자(관전자 제외)로 한정. 치트 없는 통합 서버 방장도 지급 불가. 콘솔 직접 실행 불가. 기존 규칙 및 네트워크 형식 불변.
-- 검증: 실제 서버 인벤토리(스택 합치기, 모든 슬롯, 전체 지급 원자성, 크리에이티브, 종료 거절), 골드 개인/팀·저장·오버플로, 실제 Fabric 클라이언트 명령 트리와 지급 및 비관리자 거절. 공개 배포 전 CI 통과 필수.
+- 검증: 실제 서버 인벤토리(스택 합치기, 모든 슬롯, 전체 지급 원자성, 크리에이티브, 종료 거절), 골드 개인/팀·저장·오버플로, 실제 Fabric 클라이언트 명령 트리와 지급 및 비관리자 거절. [PR #24](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/24) · [PR CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/51011004954) · [main CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/51011638837) · [공개 릴리스](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-87-9f15fadf8c3b). 배포 SHA `9f15fadf8c3bca54b651ff9cb8f6093d90400a5e`, 게시 2026-12-22 17:37 KST. PR/main 단위·전용 서버 필수 GameTest 8개, 실제 Fabric 클라이언트, Windows EXE/WPF 및 공개 다운로드·이전 버전 EXE 업데이트 모두 통과. 실제 사용자 PC에서의 테스트는 미실행.
 
 
 
