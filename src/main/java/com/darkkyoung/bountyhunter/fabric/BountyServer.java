@@ -14,6 +14,7 @@ import java.util.function.UnaryOperator;
 import com.darkkyoung.bountyhunter.core.MatchState.Stage;
 import com.darkkyoung.bountyhunter.core.MatchStore;
 import com.darkkyoung.bountyhunter.core.SessionBoards;
+import com.darkkyoung.bountyhunter.core.ShopUsage.Product;
 import com.darkkyoung.bountyhunter.fabric.BountyPackets.Snapshot;
 import com.darkkyoung.bountyhunter.fabric.BountyPackets.Submit;
 import com.darkkyoung.bountyhunter.fabric.BountyPackets.View;
@@ -42,6 +43,7 @@ public final class BountyServer {
     private BountyServer() {}
 
     private record Travel(UUID match, SafeTravel.Search search) {}
+    private record TrackingPurchase(DirectionSearch search, long paid) {}
     private record Lucky(UUID match, com.darkkyoung.bountyhunter.core.LuckyDraw.Prize prize, int due) {}
 
     private static final class WorldMatch {
@@ -66,7 +68,7 @@ public final class BountyServer {
         private boolean faulted;
         private final Map<UUID, UUID> purchaseTokens = new HashMap<>();
         private final Map<UUID, String> nicknames = new HashMap<>();
-        private final java.util.LinkedHashMap<UUID, DirectionSearch> tracking = new java.util.LinkedHashMap<>();
+        private final java.util.LinkedHashMap<UUID, TrackingPurchase> tracking = new java.util.LinkedHashMap<>();
         private final Map<UUID, Travel> travel = new HashMap<>();
         private final Map<UUID, Lucky> lucky = new HashMap<>();
         private final Random luckyRandom = new Random();
@@ -239,7 +241,7 @@ public final class BountyServer {
             return;
         }
         if (packet.product() == PurchaseRequest.EYE) {
-            if (session.snapshot().balance(id).compareTo(java.math.BigInteger.valueOf(SessionBoards.EYE_PRICE)) < 0)
+            if (session.snapshot().balance(id).compareTo(java.math.BigInteger.valueOf(session.snapshot().usage(id).price(Product.EYE))) < 0)
                 receipt(player, "골드가 부족합니다", false);
             else if (!SafeTravel.eligible(player) || world.travel.size() >= 2)
                 receipt(player, "지금은 이동할 수 없습니다 · 차감 없음", false);
@@ -250,6 +252,8 @@ public final class BountyServer {
             syncWallet(server, player);
             return;
         }
+        var usage = session.snapshot().usage(id);
+        long paid = usage.price(packet.product() == PurchaseRequest.REFRESH ? Product.REFRESH : Product.TRACK);
         var result = switch (packet.product()) {
             case PurchaseRequest.REFRESH -> session.refresh(id, packet.match(), packet.slot(), packet.generation(),
                     eligible(session.catalog(), player));
@@ -268,12 +272,12 @@ public final class BountyServer {
         }
         if (packet.product() == PurchaseRequest.REFRESH) {
             sync(server, player, -1);
-            receipt(player, "바운티 #" + (packet.slot() + 1) + " 교체 완료  −50 G", true);
+            receipt(player, "바운티 #" + (packet.slot() + 1) + " 교체 완료" + deduction(paid), true);
         } else {
             var target = BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.parse(
                     board.slots().get(packet.slot()).entry().itemId()));
             ServerPlayNetworking.send(player, new BountyPackets.Tracking(packet.match(), "", net.minecraft.core.BlockPos.ZERO));
-            world.tracking.put(id, new DirectionSearch(player.level(), player.blockPosition(), target));
+            world.tracking.put(id, new TrackingPurchase(new DirectionSearch(player.level(), player.blockPosition(), target), paid));
             receipt(player, "나침반 · 목표 탐색 중", true);
         }
         syncWallets(server);
@@ -393,10 +397,11 @@ public final class BountyServer {
             }
             if (survival(player) && !travel.search().step(player)) continue;
             iterator.remove();
+            long paid = session.snapshot().usage(entry.getKey()).price(Product.EYE);
             var result = session.buyEye(entry.getKey(), travel.match(),
                     () -> survival(player) && SafeTravel.move(player, travel.search().destination()));
             if (result == SessionBoards.Purchase.OK)
-                receipt(player, "엔더의 눈 · 이동 완료  −100 G", true);
+                receipt(player, "엔더의 눈 · 이동 완료" + deduction(paid), true);
             else if (result == SessionBoards.Purchase.INSUFFICIENT)
                 receipt(player, "골드가 부족합니다 · 차감 없음", false);
             else receipt(player, "안전하게 이동할 수 없습니다 · 차감 없음", false);
@@ -412,18 +417,22 @@ public final class BountyServer {
         if (session == null || session.snapshot().stage() != Stage.RUNNING) { world.tracking.clear(); return; }
         var next = world.tracking.pollFirstEntry();
         var player = server.getPlayerList().getPlayer(next.getKey());
-        var search = next.getValue();
+        var search = next.getValue().search();
         if (player == null) return;
         if (player.level() != search.level()) { receipt(player, "차원 이동 · 탐색 종료", false); return; }
-        if (!search.step()) { world.tracking.putLast(next.getKey(), search); return; }
+        if (!search.step()) { world.tracking.putLast(next.getKey(), next.getValue()); return; }
         var found = search.result();
         if (found == null) {
-            receipt(player, "꽝 · 1,000 블록 범위 내 없음  −200 G", false);
+            receipt(player, "꽝 · 1,000 블록 범위 내 없음" + deduction(next.getValue().paid()), false);
         } else {
             ServerPlayNetworking.send(player, new BountyPackets.Tracking(session.snapshot().matchId(),
                     player.level().dimension().identifier().toString(), found));
-            receipt(player, "방향 발견!  −200 G", true);
+            receipt(player, "방향 발견!" + deduction(next.getValue().paid()), true);
         }
+    }
+
+    private static String deduction(long paid) {
+        return String.format(java.util.Locale.ROOT, "  −%,d G", paid);
     }
 
     private static void receipt(ServerPlayer player, String text, boolean success) {
@@ -447,7 +456,8 @@ public final class BountyServer {
         if (state.stage() != Stage.RUNNING || !state.participants().containsKey(id)) return;
         ServerPlayNetworking.send(player, new BountyPackets.Wallet(state.matchId(),
                 world.purchaseTokens.computeIfAbsent(id, ignored -> UUID.randomUUID()),
-                state.balance(id).toString(), state.rules().teamCount() > 0, state.remainingSeconds()));
+                state.balance(id).toString(), state.rules().teamCount() > 0, state.remainingSeconds(),
+                state.usage(id).price(Product.TRACK), state.usage(id).price(Product.REFRESH), state.usage(id).price(Product.EYE)));
     }
 
     private static void load(MinecraftServer server) {
@@ -951,4 +961,5 @@ public final class BountyServer {
         };
     }
 }
+
 
