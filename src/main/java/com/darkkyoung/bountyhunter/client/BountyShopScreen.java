@@ -15,18 +15,19 @@ import net.minecraft.world.item.Items;
 final class BountyShopScreen extends Screen {
     private static final Identifier SHOP = Identifier.fromNamespaceAndPath("bountyhunter", "frontier_shop");
     private static final Identifier LUCKY = Identifier.fromNamespaceAndPath("bountyhunter", "lucky_question");
-    private static final int WIDTH = 306, MAX_HEIGHT = 258, GOLD = 0xFFFFD478;
+    private static final int WIDTH = 306, MAX_HEIGHT = 285, GOLD = 0xFFFFD478;
     private static final int LUCKY_ROW = 3, ICON_X = 23, ICON_Y = 5;
     private record Offer(int id, String name, String detail, ItemStack icon) {}
     private final Offer[] offers = {
         new Offer(PurchaseRequest.TRACK, "나침반", "선택 목표 방향을 10초간 표시", new ItemStack(Items.COMPASS)),
         new Offer(PurchaseRequest.REFRESH, "새로고침", "선택한 바운티 한 칸만 교체", ItemStack.EMPTY),
         new Offer(PurchaseRequest.EYE, "엔더의 눈", "2,000블록 내 안전 지점으로 이동", new ItemStack(Items.ENDER_EYE)),
-        new Offer(PurchaseRequest.LUCKY, "행운 상자", "랜덤 아이템 1개 · 꽝은 흙", ItemStack.EMPTY)
+        new Offer(PurchaseRequest.LUCKY, "행운 상자", "랜덤 아이템 1개 · 꽝은 흙", ItemStack.EMPTY),
+        new Offer(PurchaseRequest.HUNT,"추적자의 나침반","선두 방향 30초 · 재사용 60초",new ItemStack(Items.RECOVERY_COMPASS))
     };
     private final Screen parent;
     private final BountyPackets.Snapshot board = BountyClient.snapshot();
-    private final FrontierButton[] slots = new FrontierButton[3], buy = new FrontierButton[4];
+    private final FrontierButton[] slots = new FrontierButton[3], buy = new FrontierButton[5];
     private int selected, left, top, panelHeight, header, rowStep, rowHeight, confirm = -1;
     private java.util.UUID pendingLucky, confirmToken;
 
@@ -39,10 +40,10 @@ final class BountyShopScreen extends Screen {
     @Override protected void init() {
         left = (width - WIDTH) / 2;
         panelHeight = Math.min(MAX_HEIGHT, height - 8);
-        boolean compact = panelHeight < 238;
+        boolean compact = panelHeight < 265;
         rowStep = compact ? 23 : 27;
         rowHeight = rowStep - 1;
-        header = Math.max(16, panelHeight - (compact ? 150 : 168));
+        header = Math.max(16, panelHeight - (compact ? 173 : 195));
         top = (height - panelHeight) / 2;
         addRenderableWidget(new FrontierButton(font, "×", left + 276, top + 5, 18, 18, false, this::onClose));
         for (int i = 0; i < slots.length; i++) {
@@ -63,6 +64,7 @@ final class BountyShopScreen extends Screen {
         buy[0].setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("탐색 실패 시에도 표시된 골드 차감")));
         buy[2].setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("안전한 곳이 없으면 차감하지 않습니다")));
         buy[3].setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("25% 꽝(흙) · 공간이 없으면 앞으로 투척")));
+        buy[4].setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("선두·동점 선두 및 PvP 금지 경기에서는 구매 불가. 동일 차원의 접속 중 상대만 추적.")));
         update();
     }
 
@@ -93,10 +95,12 @@ final class BountyShopScreen extends Screen {
             pendingLucky=null;
         for(int i=0;i<offers.length;i++) {
             long price = quoted ? wallet.price(offers[i].id()) : 0;
-            buy[i].active = pendingLucky==null && current && quoted && BountyClient.canPurchase(price);
+            boolean available=offers[i].id()!=PurchaseRequest.HUNT || (quoted && wallet.huntAvailable());
+            buy[i].active = pendingLucky==null && current && quoted && available && BountyClient.canPurchase(price);
             if (!buy[i].active && confirm == i) confirm = -1;
-            buy[i].setMessage(Component.literal((quoted ? String.format(java.util.Locale.ROOT, "%,d G", price) : "— G")
-                    + (confirm == i ? " 확인" : "")));
+            String label=(quoted?String.format(java.util.Locale.ROOT,"%,d G",price):"— G")
+                    +(confirm==i?" 확인":!available?" 잠김":"");
+            if(!buy[i].getMessage().getString().equals(label)) buy[i].setMessage(Component.literal(label));
         }
     }
 
@@ -104,7 +108,7 @@ final class BountyShopScreen extends Screen {
     boolean layoutFits() {
         return top >= 0 && top + panelHeight <= height && header + 4 < header + 16
                 && slots[0].getY() + slots[0].getHeight() <= rowY(0)
-                && rowY(3) + rowHeight + 3 <= top + panelHeight - 10;
+                && rowY(4) + rowHeight + 3 <= top + panelHeight - 10;
     }
     int luckyIconX() { return left + ICON_X; }
     int luckyIconY() { return rowY(LUCKY_ROW) + ICON_Y; }

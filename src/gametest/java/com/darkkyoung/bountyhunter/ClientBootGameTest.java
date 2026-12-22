@@ -606,6 +606,14 @@ public final class ClientBootGameTest implements FabricClientGameTest {
             context.waitFor(client -> action(chat, "/bountyhunter matchui reset") != null, 120);
             context.runOnClient(client -> {
                 check(action(chat, "/bountyhunter rank") != null, "Rank button missing after finishing");
+                check(action(chat, "/bountyhunter stats") != null, "Statistics button missing after finishing");
+                MenuClick.perform(action(chat, "/bountyhunter stats"), client);
+            });
+            context.waitForScreen(com.darkkyoung.bountyhunter.client.StatisticsScreen.class);
+            context.runOnClient(client -> {
+                var report=(com.darkkyoung.bountyhunter.client.StatisticsScreen)client.gui.screen();
+                check(!report.data().rows().isEmpty(),"Final statistics missing participant");
+                client.gui.setScreen(null);
                 MenuClick.perform(action(chat, "/bountyhunter matchui reset"), client);
                 chat.clear();
                 client.player.connection.sendCommand("bountyhunter");

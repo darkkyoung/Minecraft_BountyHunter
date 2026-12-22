@@ -58,8 +58,10 @@ public record Board(List<Slot> slots, long score) {
         // Exclude the other two slots AND the just-completed target.
         Set<String> excluded = new HashSet<>();
         for (Slot slot : slots) excluded.add(slot.entry().itemId());
+        if (catalog.entries().stream().filter(allowed).noneMatch(e -> !excluded.contains(e.itemId()))) return Optional.empty();
         var nextSlots = new ArrayList<>(slots);
         nextSlots.set(index, new Slot(catalog.draw(excluded, random, allowed), old.generation() + 1));
         return Optional.of(new Transition(new Board(nextSlots, score + entry.reward()), entry.quantity()));
     }
 }
+

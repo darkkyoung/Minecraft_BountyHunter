@@ -36,6 +36,8 @@ public final class BountyClient implements ClientModInitializer {
 
     private static TeamRankings teamRankings;
     private static BountyPackets.Wallet wallet;
+    private static java.math.BigInteger balance=java.math.BigInteger.ZERO;
+    private static String balanceLabel="— G";
 
     static BountyPackets.Receipt receipt;
     static int receiptTicks;
@@ -44,13 +46,8 @@ public final class BountyClient implements ClientModInitializer {
     static BountyPackets.Lobby latestLobby;
 
     public static BountyPackets.Wallet wallet() { return wallet; }
-    static String balanceLabel() {
-        return wallet == null ? "— G" : (wallet.shared() ? "팀 공용 " : "") +
-                String.format(java.util.Locale.ROOT, "%,d G", new java.math.BigInteger(wallet.gold()));
-    }
-    static boolean canPurchase(long price) {
-        return wallet != null && new java.math.BigInteger(wallet.gold()).compareTo(java.math.BigInteger.valueOf(price)) >= 0;
-    }
+    static String balanceLabel() { return balanceLabel; }
+    static boolean canPurchase(long price) { return wallet!=null && balance.compareTo(java.math.BigInteger.valueOf(price))>=0; }
     static boolean purchase(int product, int index, long generation) {
         if (wallet == null || snapshot == null || !snapshot.matchId().equals(wallet.match())
                 || !ClientPlayNetworking.canSend(BountyPackets.PurchaseRequest.TYPE)) return false;
@@ -70,6 +67,9 @@ public final class BountyClient implements ClientModInitializer {
         shopKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.bountyhunter.shop", InputConstants.KEY_N, category));
         ClientPlayNetworking.registerGlobalReceiver(Snapshot.TYPE, (packet, context) -> {
             if (!packet.active()) {
+                if(snapshot!=null && (context.client().gui.screen() instanceof BountyShopScreen
+                        || context.client().gui.screen() instanceof LuckyRouletteScreen))
+                    context.client().gui.setScreen(null);
                 clearBoard();
                 return;
             }
@@ -112,9 +112,15 @@ public final class BountyClient implements ClientModInitializer {
             rankings = Rankings.empty();
         });
         ClientPlayNetworking.registerGlobalReceiver(BountyPackets.Wallet.TYPE, (packet, context) -> {
-            if (snapshot != null && packet.match().equals(snapshot.matchId()) && packet.gold().matches("[0-9]{1,22}"))
-                wallet = packet;
+            if (snapshot != null && packet.match().equals(snapshot.matchId()) && packet.gold().matches("[0-9]{1,22}")) {
+                if(wallet==null || !wallet.gold().equals(packet.gold()) || wallet.shared()!=packet.shared()){
+                    balance=new java.math.BigInteger(packet.gold());
+                    balanceLabel=(packet.shared()?"팀 공용 ":"")+String.format(java.util.Locale.ROOT,"%,d G",balance);
+                }
+                wallet=packet;
+            }
         });
+        ClientPlayNetworking.registerGlobalReceiver(BountyPackets.Statistics.TYPE,(packet,context)->context.client().gui.setScreen(new StatisticsScreen(packet)));
         ClientPlayNetworking.registerGlobalReceiver(BountyPackets.Receipt.TYPE, (packet, context) -> {
             receipt = packet;
             receiptTarget = null;
@@ -212,7 +218,7 @@ public final class BountyClient implements ClientModInitializer {
     private static void clearBoard() {
         BountyHud.clearPresentation();
         snapshot = null;
-        wallet = null;
+        wallet = null;balance=java.math.BigInteger.ZERO;balanceLabel="— G";
         receipt = null;
         receiptTarget = null;
         receiptTicks = 0;

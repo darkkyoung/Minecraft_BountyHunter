@@ -62,7 +62,7 @@ public final class LobbyScreen extends Screen {
             case HELP -> 192;
             case TEAMS -> 162;
             case ROOM -> 190;
-            default -> data.admin()?198:158;
+            default -> data.admin()?219:158;
         };
         left=(width-w)/2;
         top=Math.max(3,(height-h)/2);
@@ -151,6 +151,11 @@ public final class LobbyScreen extends Screen {
         button("인벤토리 초기화 "+(data.resetInventory()?"ON":"OFF"),w/2+1,131,(w-26)/2,data.resetInventory(),
                 ()->send("config resetinventory "+(data.resetInventory()?"off":"on")));
         if(data.teams()>0) button("팀 배정",w-97,151,85,data.ready(),()->send("config teams 0"));
+        int cw=(w-24)/3;
+        for(int mode=0;mode<=2;mode++) {
+            final int value=mode;
+            button(mode==0?"PvP 바닐라":mode==1?"팀킬 금지":"PvP 금지",12+mode*cw,172,cw-2,data.pvp()==mode,()->send("config pvp "+value));
+        }
     }
 
     @Override public void extractBackground(GuiGraphicsExtractor g) {}
@@ -224,7 +229,7 @@ public final class LobbyScreen extends Screen {
                     count==data.members().size()?"전원 준비 완료":"모두 준비하면 방장이 시작합니다";
             line(g,status,100,137,data.canStart()?GREEN:GOLD);
             g.fill(left+12,top+155,left+w-12,top+156,0xFF865731);
-        } else line(g,data.ready()?"팀 배정 완료":"각 팀에 한 명 이상 필요",120,33,GOLD);
+        } else line(g,data.ready()?"팀 배정 완료":"팀 인원 차이 1명 이하 필요",120,33,GOLD);
         for(int i=teamPage*4;i<Math.min(data.members().size(),teamPage*4+4);i++) {
             var member=data.members().get(i);
             int y=(room?55:52)+(i%4)*18;
@@ -280,7 +285,8 @@ public final class LobbyScreen extends Screen {
                 } else {
                     line(g,"경기 설정  ·  "+mode()+"  /  "+duration(),12,59,GOLD);
                     line(g,(data.resetTime()?"아침 시작":"시간 유지")+"  ·  "+inventory(),12,76,data.resetInventory()?ALERT:PAPER);
-                    line(g,"대기방에서 참가자를 확인하고 준비 완료를 눌러 주세요.",12,104,PAPER);
+                    line(g,"PvP · "+MatchRules.combatName(data.pvp()),12,93,GOLD);
+                    line(g,"대기방에서 참가자를 확인하고 준비 완료를 눌러 주세요.",12,110,PAPER);
                 }
             }
         }

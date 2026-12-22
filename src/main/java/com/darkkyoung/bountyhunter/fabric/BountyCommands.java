@@ -78,6 +78,7 @@ final class BountyCommands {
                     .then(Commands.argument("amount", IntegerArgument.integer(1, Integer.MAX_VALUE))
                         .executes(ctx -> gold(ctx.getSource(), IntegerArgument.getInteger(ctx, "amount")))))
                 .then(Commands.literal("status").executes(ctx -> status(ctx.getSource())))
+                .then(Commands.literal("stats").executes(ctx -> statistics(ctx.getSource())))
                 .then(Commands.literal("rank").executes(ctx -> rank(ctx.getSource(), 1))
                     .then(Commands.argument("page", IntegerArgument.integer(1, MatchState.MAX_PLAYERS / PAGE))
                         .executes(ctx -> rank(ctx.getSource(), IntegerArgument.getInteger(ctx, "page")))))
@@ -214,6 +215,7 @@ final class BountyCommands {
                     ok=BountyServer.configure(server,r->r.adjustDuration(delta));
                     if(ok) { BountyMenu.customTime(server,player); return 1; }
                 }
+                case "pvp" -> ok=BountyServer.configure(server,r->r.combat(Integer.parseInt(value)));
                 case "resettime" -> {
                     if (!value.equals("on") && !value.equals("off")) return fail(source,"ON/OFF를 선택하세요.");
                     ok=BountyServer.configure(server,r->r.timeReset(value.equals("on")));
@@ -348,7 +350,7 @@ final class BountyCommands {
             case RUNNING -> {
                 if (source.getPlayer() != null && !BountyServer.isHost(server, source.getPlayer()))
                     return fail(source, "방장만 게임을 시작할 수 있습니다.");
-                if (!BountyServer.beginCountdown(server)) return fail(source, "전원 준비 완료, 모드 버전, 생존 상태와 팀 배정을 확인하세요.");
+                if (!BountyServer.beginCountdown(server)) return fail(source, "전원 준비 완료, 동일 모드 빌드, 생존 상태와 팀 인원 차이(최대 1명)를 확인하세요.");
                 // Countdown packet has already closed and cleared chat. Do not re-open or print a menu.
                 return 1;
             }
@@ -357,7 +359,9 @@ final class BountyCommands {
                     message = "카운트다운 취소";
                 } else {
                     if (!session.finish()) return fail(source, "진행 중인 경기가 없습니다.");
-                    message = "게임 종료 · " + outcome(session.snapshot()) + " · /bountyhunter rank";
+                    BountyServer.finishPresentation(server,"게임 종료");
+                    if(source.getPlayer()==null) source.sendSuccess(()->Component.literal("[바운티 헌터] 게임 종료 · "+outcome(session.snapshot())),false);
+                    return 1;
                 }
             }
             case WAITING -> {
@@ -375,6 +379,19 @@ final class BountyCommands {
                 .forEach(p -> p.sendSystemMessage(Component.literal("[바운티 헌터] " + message + "  ").append(menuLink())));
         if (issuer != null) BountyMenu.show(server, issuer);
         return 1;
+    }
+
+    private static int statistics(CommandSourceStack source) {
+        var session=BountyServer.session(source.getServer());
+        if(session==null) return unavailable(source);
+        var state=session.snapshot();
+        if(state.stage()!=Stage.FINISHED) return fail(source,"경기 종료 후 통계를 확인할 수 있습니다.");
+        var player=source.getPlayer();
+        if(player!=null && net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(player,BountyPackets.Statistics.TYPE)) {
+            net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player,FinalResults.statistics(state));
+            return 1;
+        }
+        return ok(source,outcome(state)+" · "+state.metrics().elapsedSeconds()+"초 · 서버 월드 bountyhunter-results 폴더");
     }
 
     static String outcome(MatchState state) {

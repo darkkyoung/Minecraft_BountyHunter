@@ -9,7 +9,10 @@ import java.util.Objects;
 import java.util.UUID;
 
 /** A complete per-world snapshot, independent of Fabric and Minecraft. */
-public record MatchState(UUID matchId, Stage stage, Map<UUID, Participant> participants, MatchRules rules, int remainingSeconds, Map<UUID, BigInteger> spent, Map<UUID, ShopUsage> shopUsage) {
+public record MatchState(UUID matchId, Stage stage, Map<UUID, Participant> participants, MatchRules rules, int remainingSeconds, Map<UUID, BigInteger> spent, Map<UUID, ShopUsage> shopUsage, MatchMetrics metrics) {
+    public MatchState(UUID matchId, Stage stage, Map<UUID, Participant> participants, MatchRules rules, int remainingSeconds, Map<UUID, BigInteger> spent, Map<UUID, ShopUsage> shopUsage) {
+        this(matchId,stage,participants,rules,remainingSeconds,spent,shopUsage,MatchMetrics.legacy(stage,rules,remainingSeconds));
+    }
     public MatchState(UUID matchId, Stage stage, Map<UUID, Participant> participants, MatchRules rules, int remainingSeconds, Map<UUID, BigInteger> spent) {
         this(matchId, stage, participants, rules, remainingSeconds, spent, Map.of());
     }
@@ -40,6 +43,10 @@ public record MatchState(UUID matchId, Stage stage, Map<UUID, Participant> parti
         participants = Map.copyOf(participants);
         spent = Map.copyOf(spent);
         shopUsage = Map.copyOf(shopUsage);
+        Objects.requireNonNull(metrics);
+        if (!participants.keySet().containsAll(metrics.players().keySet())
+                || (stage==Stage.WAITING && (metrics.elapsedSeconds()!=0 || !metrics.players().isEmpty())))
+            throw new IllegalArgumentException("Invalid match statistics");
         if ((stage == Stage.WAITING && !shopUsage.isEmpty()) || !participants.keySet().containsAll(shopUsage.keySet()))
             throw new IllegalArgumentException("Invalid shop history");
         if ((stage == Stage.WAITING && !spent.isEmpty()) || !participants.keySet().containsAll(spent.keySet())
@@ -78,6 +85,21 @@ public record MatchState(UUID matchId, Stage stage, Map<UUID, Participant> parti
         return participants.entrySet().stream().filter(e -> Objects.equals(rules.teams().get(e.getKey()), team))
                 .map(e -> BigInteger.valueOf(score(e.getValue())).subtract(spent.getOrDefault(e.getKey(), BigInteger.ZERO)))
                 .reduce(BigInteger.ZERO, BigInteger::add);
+    }
+
+    public Map<UUID,BigInteger> balances() {
+        var result=new java.util.HashMap<UUID,BigInteger>();
+        if(rules.teamCount()==0) {
+            participants.forEach((id,p)->result.put(id,BigInteger.valueOf(score(p)).subtract(spent.getOrDefault(id,BigInteger.ZERO))));
+        } else {
+            var totals=new java.util.HashMap<Integer,BigInteger>();
+            participants.forEach((id,p)->{
+                Integer team=rules.teams().get(id);
+                if(team!=null) totals.merge(team,BigInteger.valueOf(score(p)).subtract(spent.getOrDefault(id,BigInteger.ZERO)),BigInteger::add);
+            });
+            participants.keySet().forEach(id->result.put(id,totals.getOrDefault(rules.teams().get(id),BigInteger.ZERO)));
+        }
+        return Map.copyOf(result);
     }
 
     public List<Standing> standings() {

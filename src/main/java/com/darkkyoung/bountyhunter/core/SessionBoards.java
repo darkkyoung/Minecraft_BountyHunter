@@ -51,9 +51,9 @@ public final class SessionBoards {
     }
     /** Decrement exactly one second of server play; -1 is unlimited. */
     public boolean tickSecond() {
-        if (state.stage() != Stage.RUNNING || state.remainingSeconds() < 0) return false;
-        int remaining = Math.max(0,state.remainingSeconds()-1);
-        state = new MatchState(state.matchId(),remaining == 0 ? Stage.FINISHED : Stage.RUNNING,state.participants(),state.rules(),remaining,state.spent(),state.shopUsage());
+        if (state.stage() != Stage.RUNNING) return false;
+        int remaining = state.remainingSeconds()<0 ? -1 : Math.max(0,state.remainingSeconds()-1);
+        state = new MatchState(state.matchId(),remaining == 0 ? Stage.FINISHED : Stage.RUNNING,state.participants(),state.rules(),remaining,state.spent(),state.shopUsage(),state.metrics().tick());
         return remaining == 0;
     }
 
@@ -74,16 +74,16 @@ public final class SessionBoards {
 
     public boolean start() { return start(id -> e -> true); }
     public boolean start(Function<UUID, Predicate<Catalog.Entry>> eligibility) {
-        if (state.stage() != Stage.WAITING || state.participants().isEmpty() || !state.rules().ready(state.participants().keySet())) return false;
+        if (state.stage() != Stage.WAITING || state.participants().isEmpty() || !state.rules().balanced(state.participants().keySet())) return false;
         var players = new HashMap<UUID, Participant>();
         state.participants().forEach((id, p) -> players.put(id, new Participant(p.name(), Board.start(catalog, random, eligibility.apply(id)))));
-        state = new MatchState(state.matchId(), Stage.RUNNING, players,state.rules(),state.rules().minutes()==0 ? -1 : state.rules().minutes()*60);
+        state = new MatchState(state.matchId(), Stage.RUNNING, players,state.rules(),state.rules().minutes()==0 ? -1 : state.rules().minutes()*60,Map.of(),Map.of(),MatchMetrics.NEW);
         return true;
     }
 
     public boolean finish() {
         if (state.stage() != Stage.RUNNING) return false;
-        state = new MatchState(state.matchId(), Stage.FINISHED, state.participants(),state.rules(),state.remainingSeconds(),state.spent(),state.shopUsage());
+        state = new MatchState(state.matchId(), Stage.FINISHED, state.participants(),state.rules(),state.remainingSeconds(),state.spent(),state.shopUsage(),state.metrics());
         return true;
     }
 
@@ -113,7 +113,7 @@ public final class SessionBoards {
         // The adapter supplies the actual stack mutation, on the same server thread.
         var next = new Participant(state.participants().get(player).name(), result.board());
         deduct.accept(result.consumed());
-        replace(player, next);
+        replace(player, next, state.metrics().submit(player,before.slots().get(submission.slot()).entry().tier()));
         lastSubmission.put(player, tick);
         return true;
     }
@@ -124,7 +124,7 @@ public final class SessionBoards {
         if (state.stage() != Stage.RUNNING || before == null || amount <= 0
                 || before.score() > Long.MAX_VALUE - amount) return false;
         replace(player, new Participant(state.participants().get(player).name(),
-                new Board(before.slots(), before.score() + amount)));
+                new Board(before.slots(), before.score() + amount)), state.metrics().grant(player,amount));
         return true;
     }
 
@@ -148,6 +148,13 @@ public final class SessionBoards {
         if (state.balance(player).compareTo(BigInteger.valueOf(state.usage(player).price(Product.EYE))) < 0) return Purchase.INSUFFICIENT;
         if (!teleport.getAsBoolean()) return Purchase.NO_DESTINATION;
         charge(player, Product.EYE, current(player));
+        return Purchase.OK;
+    }
+
+    public Purchase buyHunt(UUID player,UUID match) {
+        if(!active(player,match)) return Purchase.INACTIVE;
+        if(state.balance(player).compareTo(BigInteger.valueOf(state.usage(player).price(Product.HUNT)))<0) return Purchase.INSUFFICIENT;
+        charge(player,Product.HUNT,current(player));
         return Purchase.OK;
     }
 
@@ -180,13 +187,16 @@ public final class SessionBoards {
         members.put(player, new Participant(members.get(player).name(), board));
         var spent = new HashMap<>(state.spent());
         spent.merge(player, BigInteger.valueOf(price), BigInteger::add);
-        state = new MatchState(state.matchId(), state.stage(), members, state.rules(), state.remainingSeconds(), spent, history);
+        state = new MatchState(state.matchId(), state.stage(), members, state.rules(), state.remainingSeconds(), spent, history,product==Product.LUCKY?state.metrics().lucky(player):state.metrics());
     }
 
     private void replace(UUID player, Participant participant) {
+        replace(player,participant,state.metrics());
+    }
+    private void replace(UUID player, Participant participant, MatchMetrics metrics) {
         var players = new HashMap<>(state.participants());
         players.put(player, participant);
-        state = new MatchState(state.matchId(), state.stage(), players,state.rules(),state.remainingSeconds(),state.spent(),state.shopUsage());
+        state = new MatchState(state.matchId(), state.stage(), players,state.rules(),state.remainingSeconds(),state.spent(),state.shopUsage(),metrics);
     }
 }
 
