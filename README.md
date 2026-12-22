@@ -1,5 +1,13 @@
 # Bounty Hunter
 
+## 2026-12-22 · Alpha 26 시각 마감 후보
+
+- 행운 상자: 작은 브라스/목재 프레임, 무지개 물음표 아이콘과 가격 칩, 티어별 슬롯 컬러·선택 프레임·가장자리 음영. 회전 중 하단 텍스트 제거, 진행 표시만 유지하고 확정 결과는 상단에 표시. 기존 연속 룰렛·서버 지급·확률/가격 유지.
+- 경기 통계: 우승자/경기시간 리본, 전체/개인 탭, 금액 3종 카드 및 티어별 수집량/상점 구매 횟수 구획, 얼굴 아이콘과 팀 색상 순위, 좁은 창에서도 내용을 스크롤해 확인. 기존 통계 데이터 및 명령, 경기 결과 불변.
+- 상점: 실제 블록형 게임 건축물을 연상시키는 새 사막 교역소 아트. 기존 외곽 목재 프레임, 다섯 개 상품·가격·버튼 유지. 배너는 원본 비율을 유지하며 높이에 맞춰 클리핑.
+- 검증 후보: 기존 클라이언트 테스트에 회전/결과, 통계 순위/개인 두 탭 스크린샷 및 탭 전환 검사 보강. PNG 원본은 생성 이미지에서 배너 크기로 최적화. 실제 CI/배포 결과는 완료 후 기록.
+
+
 **Minecraft 26.4 Alpha 25 최신 개발판** · [dev 91](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-91-811157a02db9) · [Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-91-811157a02db9/BountyHunter-Setup.exe) · [검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/51030730844)
 
 ## 2026-12-22 · Alpha 24/25 통합 (공개 dev 91)
@@ -132,5 +140,3 @@ N 상점 네 번째 상품인 무지개 물음표의 행운 상자에서 10 G로
 Canonical: https://github.com/darkkyoung/Minecraft_BountyHunter
 
 Reference (read-only): https://github.com/darkkyoung/Minecraft_BedDefense — launcher architecture and release pipeline, not gameplay.
-
-
