@@ -124,7 +124,7 @@ final class LuckyRouletteScreen extends Screen {
         g.fill(mid-20,y-3,mid+20,y,rim);g.fill(mid-20,y+39,mid+20,y+42,rim);
         g.fill(mid-20,y-3,mid-17,y+42,rim);g.fill(mid+17,y-3,mid+20,y+42,rim);
         for(int i=0;i<5;i++){
-            g.fill(mid-5+i,y-9+i,mid+6-i,y-8+i,rim);
+            if(!won) g.fill(mid-5+i,y-9+i,mid+6-i,y-8+i,rim);
             g.fill(mid-5+i,y+46-i,mid+6-i,y+47-i,rim);
         }
         if(!won) {
