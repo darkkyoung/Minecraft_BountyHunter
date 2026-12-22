@@ -243,6 +243,7 @@ public final class GuideClientProbe {
 
     public static void waitForLucky(ClientGameTestContext context) {
         context.waitForScreen(LuckyRouletteScreen.class);
+        context.takeScreenshot("bountyhunter-lucky-spinning");
         context.waitFor(client->client.gui.screen() instanceof LuckyRouletteScreen screen && screen.resultReady(),300);
     }
 

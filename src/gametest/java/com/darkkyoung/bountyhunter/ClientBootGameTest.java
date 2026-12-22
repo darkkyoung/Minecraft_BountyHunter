@@ -613,6 +613,18 @@ public final class ClientBootGameTest implements FabricClientGameTest {
             context.runOnClient(client -> {
                 var report=(com.darkkyoung.bountyhunter.client.StatisticsScreen)client.gui.screen();
                 check(!report.data().rows().isEmpty(),"Final statistics missing participant");
+                check(report.layoutFits() && !report.personalPage(),"Statistics ranking layout");
+            });
+            capture(context,"bountyhunter-statistics-ranking");
+            context.clickScreenButton("내 기록");
+            context.runOnClient(client -> {
+                var report=(com.darkkyoung.bountyhunter.client.StatisticsScreen)client.gui.screen();
+                check(report.layoutFits() && report.personalPage(),"Statistics personal layout");
+            });
+            capture(context,"bountyhunter-statistics-personal");
+            context.clickScreenButton("최종 순위");
+            context.runOnClient(client -> {
+                check(!((com.darkkyoung.bountyhunter.client.StatisticsScreen)client.gui.screen()).personalPage(),"Statistics rank tab did not reopen");
                 client.gui.setScreen(null);
                 MenuClick.perform(action(chat, "/bountyhunter matchui reset"), client);
                 chat.clear();
@@ -744,5 +756,3 @@ public final class ClientBootGameTest implements FabricClientGameTest {
         if (!ok) throw new AssertionError(description);
     }
 }
-
-

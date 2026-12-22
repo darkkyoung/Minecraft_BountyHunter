@@ -14,6 +14,7 @@ import net.minecraft.world.item.Items;
 
 final class BountyShopScreen extends Screen {
     private static final Identifier SHOP = Identifier.fromNamespaceAndPath("bountyhunter", "frontier_shop");
+    private static final Identifier VOXEL = Identifier.fromNamespaceAndPath("bountyhunter","frontier_shop_voxel");
     private static final Identifier LUCKY = Identifier.fromNamespaceAndPath("bountyhunter", "lucky_question");
     private static final int WIDTH = 306, MAX_HEIGHT = 285, GOLD = 0xFFFFD478;
     private static final int LUCKY_ROW = 3, ICON_X = 23, ICON_Y = 5;
@@ -118,6 +119,14 @@ final class BountyShopScreen extends Screen {
     @Override public void extractBackground(GuiGraphicsExtractor g) { g.fill(0, 0, width, height, 0xAB100905); }
     @Override public void extractRenderState(GuiGraphicsExtractor g) {
         g.blitSprite(GuiPipeline.TEXTURED, SHOP, left, top, WIDTH, panelHeight);
+        // Replace only the illustrated header; retain the original wooden frame and five offers.
+        // Crop the panoramic art without changing its aspect ratio as the GUI becomes shorter.
+        int bannerWidth=WIDTH-20, bannerHeight=bannerWidth/3;
+        if(header>10) {
+            g.enableScissor(left+10,top+10,left+WIDTH-10,top+header);
+            g.blitSprite(GuiPipeline.TEXTURED,VOXEL,left+10,top+10+(header-10-bannerHeight)/2,bannerWidth,bannerHeight);
+            g.disableScissor();
+        }
         // A dedicated opaque content region keeps text off the illustration at every GUI scale.
         g.fill(left + 10, top + header, left + WIDTH - 10, top + panelHeight - 10, 0xFF073335);
         g.fill(left + 10, top + header, left + WIDTH - 10, top + header + 1, 0xFFBD9150);
@@ -140,7 +149,7 @@ final class BountyShopScreen extends Screen {
         super.extractRenderState(g);
     }
 
-    private static void refreshIcon(GuiGraphicsExtractor g, int x, int y) {
+    static void refreshIcon(GuiGraphicsExtractor g, int x, int y) {
         for (int i = 0; i < 2; i++) {
             int color = i == 0 ? 0xFFFFDC78 : 0xFF66E4CB;
             for (int row = 0; row < 8; row++) {
@@ -162,4 +171,3 @@ final class BountyShopScreen extends Screen {
     @Override public void onClose() { minecraft.gui.setScreen(parent); }
     @Override public boolean isPauseScreen() { return false; }
 }
-
