@@ -36,7 +36,7 @@ final class BountyMenu {
 
     static void refresh(MinecraftServer server, boolean reopenRoom) {
         var members = members(server);
-        boolean assigned = BountyServer.session(server).snapshot().rules().ready(BountyServer.online(server).keySet());
+        boolean assigned = BountyServer.session(server).snapshot().rules().balanced(BountyServer.online(server).keySet());
         for (var player : server.getPlayerList().getPlayers())
             sendLobby(server, player, reopenRoom && !BountyServer.usesChatMenu(server, player)
                     ? BountyPackets.Lobby.ROOM : BountyPackets.Lobby.UPDATE, members, assigned);
@@ -49,14 +49,14 @@ final class BountyMenu {
         boolean host = !members.isEmpty() && members.getFirst().host() && members.getFirst().id().equals(player.getUUID());
         ServerPlayNetworking.send(player, new BountyPackets.Lobby(page, host, BountyServer.nickname(server,player),
                 rules.minutes(), rules.teamCount(), rules.resetTime(), BountyServer.resetsInventory(server),
-                assigned, BountyServer.revision(server), BountyServer.countdownSeconds(server), members));
+                assigned, BountyServer.revision(server), BountyServer.countdownSeconds(server), rules.pvp(), members));
     }
 
     private static boolean popup(MinecraftServer server,ServerPlayer player,int page) {
         var session=BountyServer.session(server);
         if(session==null||BountyServer.countingDown(server)||session.snapshot().stage()!=MatchState.Stage.WAITING
                 || BountyServer.usesChatMenu(server,player)||!ServerPlayNetworking.canSend(player,BountyPackets.Lobby.TYPE))return false;
-        sendLobby(server, player, page, members(server), session.snapshot().rules().ready(BountyServer.online(server).keySet()));
+        sendLobby(server, player, page, members(server), session.snapshot().rules().balanced(BountyServer.online(server).keySet()));
         return true;
     }
 
@@ -137,6 +137,10 @@ final class BountyMenu {
             append(inventoryReset, button("[OFF]", "config resetinventory off", !BountyServer.resetsInventory(server)?ChatFormatting.GREEN:ChatFormatting.GRAY,
                     "기존 소지품 유지 (기본값)"));
             player.sendSystemMessage(inventoryReset);
+            var combat=Component.literal("PvP ");
+            for(int n=0;n<=2;n++) append(combat,button("["+MatchRules.combatName(n)+"]","config pvp "+n,
+                    rules.pvp()==n?ChatFormatting.GREEN:ChatFormatting.GRAY,"경기 참가자 간 직접 피해 정책"));
+            player.sendSystemMessage(combat);
             player.sendSystemMessage(button("[게임 시작]","matchui start",ChatFormatting.GREEN,"접속 중인 모든 플레이어와 시작"));
         } else {
             player.sendSystemMessage(Component.literal("제한 시간: "+(rules.minutes()==0?"무제한":rules.minutes()+"분")+" · "+(rules.teamCount()==0?"개인전":"팀전 "+rules.teamCount()+"팀")));
@@ -169,7 +173,7 @@ final class BountyMenu {
             for(int t=0;t<rules.teamCount();t++) append(line,button("["+MatchRules.teamName(t)+"]","config assign "+p.getKey()+" "+t,java.util.Objects.equals(rules.teams().get(p.getKey()),t)?ChatFormatting.GREEN:ChatFormatting.GRAY,"이 팀으로 이동"));
             player.sendSystemMessage(line);
         }
-        player.sendSystemMessage(Component.literal(rules.ready(BountyServer.online(server).keySet())?"§a팀 배정 완료":"§e모든 접속자를 배정하고 각 팀에 한 명 이상 필요합니다."));
+        player.sendSystemMessage(Component.literal(rules.balanced(BountyServer.online(server).keySet())?"§a팀 배정 완료":"§e모든 접속자를 배정하고 팀 인원 차이를 1명 이하로 맞추세요."));
         player.sendSystemMessage(button("[배정 완료 / 설정으로]","setup",ChatFormatting.GREEN,"현재 팀 유지"));
     }
 
@@ -211,12 +215,14 @@ final class BountyMenu {
                     : "현상금 아이템을 손에 들고 우클릭해 제출하세요.";
             case RUNNING -> registered ? "현상금 아이템을 손에 들고 우클릭해 제출하세요."
                     : "게임 시작 후 접속한 플레이어는 다음 게임부터 참여할 수 있어요.";
-            case FINISHED -> "누적 현상금 순위에서 우승 결과를 확인하세요.";
+            case FINISHED -> "통계 보기에서 최종 경기 결과를 확인하세요.";
         };
         lines.add(Component.literal(hint));
         var actions = Component.empty();
         if (stage != MatchState.Stage.WAITING)
             append(actions, button("[순위]", "rank", ChatFormatting.AQUA, "누적 현상금 순위"));
+        if (stage == MatchState.Stage.FINISHED)
+            append(actions,button("[통계 보기]","stats",ChatFormatting.GOLD,"최종 순위 및 개인 경기 통계"));
         if (operator || owner) {
             switch (stage) {
                 case WAITING -> {

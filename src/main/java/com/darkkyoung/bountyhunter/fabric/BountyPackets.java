@@ -25,6 +25,7 @@ public final class BountyPackets {
         PayloadTypeRegistry.clientboundPlay().register(TeamRankings.TYPE, TeamRankings.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Receipt.TYPE, Receipt.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Wallet.TYPE, Wallet.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(Statistics.TYPE, Statistics.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Tracking.TYPE, Tracking.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(OpenGuide.TYPE, OpenGuide.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(PurchaseRequest.TYPE, PurchaseRequest.CODEC);
@@ -156,23 +157,70 @@ public final class BountyPackets {
         @Override public Type<TeamRankings> type() { return TYPE; }
     }
 
-    public record Wallet(UUID match, UUID token, String gold, boolean shared, int seconds, long trackPrice, long refreshPrice, long eyePrice) implements CustomPacketPayload {
-        public static final Type<Wallet> TYPE = new Type<>(Identifier.fromNamespaceAndPath("bountyhunter", "wallet_v2"));
+    public record Wallet(UUID match, UUID token, String gold, boolean shared, int seconds, long trackPrice, long refreshPrice, long eyePrice, long huntPrice, boolean huntAvailable) implements CustomPacketPayload {
+        public static final Type<Wallet> TYPE = new Type<>(Identifier.fromNamespaceAndPath("bountyhunter", "wallet_v3"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Wallet> CODEC = StreamCodec.of(
                 (buf, p) -> { buf.writeUUID(p.match()); buf.writeUUID(p.token()); buf.writeUtf(p.gold(), 22);
                     buf.writeBoolean(p.shared()); buf.writeVarInt(p.seconds());
-                    buf.writeVarLong(p.trackPrice()); buf.writeVarLong(p.refreshPrice()); buf.writeVarLong(p.eyePrice()); },
-                buf -> new Wallet(buf.readUUID(), buf.readUUID(), buf.readUtf(22), buf.readBoolean(), buf.readVarInt(), buf.readVarLong(), buf.readVarLong(), buf.readVarLong()));
+                    buf.writeVarLong(p.trackPrice()); buf.writeVarLong(p.refreshPrice()); buf.writeVarLong(p.eyePrice()); buf.writeVarLong(p.huntPrice()); buf.writeBoolean(p.huntAvailable()); },
+                buf -> new Wallet(buf.readUUID(), buf.readUUID(), buf.readUtf(22), buf.readBoolean(), buf.readVarInt(), buf.readVarLong(), buf.readVarLong(), buf.readVarLong(),buf.readVarLong(),buf.readBoolean()));
         public long price(int product) {
             return switch (product) {
                 case PurchaseRequest.TRACK -> trackPrice;
                 case PurchaseRequest.REFRESH -> refreshPrice;
                 case PurchaseRequest.EYE -> eyePrice;
+                case PurchaseRequest.HUNT -> huntPrice;
                 case PurchaseRequest.LUCKY -> com.darkkyoung.bountyhunter.core.SessionBoards.LUCKY_PRICE;
                 default -> throw new IllegalArgumentException("Unknown shop product");
             };
         }
         @Override public Type<Wallet> type() { return TYPE; }
+    }
+
+    public record StatRow(UUID id, String name, int rank, int team, long earned, String spent,
+                          List<Integer> tiers, int track, int refresh, int eye, int hunt, int lucky, long adminGold) {
+        public StatRow { tiers=List.copyOf(tiers); if(tiers.size()!=6) throw new IllegalArgumentException("Invalid tiers"); }
+        public long submissions() { return tiers.stream().mapToLong(Integer::longValue).sum(); }
+    }
+
+    public record Statistics(UUID match, int elapsed, boolean complete, String winner,
+                             List<TeamLeaderboard.Team> teams, List<StatRow> rows) implements CustomPacketPayload {
+        public Statistics {
+            teams=List.copyOf(teams); rows=List.copyOf(rows);
+            if (elapsed<0 || teams.size()>4 || rows.size()>MatchState.MAX_PLAYERS)
+                throw new IllegalArgumentException("Invalid match statistics");
+        }
+        public static final Type<Statistics> TYPE=new Type<>(Identifier.fromNamespaceAndPath("bountyhunter","statistics_v1"));
+        public static final StreamCodec<RegistryFriendlyByteBuf,Statistics> CODEC=StreamCodec.of(
+                (buf,p)->{
+                    buf.writeUUID(p.match());buf.writeVarInt(p.elapsed());buf.writeBoolean(p.complete());buf.writeUtf(p.winner(),256);
+                    buf.writeByte(p.teams().size());
+                    for(var t:p.teams()) { buf.writeByte(t.id());buf.writeByte(t.rank());buf.writeUtf(t.score().toString(),22); }
+                    buf.writeVarInt(p.rows().size());
+                    for(var r:p.rows()) {
+                        buf.writeUUID(r.id());buf.writeUtf(r.name(),16);buf.writeVarInt(r.rank());buf.writeByte(r.team());
+                        buf.writeVarLong(r.earned());buf.writeUtf(r.spent(),22);
+                        for(int n:r.tiers()) buf.writeVarInt(n);
+                        buf.writeVarInt(r.track());buf.writeVarInt(r.refresh());buf.writeVarInt(r.eye());buf.writeVarInt(r.hunt());
+                        buf.writeVarInt(r.lucky());buf.writeVarLong(r.adminGold());
+                    }
+                },buf->{
+                    UUID match=buf.readUUID();int elapsed=buf.readVarInt();boolean complete=buf.readBoolean();String winner=buf.readUtf(256);
+                    int count=buf.readUnsignedByte();if(count>4) throw new IllegalArgumentException("Invalid team count");
+                    var teams=new ArrayList<TeamLeaderboard.Team>(count);
+                    for(int i=0;i<count;i++) { int id=buf.readUnsignedByte(), rank=buf.readUnsignedByte(); teams.add(new TeamLeaderboard.Team(rank,id,new BigInteger(buf.readUtf(22)))); }
+                    int n=buf.readVarInt();if(n<0||n>MatchState.MAX_PLAYERS) throw new IllegalArgumentException("Invalid statistics count");
+                    var rows=new ArrayList<StatRow>(n);
+                    for(int i=0;i<n;i++){
+                        UUID id=buf.readUUID();String name=buf.readUtf(16);int rank=buf.readVarInt(), team=buf.readByte();
+                        long earned=buf.readVarLong();String spent=buf.readUtf(22);var tiers=new ArrayList<Integer>(6);
+                        for(int j=0;j<6;j++) tiers.add(buf.readVarInt());
+                        rows.add(new StatRow(id,name,rank,team,earned,spent,tiers,buf.readVarInt(),buf.readVarInt(),
+                                buf.readVarInt(),buf.readVarInt(),buf.readVarInt(),buf.readVarLong()));
+                    }
+                    return new Statistics(match,elapsed,complete,winner,teams,rows);
+                });
+        @Override public Type<Statistics> type(){return TYPE;}
     }
 
     public record Receipt(String text, boolean success) implements CustomPacketPayload {
@@ -184,8 +232,8 @@ public final class BountyPackets {
     }
 
     public record PurchaseRequest(UUID match, UUID token, int product, int slot, long generation) implements CustomPacketPayload {
-        public static final int TRACK = 0, REFRESH = 1, EYE = 2, LUCKY = 3;
-        public static final Type<PurchaseRequest> TYPE = new Type<>(Identifier.fromNamespaceAndPath("bountyhunter", "purchase_v2"));
+        public static final int TRACK = 0, REFRESH = 1, EYE = 2, LUCKY = 3, HUNT = 4;
+        public static final Type<PurchaseRequest> TYPE = new Type<>(Identifier.fromNamespaceAndPath("bountyhunter", "purchase_v3"));
         public static final StreamCodec<RegistryFriendlyByteBuf, PurchaseRequest> CODEC = StreamCodec.of(
                 (buf, p) -> { buf.writeUUID(p.match()); buf.writeUUID(p.token()); buf.writeByte(p.product()); buf.writeByte(p.slot()); buf.writeVarLong(p.generation()); },
                 buf -> new PurchaseRequest(buf.readUUID(), buf.readUUID(), buf.readByte(), buf.readByte(), buf.readVarLong()));
@@ -215,12 +263,14 @@ public final class BountyPackets {
         @Override public Type<LuckyDone> type(){return TYPE;}
     }
 
-    public record Tracking(UUID match, String dimension, net.minecraft.core.BlockPos position) implements CustomPacketPayload {
+    public record Tracking(UUID match, String dimension, net.minecraft.core.BlockPos position, int ticks, boolean hunter) implements CustomPacketPayload {
+        public Tracking(UUID match,String dimension,net.minecraft.core.BlockPos position) { this(match,dimension,position,TICKS,false); }
+        public Tracking { if(ticks<0 || ticks>600) throw new IllegalArgumentException("Invalid tracking time"); }
         public static final int TICKS = 200;
-        public static final Type<Tracking> TYPE = new Type<>(Identifier.fromNamespaceAndPath("bountyhunter", "tracking_v1"));
+        public static final Type<Tracking> TYPE = new Type<>(Identifier.fromNamespaceAndPath("bountyhunter", "tracking_v2"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Tracking> CODEC = StreamCodec.of(
-                (buf, p) -> { buf.writeUUID(p.match()); buf.writeUtf(p.dimension(), 128); buf.writeBlockPos(p.position()); },
-                buf -> new Tracking(buf.readUUID(), buf.readUtf(128), buf.readBlockPos()));
+                (buf, p) -> { buf.writeUUID(p.match()); buf.writeUtf(p.dimension(), 128); buf.writeBlockPos(p.position()); buf.writeVarInt(p.ticks()); buf.writeBoolean(p.hunter()); },
+                buf -> new Tracking(buf.readUUID(), buf.readUtf(128), buf.readBlockPos(),buf.readVarInt(),buf.readBoolean()));
         @Override public Type<Tracking> type() { return TYPE; }
     }
 
@@ -243,29 +293,29 @@ public final class BountyPackets {
 
     public record LobbyMember(UUID id,String name,int team,boolean host,boolean confirmed,boolean eligible) {}
     public record Lobby(int page, boolean admin, String nickname, int minutes, int teams, boolean resetTime,
-                        boolean resetInventory, boolean ready, int revision, int countdown, List<LobbyMember> members) implements CustomPacketPayload {
+                        boolean resetInventory, boolean ready, int revision, int countdown, int pvp, List<LobbyMember> members) implements CustomPacketPayload {
         public Lobby { members=List.copyOf(members); }
         public static final int ROOM = 4, UPDATE = 255;
         public boolean canStart() {
             return admin && ready && !members.isEmpty() && members.stream().allMatch(m -> m.confirmed() && m.eligible());
         }
-        public static final Type<Lobby> TYPE = new Type<>(Identifier.fromNamespaceAndPath("bountyhunter","lobby_v2"));
+        public static final Type<Lobby> TYPE = new Type<>(Identifier.fromNamespaceAndPath("bountyhunter","lobby_v3"));
         public static final StreamCodec<RegistryFriendlyByteBuf,Lobby> CODEC = StreamCodec.of(
                 (buf,p)->{
                     buf.writeByte(p.page());buf.writeBoolean(p.admin());buf.writeUtf(p.nickname(),16);
                     buf.writeVarInt(p.minutes());buf.writeByte(p.teams());buf.writeBoolean(p.resetTime());
                     buf.writeBoolean(p.resetInventory());buf.writeBoolean(p.ready());
-                    buf.writeVarInt(p.revision());buf.writeByte(p.countdown());buf.writeVarInt(p.members().size());
+                    buf.writeVarInt(p.revision());buf.writeByte(p.countdown());buf.writeByte(p.pvp());buf.writeVarInt(p.members().size());
                     for(var m:p.members()){buf.writeUUID(m.id());buf.writeUtf(m.name(),16);buf.writeByte(m.team());
                         buf.writeBoolean(m.host());buf.writeBoolean(m.confirmed());buf.writeBoolean(m.eligible());}
                 },buf->{
                     int page=buf.readUnsignedByte();boolean admin=buf.readBoolean();String name=buf.readUtf(16);
                     int minutes=buf.readVarInt(),teams=buf.readUnsignedByte();boolean time=buf.readBoolean(),inventory=buf.readBoolean(),ready=buf.readBoolean();
-                    int revision=buf.readVarInt(), countdown=buf.readUnsignedByte();
+                    int revision=buf.readVarInt(), countdown=buf.readUnsignedByte(),pvp=buf.readUnsignedByte();
                     int n=buf.readVarInt();if(n<0||n>MatchState.MAX_PLAYERS)throw new IllegalArgumentException("Invalid lobby size");
                     var members=new ArrayList<LobbyMember>(n);
                     for(int i=0;i<n;i++)members.add(new LobbyMember(buf.readUUID(),buf.readUtf(16),buf.readByte(),buf.readBoolean(),buf.readBoolean(),buf.readBoolean()));
-                    return new Lobby(page,admin,name,minutes,teams,time,inventory,ready,revision,countdown,members);
+                    return new Lobby(page,admin,name,minutes,teams,time,inventory,ready,revision,countdown,pvp,members);
                 });
         @Override public Type<Lobby> type(){return TYPE;}
     }

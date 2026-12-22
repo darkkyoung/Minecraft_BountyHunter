@@ -29,9 +29,14 @@ final class TrackingCompass {
     private TrackingCompass() {}
 
     static void start(Tracking packet) {
-        clear();
-        target = packet;
-        remaining = Tracking.TICKS;
+        if(packet.hunter() && target!=null && target.hunter() && target.match().equals(packet.match())
+                && target.dimension().equals(packet.dimension())) {
+            boolean moved=!target.position().equals(packet.position());
+            target=packet;remaining=packet.ticks();
+            if(moved && compass!=null) ((ItemDisplayAccess)compass).bountyhunter$setItemStack(stack());
+            return;
+        }
+        clear(); target=packet;remaining=packet.ticks();
     }
 
     static void clear() {
@@ -53,9 +58,7 @@ final class TrackingCompass {
             level = client.level;
             var display = new Display.ItemDisplay(EntityTypes.ITEM_DISPLAY, level);
             display.setId(ENTITY_ID);
-            var stack = new ItemStack(Items.COMPASS);
-            stack.set(DataComponents.LODESTONE_TRACKER, new LodestoneTracker(
-                    Optional.of(new GlobalPos(level.dimension(), target.position())), false));
+            var stack=stack();
             var item = (ItemDisplayAccess) display;
             item.bountyhunter$setItemStack(stack);
             item.bountyhunter$setItemTransform(ItemDisplayContext.FIXED);
@@ -71,6 +74,13 @@ final class TrackingCompass {
         } else {
             aim(client, compass);
         }
+    }
+
+    private static ItemStack stack(){
+        var item=new ItemStack(Items.COMPASS);
+        item.set(DataComponents.LODESTONE_TRACKER,new LodestoneTracker(
+                Optional.of(new GlobalPos(level.dimension(),target.position())),false));
+        return item;
     }
 
     private static void aim(Minecraft client, Display.ItemDisplay display) {

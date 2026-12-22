@@ -25,7 +25,7 @@ import java.util.zip.CRC32;
 /** Bounded, versioned match file with a corruption checksum and checked atomic replacement. */
 public final class MatchStore {
     private static final int MAGIC = 0x42484D53; // BHMS
-    private static final int VERSION = 4;
+    private static final int VERSION = 5;
     private static final int MAX_BYTES = 1024 * 1024;
     private final Path file;
     private final Catalog catalog;
@@ -54,7 +54,7 @@ public final class MatchStore {
             if (version < 1 || version > VERSION) throw new IOException("Unknown match format");
             var id = readUuid(in);
             var stage = Stage.valueOf(in.readUTF());
-            var rules = version == 1 ? MatchRules.DEFAULT : readRules(in);
+            var rules = version == 1 ? MatchRules.DEFAULT : readRules(in,version);
             int remaining = version == 1 ? -1 : in.readInt();
             var effective = catalog.withTiers(rules.tiers());
             var entries = index(effective);
@@ -85,12 +85,26 @@ public final class MatchStore {
                 if (n < 0 || n > count) throw new IOException("Invalid shop history count");
                 for (int i = 0; i < n; i++) {
                     UUID player = readUuid(in);
-                    var usage = new ShopUsage(in.readInt(), in.readInt(), in.readInt());
+                    var usage = new ShopUsage(in.readInt(), in.readInt(), in.readInt(),version>=5?in.readInt():0);
                     if (shopUsage.putIfAbsent(player, usage) != null) throw new IOException("Duplicate shop history");
                 }
             }
+            var metrics=MatchMetrics.legacy(stage,rules,remaining);
+            if(version>=5) {
+                int elapsed=in.readInt(); boolean complete=in.readBoolean(); int n=in.readInt();
+                if(n<0 || n>count) throw new IOException("Invalid statistics count");
+                var stats=new HashMap<UUID,MatchMetrics.PlayerStats>();
+                for(int i=0;i<n;i++) {
+                    UUID player=readUuid(in);
+                    var tiers=new ArrayList<Integer>(6);
+                    for(int tier=0;tier<6;tier++) tiers.add(in.readInt());
+                    if(stats.putIfAbsent(player,new MatchMetrics.PlayerStats(tiers,in.readInt(),in.readLong()))!=null)
+                        throw new IOException("Duplicate statistics record");
+                }
+                metrics=new MatchMetrics(elapsed,complete,stats);
+            }
             if (in.available() != 0) throw new IOException("Unexpected match bytes");
-            return new MatchState(id, stage, participants,rules,remaining,spent,shopUsage);
+            return new MatchState(id, stage, participants,rules,remaining,spent,shopUsage,metrics);
         } catch (IllegalArgumentException e) {
             throw new IOException("Invalid match fields", e);
         }
@@ -147,6 +161,14 @@ public final class MatchStore {
                 out.writeInt(entry.getValue().track());
                 out.writeInt(entry.getValue().refresh());
                 out.writeInt(entry.getValue().eye());
+                out.writeInt(entry.getValue().hunt());
+            }
+            out.writeInt(state.metrics().elapsedSeconds()); out.writeBoolean(state.metrics().complete());
+            out.writeInt(state.metrics().players().size());
+            for(var e:state.metrics().players().entrySet().stream().sorted(Map.Entry.comparingByKey()).toList()) {
+                writeUuid(out,e.getKey());
+                for(int n:e.getValue().tiers()) out.writeInt(n);
+                out.writeInt(e.getValue().lucky()); out.writeLong(e.getValue().adminGold());
             }
             var payload = bytes.toByteArray();
             if (payload.length + Integer.BYTES > MAX_BYTES) throw new IOException("Match exceeds size limit");
@@ -171,7 +193,7 @@ public final class MatchStore {
         var result = new HashMap<String,Catalog.Entry>();
         c.entries().forEach(e -> result.put(e.itemId(),e)); return result;
     }
-    private static MatchRules readRules(DataInputStream in) throws IOException {
+    private static MatchRules readRules(DataInputStream in,int version) throws IOException {
         int minutes=in.readInt(); boolean reset=in.readBoolean(); int count=in.readInt();
         int n=in.readInt(); if(n<0 || n>MatchState.MAX_PLAYERS) throw new IOException("Invalid team count");
         var teams=new HashMap<UUID,Integer>();
@@ -179,7 +201,7 @@ public final class MatchStore {
         int m=in.readInt(); if(m<0||m>1686) throw new IOException("Invalid tier count");
         var tiers=new HashMap<String,String>();
         for(int i=0;i<m;i++) if(tiers.put(in.readUTF(),in.readUTF())!=null) throw new IOException("Duplicate tier override");
-        return new MatchRules(minutes,reset,count,teams,tiers);
+        return new MatchRules(minutes,reset,count,teams,tiers,version>=5?in.readUnsignedByte():MatchRules.VANILLA);
     }
     private static void writeRules(DataOutputStream out, MatchRules rules) throws IOException {
         out.writeInt(rules.minutes()); out.writeBoolean(rules.resetTime()); out.writeInt(rules.teamCount());
@@ -191,6 +213,7 @@ public final class MatchStore {
         for(var e:rules.tiers().entrySet().stream().sorted(Map.Entry.comparingByKey()).toList()) {
             out.writeUTF(e.getKey()); out.writeUTF(e.getValue());
         }
+        out.writeByte(rules.pvp());
     }
     private static int checksum(byte[] bytes, int length) {
         var crc = new CRC32();

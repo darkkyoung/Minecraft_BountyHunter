@@ -44,6 +44,7 @@ public final class BountyServer {
 
     private record Travel(UUID match, SafeTravel.Search search) {}
     private record TrackingPurchase(DirectionSearch search, long paid) {}
+    private record Hunt(UUID target,int until) {}
     private record Lucky(UUID match, com.darkkyoung.bountyhunter.core.LuckyDraw.Prize prize, int due) {}
 
     private static final class WorldMatch {
@@ -71,6 +72,8 @@ public final class BountyServer {
         private final java.util.LinkedHashMap<UUID, TrackingPurchase> tracking = new java.util.LinkedHashMap<>();
         private final Map<UUID, Travel> travel = new HashMap<>();
         private final Map<UUID, Lucky> lucky = new HashMap<>();
+        private final Map<UUID,Hunt> hunts=new HashMap<>();
+        private final Map<UUID,Integer> huntCooldown=new HashMap<>();
         private final Random luckyRandom = new Random();
 
         private WorldMatch(MatchStore store, SessionBoards session, MatchState persisted) {
@@ -83,6 +86,16 @@ public final class BountyServer {
     public static void register() {
         BountyPackets.register();
         BountyCommands.register();
+        // Respect vanilla/server restrictions; this hook only rejects attributed player-to-player damage.
+        net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity,source,amount)->{
+            if(!(entity instanceof ServerPlayer victim) || !(source.getEntity() instanceof ServerPlayer attacker)) return true;
+            var session=session(victim.level().getServer());
+            if(session==null) return true;
+            var state=session.snapshot();
+            return state.stage()!=Stage.RUNNING || !state.participants().containsKey(victim.getUUID())
+                    || !state.participants().containsKey(attacker.getUUID())
+                    || !state.rules().blocksAttack(attacker.getUUID(),victim.getUUID());
+        });
         ServerPlayNetworking.registerGlobalReceiver(BountyPackets.ApplyNickname.TYPE, (packet, context) -> {
             var player = context.player();
             var server = player.level().getServer();
@@ -104,6 +117,11 @@ public final class BountyServer {
                 (packet, context) -> purchase(context.player(), packet));
         ServerPlayNetworking.registerGlobalReceiver(BountyPackets.ApplyTiers.TYPE,
                 (packet, context) -> applyTiers(context.player(), packet));
+        ServerLifecycleEvents.BEFORE_SAVE.register((server,flush,force)->{
+            var world=SESSIONS.get(server);
+            if(world!=null && !world.lucky.isEmpty())
+                for(var player:server.getPlayerList().getPlayers()) finishLucky(world,player,true);
+        });
         ServerLifecycleEvents.AFTER_SAVE.register((server, flush, force) -> {
             if (force || !server.overworld().noSave()) save(server);
         });
@@ -125,6 +143,7 @@ public final class BountyServer {
                 world.invalidateLobby();
                 world.tracking.remove(handler.player.getUUID());
                 world.travel.remove(handler.player.getUUID());
+                world.hunts.remove(handler.player.getUUID());
             }
             if (participant && countingDown(server)) cancelCountdown(server);
         });
@@ -133,6 +152,7 @@ public final class BountyServer {
             if (countingDown(server)) cancelCountdown(server);
             var world = SESSIONS.get(server);
             if (world != null) world.invalidateLobby();
+            if(!canPlay(handler.player)) message(handler.player,"서버와 동일한 최신 바운티 헌터 빌드가 필요합니다.");
             syncTiers(server,handler.player);
             sync(server, handler.player, -1);
             syncRankings(server, java.util.List.of(handler.player));
@@ -188,7 +208,7 @@ public final class BountyServer {
         UUID id = player.getUUID();
         if (server.getPlayerList().getPlayer(id) != player || world == null || session == null
                 || session.snapshot().stage() != Stage.RUNNING || !session.snapshot().matchId().equals(packet.match())
-                || !packet.token().equals(world.purchaseTokens.get(id))) return;
+                || !canPlay(player) || !packet.token().equals(world.purchaseTokens.get(id))) return;
         world.purchaseTokens.put(id, UUID.randomUUID());
         var board = session.current(id);
         if (board == null || !ServerPlayNetworking.canSend(player, BountyPackets.Receipt.TYPE)) return;
@@ -201,6 +221,25 @@ public final class BountyServer {
             receipt(player,"룰렛 진행 중 · 잠시 후 다시 시도하세요",false);
             syncWallet(server,player);
             return;
+        }
+        if (packet.product()==PurchaseRequest.HUNT) {
+            var state=session.snapshot();
+            var target=huntTarget(server,world,state,player,leaders(state));
+            long paid=state.usage(id).price(Product.HUNT);
+            if(target==null || world.travel.containsKey(id) || world.tracking.containsKey(id)) {
+                receipt(player,"추적 가능한 선두가 없습니다 · 차감 없음",false);
+                syncWallet(server,player);return;
+            }
+            if(session.buyHunt(id,packet.match())!=SessionBoards.Purchase.OK) {
+                receipt(player,"골드가 부족합니다",false);syncWallet(server,player);return;
+            }
+            int tick=server.getTickCount();
+            var hunt=new Hunt(target.getUUID(),tick+600);
+            world.hunts.put(id,hunt);world.huntCooldown.put(id,tick+1200);
+            sendHunt(player,target,state.matchId(),600);
+            receipt(player,"선두 추적 시작!"+deduction(paid),true);
+            message(target,"누군가 당신을 추적하고 있습니다! (30초)");
+            syncWallets(server);syncRankings(server,server.getPlayerList().getPlayers());return;
         }
         if (packet.product() == PurchaseRequest.LUCKY) {
             if (!ServerPlayNetworking.canSend(player,BountyPackets.LuckyStart.TYPE)
@@ -229,7 +268,7 @@ public final class BountyServer {
                     roll.prize().tier(),koreanName(roll.prize().itemId())));
             return;
         }
-        if (packet.product() == PurchaseRequest.TRACK && (world.tracking.containsKey(id) || world.tracking.size() >= 16
+        if (packet.product() == PurchaseRequest.TRACK && (world.tracking.containsKey(id) || world.hunts.containsKey(id) || world.tracking.size() >= 16
                 || !ServerPlayNetworking.canSend(player, BountyPackets.Tracking.TYPE))) {
             receipt(player, "탐색 중입니다 · 잠시 후 다시 시도하세요", false);
             syncWallet(server, player);
@@ -443,21 +482,76 @@ public final class BountyServer {
         player.sendSystemMessage(Component.literal("[바운티 헌터] " + message));
     }
 
+    private static java.util.Set<UUID> leaders(MatchState state) {
+        if(state.rules().teamCount()==0) {
+            var rows=state.standings();
+            return rows.stream().takeWhile(r->r.rank()==1).map(MatchState.Standing::player).collect(java.util.stream.Collectors.toSet());
+        }
+        var teams=state.teamStandings();
+        if(teams.isEmpty()) return java.util.Set.of();
+        var first=teams.getFirst().score();
+        var leading=teams.stream().filter(t->t.score().equals(first)).map(MatchState.TeamStanding::team).collect(java.util.stream.Collectors.toSet());
+        return state.participants().keySet().stream().filter(id->leading.contains(state.rules().teams().get(id))).collect(java.util.stream.Collectors.toSet());
+    }
+
+    private static ServerPlayer huntTarget(MinecraftServer server,WorldMatch world,MatchState state,ServerPlayer buyer,java.util.Set<UUID> leaders) {
+        UUID id=buyer.getUUID();
+        if(state.rules().pvp()==MatchRules.NO_PVP || leaders.contains(id) || !state.participants().containsKey(id)
+                || !buyer.isAlive() || !survival(buyer) || world.hunts.containsKey(id)
+                || world.travel.containsKey(id) || world.tracking.containsKey(id)) return null;
+        Integer until=world.huntCooldown.get(id);
+        if(until!=null && server.getTickCount()-until<0) return null;
+        return leaders.stream().sorted().map(leader->server.getPlayerList().getPlayer(leader))
+                .filter(target->target!=null && target.isAlive() && survival(target) && target.level()==buyer.level())
+                .findFirst().orElse(null);
+    }
+
+    private static void sendHunt(ServerPlayer buyer,ServerPlayer target,UUID match,int ticks) {
+        // Chunk center is adequate for direction; no exact player coordinates or teleport.
+        var pos=target.blockPosition();
+        var coarse=new net.minecraft.core.BlockPos((pos.getX()>>4)*16+8,0,(pos.getZ()>>4)*16+8);
+        ServerPlayNetworking.send(buyer,new BountyPackets.Tracking(match,buyer.level().dimension().identifier().toString(),coarse,ticks,true));
+    }
+
+    private static void tickHunts(MinecraftServer server,WorldMatch world,MatchState state) {
+        var it=world.hunts.entrySet().iterator();
+        while(it.hasNext()) {
+            var e=it.next();
+            var buyer=server.getPlayerList().getPlayer(e.getKey());
+            var target=server.getPlayerList().getPlayer(e.getValue().target());
+            int left=e.getValue().until()-server.getTickCount();
+            if(left<=0 || buyer==null || target==null || !buyer.isAlive() || !target.isAlive() || !survival(buyer)
+                    || !survival(target) || buyer.level()!=target.level()) {
+                it.remove();
+                if(buyer!=null && canPlay(buyer)) ServerPlayNetworking.send(buyer,new BountyPackets.Tracking(state.matchId(),"",net.minecraft.core.BlockPos.ZERO));
+            } else if(canPlay(buyer)) sendHunt(buyer,target,state.matchId(),Math.min(600,left));
+        }
+    }
+
     private static void syncWallets(MinecraftServer server) {
-        server.getPlayerList().getPlayers().forEach(player -> syncWallet(server, player));
+        var world=SESSIONS.get(server); var session=session(server);
+        if(world==null || session==null || session.snapshot().stage()!=Stage.RUNNING) return;
+        var state=session.snapshot(); var balances=state.balances(); var leading=leaders(state);
+        for(var player:server.getPlayerList().getPlayers())
+            sendWallet(server,world,state,player,balances.get(player.getUUID()),leading);
     }
 
     private static void syncWallet(MinecraftServer server, ServerPlayer player) {
-        var world = SESSIONS.get(server);
-        var session = session(server);
-        var id = player.getUUID();
-        if (world == null || session == null || !ServerPlayNetworking.canSend(player, BountyPackets.Wallet.TYPE)) return;
-        var state = session.snapshot();
-        if (state.stage() != Stage.RUNNING || !state.participants().containsKey(id)) return;
-        ServerPlayNetworking.send(player, new BountyPackets.Wallet(state.matchId(),
-                world.purchaseTokens.computeIfAbsent(id, ignored -> UUID.randomUUID()),
-                state.balance(id).toString(), state.rules().teamCount() > 0, state.remainingSeconds(),
-                state.usage(id).price(Product.TRACK), state.usage(id).price(Product.REFRESH), state.usage(id).price(Product.EYE)));
+        var world=SESSIONS.get(server);var session=session(server);
+        if(world==null || session==null || session.snapshot().stage()!=Stage.RUNNING) return;
+        var state=session.snapshot();
+        sendWallet(server,world,state,player,state.balance(player.getUUID()),leaders(state));
+    }
+
+    private static void sendWallet(MinecraftServer server,WorldMatch world,MatchState state,ServerPlayer player,
+                                   java.math.BigInteger balance,java.util.Set<UUID> leading) {
+        var id=player.getUUID();
+        if(balance==null || !state.participants().containsKey(id) || !canPlay(player)) return;
+        var usage=state.usage(id);
+        ServerPlayNetworking.send(player,new BountyPackets.Wallet(state.matchId(),
+                world.purchaseTokens.computeIfAbsent(id,ignored->UUID.randomUUID()),balance.toString(),
+                state.rules().teamCount()>0,state.remainingSeconds(),usage.price(Product.TRACK),usage.price(Product.REFRESH),
+                usage.price(Product.EYE),usage.price(Product.HUNT),huntTarget(server,world,state,player,leading)!=null));
     }
 
     private static void load(MinecraftServer server) {
@@ -666,7 +760,7 @@ public final class BountyServer {
         if (world == null || session == null || world.countdownTicks != 0 ||
                 session.snapshot().stage() != Stage.WAITING) return false;
         var online = online(server);
-        if (!world.ready.complete(online.keySet()) || !session.snapshot().rules().ready(online.keySet())
+        if (!world.ready.complete(online.keySet()) || !session.snapshot().rules().balanced(online.keySet())
                 || !server.getPlayerList().getPlayers().stream().allMatch(BountyServer::eligibleForLobby)
                 || !session.roster(online)
                 || !allReady(server, session, false)) return false;
@@ -747,34 +841,31 @@ public final class BountyServer {
     }
 
     private static void tickGame(MinecraftServer server) {
-        var world = SESSIONS.get(server);
-        var session = session(server);
-        if (world == null || session == null || session.snapshot().stage() != Stage.RUNNING) return;
-        if (++world.playTicks < 20) return;
-        world.playTicks = 0;
-        boolean ended = session.tickSecond();
-        var state = session.snapshot();
-        if (ended) {
-            syncAll(server);
-            server.getPlayerList().getPlayers().forEach(p -> {
-                BountyMenu.show(server,p);
-                p.sendSystemMessage(Component.literal("[바운티 헌터] 제한 시간 종료 · " + BountyCommands.outcome(state)));
-            });
-            save(server);
-            return;
-        }
-        if (state.remainingSeconds() < 0 && state.rules().teamCount() == 0) return;
+        var world=SESSIONS.get(server);var session=session(server);
+        if(world==null || session==null || session.snapshot().stage()!=Stage.RUNNING) return;
+        if(++world.playTicks<20) return;
+        world.playTicks=0;
+        boolean ended=session.tickSecond();
+        var state=session.snapshot();
+        if(ended) { finishPresentation(server,"제한 시간 종료");return; }
+        if(state.remainingSeconds()>=1 && state.remainingSeconds()<=10)
+            FinalResults.countdown(server,state,state.remainingSeconds());
+        tickHunts(server,world,state);
         syncWallets(server);
-        var scores = state.teamStandings();
-        for (var id : state.participants().keySet()) {
-            var p = server.getPlayerList().getPlayer(id);
-            if (p == null || ServerPlayNetworking.canSend(p, BountyPackets.Wallet.TYPE)) continue;
-            int time = state.remainingSeconds();
-            String label = time < 0 ? "시간 무제한" : String.format(java.util.Locale.ROOT,"%02d:%02d:%02d",time/3600,time/60%60,time%60);
-            Integer team = state.rules().teams().get(id);
-            if (team != null) label += " · " + MatchRules.teamName(team) + " " + scores.stream().filter(t -> t.team()==team).findFirst().orElseThrow().score() + " G";
-            p.sendSystemMessage(Component.literal(label),true);
+    }
+
+    static void finishPresentation(MinecraftServer server,String reason) {
+        var world=SESSIONS.get(server);var session=session(server);
+        if(world==null || session==null || session.snapshot().stage()!=Stage.FINISHED) return;
+        for(var player:server.getPlayerList().getPlayers()) finishLucky(world,player,true);
+        syncAll(server);
+        FinalResults.celebrate(server,session.snapshot());
+        for(var player:server.getPlayerList().getPlayers()) {
+            BountyMenu.show(server,player);
+            message(player,reason+" · "+BountyCommands.outcome(session.snapshot()));
         }
+        FinalResults.archive(server,session.snapshot());
+        save(server);
     }
 
     private static void countdownTitle(MinecraftServer server, SessionBoards session, int second) {
@@ -792,7 +883,7 @@ public final class BountyServer {
         }
     }
 
-    private static void command(MinecraftServer server, String command) {
+    static void command(MinecraftServer server, String command) {
         server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), command);
     }
 
@@ -800,6 +891,7 @@ public final class BountyServer {
         var world = SESSIONS.get(server);
         if (world == null) return;
         world.invalidateLobby();
+        for(var player:server.getPlayerList().getPlayers()) command(server,"title "+player.getGameProfile().name()+" clear");
         world.reopenRoom = true;
         world.nicknames.clear();
         world.resetInventory = false;
@@ -825,7 +917,13 @@ public final class BountyServer {
     }
 
     static boolean canPlay(ServerPlayer player) {
-        return ServerPlayNetworking.canSend(player, Snapshot.TYPE);
+        return ServerPlayNetworking.canSend(player, Snapshot.TYPE)
+                && ServerPlayNetworking.canSend(player,BountyPackets.Wallet.TYPE)
+                && ServerPlayNetworking.canSend(player,BountyPackets.Statistics.TYPE)
+                && ServerPlayNetworking.canSend(player,BountyPackets.Lobby.TYPE)
+                && ServerPlayNetworking.canSend(player,BountyPackets.Tracking.TYPE)
+                && ServerPlayNetworking.canSend(player,BountyPackets.Rankings.TYPE)
+                && ServerPlayNetworking.canSend(player,BountyPackets.TeamRankings.TYPE);
     }
 
     static void syncAll(MinecraftServer server) {
@@ -839,6 +937,8 @@ public final class BountyServer {
             world.purchaseTokens.clear();
             world.tracking.clear();
             world.travel.clear();
+            world.hunts.clear();
+            world.huntCooldown.clear();
         }
     }
 

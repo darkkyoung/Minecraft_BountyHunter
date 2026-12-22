@@ -35,6 +35,53 @@ final class MatchStateTest {
         return new Board.Submission(slot.entry().itemId(), slot.entry().quantity(), 0, slot.generation());
     }
 
+    @Test void alpha25MetricsPricingAndSaveRoundTrip() throws Exception {
+        var catalog=catalog(10);
+        var match=create(catalog);
+        assertTrue(match.roster(java.util.Map.of(A,"Alpha",B,"Beta")));
+        assertTrue(match.start());
+        var id=match.snapshot().matchId();
+        assertTrue(match.grantGold(A,1000));
+        var request=held(match.current(A));
+        assertTrue(match.submit(A,id,request,10,n->{}));
+        assertFalse(match.submit(A,id,request,20,n->fail("Duplicate deducted")));
+        assertEquals(SessionBoards.Purchase.OK,match.buyHunt(A,id));
+        assertEquals(SessionBoards.Purchase.OK,match.buyLucky(A,id));
+        assertEquals(400L,match.snapshot().usage(A).price(ShopUsage.Product.HUNT));
+        assertEquals(300L,match.snapshot().usage(B).price(ShopUsage.Product.HUNT));
+        assertFalse(match.tickSecond());
+        assertFalse(match.tickSecond());
+        var metrics=match.snapshot().metrics();
+        assertTrue(metrics.complete());
+        assertEquals(2,metrics.elapsedSeconds());
+        assertEquals(1,metrics.player(A).submissions());
+        assertEquals("F",metrics.player(A).highest());
+        assertEquals(1,metrics.player(A).lucky());
+        assertEquals(1000L,metrics.player(A).adminGold());
+        assertEquals(0,metrics.player(B).submissions());
+        assertTrue(match.finish());
+        assertEquals(new java.math.BigInteger("700"),match.snapshot().balance(A));
+        var store=new MatchStore(folder.resolve("alpha25.dat"),catalog);
+        store.write(match.snapshot());
+        assertEquals(match.snapshot(),store.load());
+        assertFalse(match.tickSecond());
+        assertEquals(metrics,match.snapshot().metrics());
+    }
+
+    @Test void alpha25TeamBalanceAndCombatRules() {
+        UUID d=UUID.randomUUID();
+        var roster=java.util.Set.of(A,B,C,d);
+        var rules=MatchRules.DEFAULT.mode(2).assign(A,0).assign(B,0).assign(C,0).assign(d,1);
+        assertTrue(rules.ready(roster));
+        assertFalse(rules.balanced(roster));
+        rules=rules.assign(C,1).combat(MatchRules.NO_FRIENDLY_FIRE);
+        assertTrue(rules.balanced(roster));
+        assertTrue(rules.blocksAttack(A,B));
+        assertFalse(rules.blocksAttack(A,C));
+        assertTrue(rules.combat(MatchRules.NO_PVP).blocksAttack(A,C));
+        assertFalse(rules.combat(MatchRules.NO_PVP).blocksAttack(A,A));
+    }
+
     @Test void adminCreditKeepsSlotsAndSpendingAndPersists() throws Exception {
         var catalog = catalog(10);
         var match = create(catalog);
