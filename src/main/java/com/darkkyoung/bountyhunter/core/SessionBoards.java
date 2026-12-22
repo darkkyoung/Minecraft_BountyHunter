@@ -117,6 +117,16 @@ public final class SessionBoards {
         return true;
     }
 
+    /** Administrator test credit; no submission, slot change, purchase or client-supplied item. */
+    public boolean grantGold(UUID player, long amount) {
+        Board before = current(player);
+        if (state.stage() != Stage.RUNNING || before == null || amount <= 0
+                || before.score() > Long.MAX_VALUE - amount) return false;
+        replace(player, new Participant(state.participants().get(player).name(),
+                new Board(before.slots(), before.score() + amount)));
+        return true;
+    }
+
     public Purchase refresh(UUID player, UUID match, int slot, long generation, Predicate<Catalog.Entry> allowed) {
         if (!active(player, match)) return Purchase.INACTIVE;
         Board before = current(player);
@@ -174,3 +184,4 @@ public final class SessionBoards {
         state = new MatchState(state.matchId(), state.stage(), players,state.rules(),state.remainingSeconds(),state.spent());
     }
 }
+

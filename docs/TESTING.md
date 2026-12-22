@@ -1,5 +1,12 @@
 # 검증 계획
 
+## Alpha 22 관리자 지급 (검증 범위)
+
+- JUnit: 개인/팀 골드 적립, 지출 보존, 슬롯 불변, 유효하지 않은 금액 및 참가자, 종료·오버플로 거절, 저장/로드.
+- 전용 서버 GameTest: 1/2/3 슬롯 및 all, 정확한 실제 수량, 합치기, 기존 보조 손 유지, 크리에이티브에서도 공간 부족 시 원자적 전체 실패, 종료 거절.
+- 실제 Fabric 클라이언트: 비관리자 및 치트 없는 로컬 방장 명령 미노출, OP 명령 실행, 실제 인벤토리 1/2/3/all, 팀 지갑·수배 보드·순위 갱신 및 deop 이후 지급 거절. Windows 공개 배포 및 이전 EXE 업데이트는 기존 CI.
+
+
 ## 2026-12-15 · Alpha 19 UI 편집 리모컨 (공개 dev 80)
 
 - [PR #21](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/21) · [PR CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49334446557) · [공개 배포](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-80-e94fdd447cfb) · [main CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/49335229493). 배포 SHA `e94fdd447cfb3229b2198db9b7a2f4fedc891cbd`, 공개 2026-12-15 01:33 KST. 서버/JAR·실제 Fabric 클라이언트·Windows·공개 다운로드 및 기존 EXE 업데이트 모두 성공. 실제 사용자 PC의 GUI 배율/다인 환경은 별도 확인.
@@ -91,3 +98,4 @@ CI의 합성 프로필 및 서버 smoke는 실제 사용자 PC, 장시간 생존
 ## 소형 도감/카운트다운/수량 회귀
 
 26.4 아이콘 등록 여부와 최대 스택 크기, A 티어 1개, 실제 입력 및 마우스 편집, 정사각형 카드 제거 후 골드 제목/보스바 동시 렌더, 카운트다운 중 WAITING 및 보드 비활성, 완료 뒤 서버 권위 시작, 64개 이하 정확 차감, 기존 저장 복원 및 공개 EXE 업데이트를 구분하여 검증한다. 결과는 해당 Actions에 기록한다.
+

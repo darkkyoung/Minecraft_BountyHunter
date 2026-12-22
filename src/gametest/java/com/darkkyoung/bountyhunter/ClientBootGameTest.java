@@ -97,6 +97,8 @@ public final class ClientBootGameTest implements FabricClientGameTest {
                     check(available(connectionCommands, "version"), "Version command unavailable");
                     check(!available(connectionCommands, "start") && !available(connectionCommands, "end")
                             && !available(connectionCommands, "reset"), "Admin commands leaked to non-OP");
+                    check(!available(connectionCommands,"give 1") && !available(connectionCommands,"give all")
+                            && !available(connectionCommands,"gold 1000"),"Test grant commands leaked to non-OP");
                     check(BountyClient.snapshot() == null, "No HUD before start");
                     check(chat.stream().anyMatch(line -> line.getString().equals("◆ 바운티 헌터")), "Welcome title missing");
                     check(action(chat, "/bountyhunter matchui start") == null,
@@ -463,6 +465,56 @@ public final class ClientBootGameTest implements FabricClientGameTest {
             context.clickScreenButton("상점으로");
             context.getInput().pressKey(InputConstants.KEY_N);
             context.waitFor(client -> client.gui.screen()==null,100);
+            server.runCommand("op " + profile.name());
+            context.waitFor(client -> available(client.player.connection,"give 1")
+                    && available(client.player.connection,"give 2") && available(client.player.connection,"give 3")
+                    && available(client.player.connection,"give all") && available(client.player.connection,"gold 1000"),100);
+            var preGrant=context.computeOnClient(client->BountyClient.snapshot());
+            server.runOnServer(s->{
+                var p=s.getPlayerList().getPlayers().getFirst();
+                for(int i=0;i<36;i++)p.getInventory().setItem(i,ItemStack.EMPTY);
+                p.containerMenu.broadcastChanges();
+            });
+            context.waitFor(client->java.util.stream.IntStream.range(0,36)
+                    .allMatch(i->client.player.getInventory().getItem(i).isEmpty()),100);
+            context.runOnClient(client->{
+                for(int slot=1;slot<=3;slot++)client.player.connection.sendCommand("bountyhunter give "+slot);
+                client.player.connection.sendCommand("bountyhunter give all");
+            });
+            context.waitFor(client->preGrant.slots().stream().allMatch(target->java.util.stream.IntStream.range(0,36)
+                    .map(i->{var stack=client.player.getInventory().getItem(i);
+                        return !stack.isEmpty() && BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().equals(target.itemId())?stack.getCount():0;})
+                    .sum()==2*target.quantity()),100);
+            context.runOnClient(client->client.player.connection.sendCommand("bountyhunter gold 1000"));
+            context.waitFor(client->BountyClient.wallet().gold().equals(Integer.toString(earned-560+1000))
+                    && BountyClient.snapshot().score()==preGrant.score()+1000
+                    && BountyClient.snapshot().slots().equals(preGrant.slots())
+                    && BountyClient.teamRankings().teams().stream().anyMatch(t->t.id()==0
+                            && t.score().equals(BigInteger.valueOf(earned-560+1000))),100);
+            // Negative/zero amounts and out-of-range slot are not valid commands.
+            context.runOnClient(client->{
+                check(!available(client.player.connection,"gold 0") && !available(client.player.connection,"gold -1")
+                        && !available(client.player.connection,"give 4"),"Invalid test grants registered");
+            });
+            server.runCommand("deop " + profile.name());
+            context.waitFor(client->!available(client.player.connection,"give all")
+                    && !available(client.player.connection,"gold 1000"),100);
+            context.runOnClient(client->{
+                client.player.connection.sendCommand("bountyhunter gold 1000");
+                client.player.connection.sendCommand("bountyhunter give all");
+            });
+            context.waitTicks(10);
+            server.runOnServer(s->{
+                var state=MatchProbeGameTest.snapshot(s);
+                check(state.balance(profile.id()).equals(BigInteger.valueOf(earned-560+1000)),"Non-OP credited wallet");
+                for(var target:preGrant.slots()){
+                    int count=java.util.stream.IntStream.range(0,36).map(i->{
+                        var stack=s.getPlayerList().getPlayers().getFirst().getInventory().getItem(i);
+                        return !stack.isEmpty() && BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().equals(target.itemId())?stack.getCount():0;
+                    }).sum();
+                    check(count==2*target.quantity(),"Non-OP got items");
+                }
+            });
             server.runCommand("bountyhunter end");
             context.waitFor(client -> BountyClient.snapshot() == null && BountyClient.teamRankings() == null, 100);
         }
@@ -538,6 +590,9 @@ public final class ClientBootGameTest implements FabricClientGameTest {
             context.waitFor(client -> client.gui.screen() == null && client.gameMode.getPlayerMode() == GameType.ADVENTURE, 60);
             context.waitFor(client -> BountyClient.snapshot() != null && client.gameMode.getPlayerMode() == GameType.SURVIVAL, 160);
             context.waitFor(client -> BountyClient.rankings().rows().stream().anyMatch(row -> row.name().equals("현상금사냥꾼")), 100);
+            context.runOnClient(client->check(!available(client.player.connection,"give all")
+                    && !available(client.player.connection,"gold 1000"),"No-cheats local host got grant commands"));
+
             context.runOnClient(client -> client.player.connection.sendCommand("bountyhunter"));
             context.waitFor(client -> action(chat, "/bountyhunter matchui end") != null, 120);
             context.runOnClient(client -> MenuClick.perform(action(chat, "/bountyhunter matchui end"), client));
@@ -674,3 +729,4 @@ public final class ClientBootGameTest implements FabricClientGameTest {
         if (!ok) throw new AssertionError(description);
     }
 }
+

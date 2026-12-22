@@ -35,6 +35,45 @@ final class MatchStateTest {
         return new Board.Submission(slot.entry().itemId(), slot.entry().quantity(), 0, slot.generation());
     }
 
+    @Test void adminCreditKeepsSlotsAndSpendingAndPersists() throws Exception {
+        var catalog = catalog(10);
+        var match = create(catalog);
+        assertTrue(match.roster(java.util.Map.of(A,"Alpha",B,"Beta",C,"Gamma")));
+        assertFalse(match.grantGold(A,1000));
+        assertTrue(match.configure(MatchRules.DEFAULT.mode(2).assign(A,0).assign(B,0).assign(C,1)));
+        assertTrue(match.start());
+        var before = match.current(A);
+        assertFalse(match.grantGold(A,0));
+        assertFalse(match.grantGold(A,-1));
+        assertFalse(match.grantGold(UUID.randomUUID(),1000));
+        assertTrue(match.grantGold(A,1000));
+        assertEquals(before.slots(), match.current(A).slots());
+        assertEquals(1000L,match.current(A).score());
+        assertEquals(java.math.BigInteger.valueOf(1000),match.snapshot().balance(B));
+        assertEquals(java.math.BigInteger.ZERO,match.snapshot().balance(C));
+        assertEquals(SessionBoards.Purchase.OK,match.buyEye(B,match.snapshot().matchId(),()->true));
+        assertTrue(match.grantGold(A,25));
+        assertEquals(java.math.BigInteger.valueOf(925),match.snapshot().balance(A));
+        assertEquals(java.math.BigInteger.valueOf(100),match.snapshot().spent().get(B));
+        assertFalse(match.grantGold(A,Long.MAX_VALUE));
+        var store=new MatchStore(folder.resolve("admin-credit.dat"),catalog);
+        store.write(match.snapshot());
+        assertEquals(match.snapshot(),store.load());
+        assertTrue(match.finish());
+        assertFalse(match.grantGold(A,1));
+    }
+
+    @Test void adminCreditInPersonalMatchHasNoEffectOnOtherPlayer() {
+        var match=create(catalog(10));
+        assertTrue(match.roster(java.util.Map.of(A,"Alpha",B,"Beta")));
+        assertTrue(match.start());
+        var other=match.current(B);
+        assertTrue(match.grantGold(A,1000));
+        assertEquals(java.math.BigInteger.valueOf(1000),match.snapshot().balance(A));
+        assertSame(other,match.current(B));
+        assertEquals(1000,match.snapshot().standings().getFirst().score());
+    }
+
     @Test void customDisplayNameSurvivesMatchAndStore() throws Exception {
         var catalog = catalog(10);
         var match = create(catalog);
@@ -257,3 +296,4 @@ final class MatchStateTest {
         assertArrayEquals(new byte[]{1, 2}, Files.readAllBytes(file));
     }
 }
+

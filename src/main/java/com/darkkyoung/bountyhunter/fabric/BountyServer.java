@@ -300,6 +300,65 @@ public final class BountyServer {
         }
     }
 
+    enum GrantResult { OK, INACTIVE, NO_SPACE, INVALID_TARGET }
+
+    /**
+     * Plan the complete grant on copies of the 36 ordinary inventory slots,
+     * then apply only changed slots. Unlike /give overflow, never drop or
+     * silently discard items, including in Creative. All three are atomic.
+     */
+    static GrantResult grantBountyItems(SessionBoards session, ServerPlayer player, int slot) {
+        var board = session.current(player.getUUID());
+        if (session.snapshot().stage() != Stage.RUNNING || board == null || !player.isAlive() || player.isSpectator())
+            return GrantResult.INACTIVE;
+        if (slot < -1 || slot >= Board.SLOT_COUNT) return GrantResult.INVALID_TARGET;
+        final int mainSlots = 36; // hotbar and main storage, not armor/offhand
+        var inventory = player.getInventory();
+        var planned = new ItemStack[mainSlots];
+        var changed = new boolean[mainSlots];
+        for (int i = 0; i < mainSlots; i++) planned[i] = inventory.getItem(i).copy();
+        int first = slot == -1 ? 0 : slot, end = slot == -1 ? Board.SLOT_COUNT : slot + 1;
+        for (int index = first; index < end; index++) {
+            var target = board.slots().get(index).entry();
+            var item = BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.parse(target.itemId()));
+            if (item == null || item == net.minecraft.world.item.Items.AIR || target.quantity() <= 0)
+                return GrantResult.INVALID_TARGET;
+            var prototype = new ItemStack(item);
+            int remaining = target.quantity();
+            // Prefer filling matching stacks before using empty inventory cells.
+            for (int i = 0; i < mainSlots && remaining > 0; i++) {
+                var stack = planned[i];
+                if (stack.isEmpty() || !ItemStack.isSameItemSameComponents(stack, prototype)) continue;
+                int count = Math.min(remaining, Math.max(0, stack.getMaxStackSize() - stack.getCount()));
+                if (count > 0) { stack.grow(count); remaining -= count; changed[i] = true; }
+            }
+            for (int i = 0; i < mainSlots && remaining > 0; i++) {
+                if (!planned[i].isEmpty()) continue;
+                int count = Math.min(remaining, prototype.getMaxStackSize());
+                planned[i] = new ItemStack(item, count);
+                changed[i] = true;
+                remaining -= count;
+            }
+            if (remaining != 0) return GrantResult.NO_SPACE;
+        }
+        for (int i = 0; i < mainSlots; i++) if (changed[i]) inventory.setItem(i, planned[i]);
+        inventory.setChanged();
+        player.containerMenu.broadcastChanges();
+        LoggerFactory.getLogger("bountyhunter").info("Admin test item grant: player={}, slot={}", player.getUUID(), slot == -1 ? "all" : slot + 1);
+        return GrantResult.OK;
+    }
+
+    static boolean grantTestGold(MinecraftServer server, ServerPlayer player, int amount) {
+        var session = session(server);
+        if (session == null || !player.isAlive() || player.isSpectator()
+                || !session.grantGold(player.getUUID(), amount)) return false;
+        sync(server, player, -1);
+        syncRankings(server, server.getPlayerList().getPlayers());
+        syncWallets(server);
+        LoggerFactory.getLogger("bountyhunter").info("Admin test gold grant: player={}, amount={}", player.getUUID(), amount);
+        return true;
+    }
+
     /** Try ordinary inventory insertion (including stacks), then Q-like forward toss of remainder only. */
     static boolean deliverLucky(ServerPlayer player, ItemStack stack) {
         if(player.isAlive() && survival(player)) player.getInventory().add(stack);
@@ -892,3 +951,4 @@ public final class BountyServer {
         };
     }
 }
+
