@@ -16,6 +16,47 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 
 public final class BountyServerGameTest {
+    @GameTest public void adminBountyGrantAtomicAndExact(GameTestHelper helper) {
+        var player=helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.CREATIVE);
+        var catalog=new com.darkkyoung.bountyhunter.core.Catalog(java.util.List.of(
+                new com.darkkyoung.bountyhunter.core.Catalog.Entry("minecraft:dirt","F",2,10,1),
+                new com.darkkyoung.bountyhunter.core.Catalog.Entry("minecraft:sand","F",3,10,1),
+                new com.darkkyoung.bountyhunter.core.Catalog.Entry("minecraft:diamond_sword","C",1,800,1),
+                new com.darkkyoung.bountyhunter.core.Catalog.Entry("minecraft:stick","F",1,10,1)));
+        var targets=java.util.List.of("minecraft:dirt","minecraft:sand","minecraft:diamond_sword");
+        var slots=targets.stream().map(id->catalog.entries().stream().filter(e->e.itemId().equals(id))
+                .findFirst().map(e->new Board.Slot(e,1)).orElseThrow()).toList();
+        var board=new Board(slots,0);
+        var session=new SessionBoards(catalog,new Random(42),new MatchState(UUID.randomUUID(),
+                MatchState.Stage.RUNNING,java.util.Map.of(player.getUUID(),new MatchState.Participant("Tester",board))));
+        var inv=player.getInventory();
+        inv.setItem(0,new ItemStack(Items.DIRT,63));
+        player.setItemInHand(InteractionHand.OFF_HAND,new ItemStack(Items.SHIELD));
+        helper.assertTrue(BountyServer.grantBountyItems(session,player,0)==BountyServer.GrantResult.OK
+                && inv.getItem(0).getCount()==64 && inv.getItem(1).is(Items.DIRT)
+                && inv.getItem(1).getCount()==1,"Grant must add exact quantity and merge stacks");
+        helper.assertTrue(BountyServer.grantBountyItems(session,player,1)==BountyServer.GrantResult.OK
+                && inv.getItem(2).is(Items.SAND) && inv.getItem(2).getCount()==3,"Slot two grant");
+        helper.assertTrue(BountyServer.grantBountyItems(session,player,2)==BountyServer.GrantResult.OK
+                && inv.getItem(3).is(Items.DIAMOND_SWORD),"Slot three grant");
+        for(int i=0;i<36;i++)inv.setItem(i,new ItemStack(Items.COBBLESTONE,64));
+        inv.setItem(0,new ItemStack(Items.DIRT,62));
+        inv.setItem(1,ItemStack.EMPTY);
+        helper.assertTrue(BountyServer.grantBountyItems(session,player,-1)==BountyServer.GrantResult.NO_SPACE
+                && inv.getItem(0).getCount()==62 && inv.getItem(1).isEmpty(),"No partial grant when last target cannot fit, even in Creative");
+        inv.setItem(2,ItemStack.EMPTY);
+        helper.assertTrue(BountyServer.grantBountyItems(session,player,-1)==BountyServer.GrantResult.OK
+                && inv.getItem(0).getCount()==64 && inv.getItem(1).is(Items.SAND) && inv.getItem(1).getCount()==3
+                && inv.getItem(2).is(Items.DIAMOND_SWORD) && player.getOffhandItem().is(Items.SHIELD),
+                "All three targets granted, other cells unchanged");
+        helper.assertTrue(session.current(player.getUUID())==board,"No score, generation or slot change");
+        helper.assertTrue(BountyServer.grantBountyItems(session,player,3)==BountyServer.GrantResult.INVALID_TARGET,"Reject invalid index");
+        session.finish();
+        helper.assertTrue(BountyServer.grantBountyItems(session,player,0)==BountyServer.GrantResult.INACTIVE,"Reject finished match");
+        helper.succeed();
+    }
+
     @GameTest public void compassRangeAndLanding(GameTestHelper helper) {
         helper.assertTrue(SafeTravel.within(2000, 0) && !SafeTravel.within(2001, 0)
                 && !SafeTravel.within(1500, 1500), "Travel radius must be circular and inclusive");
@@ -148,3 +189,4 @@ public final class BountyServerGameTest {
         helper.succeed();
     }
 }
+

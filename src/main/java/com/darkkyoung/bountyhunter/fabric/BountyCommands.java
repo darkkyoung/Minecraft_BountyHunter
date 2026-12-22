@@ -70,6 +70,13 @@ final class BountyCommands {
                 .then(Commands.literal("countdown").requires(Commands.hasPermission(GAME_ADMIN))
                     .then(Commands.argument("seconds", IntegerArgument.integer(3, 10))
                         .executes(ctx -> countdown(ctx.getSource(), IntegerArgument.getInteger(ctx, "seconds"), false))))
+                .then(Commands.literal("give").requires(Commands.hasPermission(GAME_ADMIN))
+                    .then(Commands.argument("slot", IntegerArgument.integer(1, 3))
+                        .executes(ctx -> give(ctx.getSource(), IntegerArgument.getInteger(ctx, "slot") - 1)))
+                    .then(Commands.literal("all").executes(ctx -> give(ctx.getSource(), -1))))
+                .then(Commands.literal("gold").requires(Commands.hasPermission(GAME_ADMIN))
+                    .then(Commands.argument("amount", IntegerArgument.integer(1, Integer.MAX_VALUE))
+                        .executes(ctx -> gold(ctx.getSource(), IntegerArgument.getInteger(ctx, "amount")))))
                 .then(Commands.literal("status").executes(ctx -> status(ctx.getSource())))
                 .then(Commands.literal("rank").executes(ctx -> rank(ctx.getSource(), 1))
                     .then(Commands.argument("page", IntegerArgument.integer(1, MatchState.MAX_PLAYERS / PAGE))
@@ -91,6 +98,34 @@ final class BountyCommands {
                     .then(Commands.literal("reset").executes(ctx -> hostChange(ctx.getSource(), Stage.WAITING))));
             dispatcher.register(command);
         });
+    }
+
+    private static int give(CommandSourceStack source, int slot) {
+        if (!isGameAdmin(source)) return fail(source, "치트가 허용된 관리자만 지급 명령어를 사용할 수 있습니다.");
+        var player = source.getPlayer();
+        if (player == null) return fail(source, "게임 내 플레이어로 실행하세요.");
+        var session = BountyServer.session(source.getServer());
+        if (session == null) return unavailable(source);
+        var result = BountyServer.grantBountyItems(session, player, slot);
+        return switch(result) {
+            case OK -> ok(source, slot == -1 ? "현재 바운티 3종을 인벤토리에 지급했습니다."
+                    : "바운티 #" + (slot + 1) + " 아이템을 인벤토리에 지급했습니다.");
+            case INACTIVE -> fail(source, "진행 중인 경기의 살아 있는 참가자만 지급받을 수 있습니다.");
+            case NO_SPACE -> fail(source, "인벤토리 공간 부족 · 지급되지 않았습니다.");
+            case INVALID_TARGET -> fail(source, "유효한 바운티 아이템이 아닙니다.");
+        };
+    }
+
+    private static int gold(CommandSourceStack source, int amount) {
+        if (!isGameAdmin(source)) return fail(source, "치트가 허용된 관리자만 지급 명령어를 사용할 수 있습니다.");
+        var player = source.getPlayer();
+        if (player == null) return fail(source, "게임 내 플레이어로 실행하세요.");
+        var session = BountyServer.session(source.getServer());
+        if (session == null) return unavailable(source);
+        if (!BountyServer.grantTestGold(source.getServer(), player, amount))
+            return fail(source, "진행 중인 경기의 살아 있는 참가자에게만 골드를 지급할 수 있습니다. 금액 한도도 확인하세요.");
+        return ok(source, String.format(java.util.Locale.ROOT, "%,d G 지급 완료 · 잔액 %,d G",
+                amount, session.snapshot().balance(player.getUUID())));
     }
 
     private static int menuChange(CommandSourceStack source, Stage goal) {
@@ -370,3 +405,4 @@ final class BountyCommands {
         return 0;
     }
 }
+
