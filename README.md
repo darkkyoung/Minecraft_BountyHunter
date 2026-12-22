@@ -1,11 +1,13 @@
 # Bounty Hunter
 
+**Minecraft 26.4 Alpha 23 최신 개발판** · [dev 89](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-89-d2de01775ff3) · [Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-89-d2de01775ff3/BountyHunter-Setup.exe) · [검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/51019516527)
+
 ## Alpha 23 · 개인별 상점 가격
 
 첫 구매는 나침반 200 G, 새로고침 50 G, 엔더의 눈 100 G. 각 상품을 실제 구매할 때마다 해당 플레이어의 다음 가격만 100 G씩 상승합니다. 행운 상자는 10 G 고정입니다. 서버와 참가자는 같은 빌드를 사용하세요.
 
 
-**Minecraft 26.4 Alpha 22 최신 개발판** · [dev 87](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-87-9f15fadf8c3b) · [Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-87-9f15fadf8c3b/BountyHunter-Setup.exe) · [검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/51011638837)
+**Minecraft 26.4 Alpha 22 이전 개발판** · [dev 87](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-87-9f15fadf8c3b) · [Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-87-9f15fadf8c3b/BountyHunter-Setup.exe) · [검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/51011638837)
 
 치트 활성 관리자 또는 OP 참가자 전용: 경기 중 `/bountyhunter give 1`, `/bountyhunter give 2`, `/bountyhunter give 3`, `/bountyhunter give all`로 현재 수배 아이템 지급, `/bountyhunter gold 1000`으로 1,000 G 추가. 공간 부족 시 전체 지급 거절, 자동 제출 없음, 팀 공용 잔액 반영. 기존 런처 업데이트 가능.
 

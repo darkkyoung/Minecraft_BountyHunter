@@ -2,7 +2,7 @@
 
 ## Alpha 23 개인별 상점 가격
 
-단위 테스트: 각 상품의 인상, 팀원·상품 독립성, 실패 미인상, 고정 행운 상자, 저장/복구 및 초기화. 실제 Fabric 클라이언트 테스트: 두 번째 나침반 300 G 버튼 및 300 G 차감 표시, 지갑 및 다른 상품 인상 확인. 실제 결과는 CI 로그에서 판정.
+단위 테스트: 각 상품의 인상, 팀원·상품 독립성, 실패 미인상, 고정 행운 상자, 저장/복구 및 초기화. 실제 Fabric 클라이언트 테스트: 두 번째 나침반 300 G 버튼 및 300 G 차감 표시, 지갑 및 다른 상품 인상 확인. [PR #25](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/25) · [PR CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/51018828595) · [main CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/51019516527) · [공개 릴리스](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-89-d2de01775ff3). 배포 SHA `d2de01775ff39e99ba801b77d3aa212fae4c2f64`, 게시 2026-12-22 18:20 KST. PR/main 빌드·단위·전용 서버 GameTest 8개·실제 Fabric 클라이언트·Windows EXE/WPF 및 공개 다운로드·이전 버전 EXE 업데이트 검증 통과. 사용자 실제 PC 확인은 미실행.
 
 
 ## Alpha 22 관리자 지급 (검증 범위)

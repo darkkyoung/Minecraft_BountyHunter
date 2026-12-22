@@ -1,8 +1,8 @@
 # 개발일지
 
-## 2026-12-22 · Alpha 23 개인별 상점 가격
+## 2026-12-22 · Alpha 23 개인별 상점 가격 (공개 dev 89)
 
-서버 권위의 참가자별 상품 구매 기록, 저장 형식 v4(이전 버전 읽기 지원), wallet_v2 가격 동기화, 동적 차감 표시. 나침반 실패도 구매로 처리하고 안전 이동 실패·교체 실패는 차감/인상 없음. PR에서 단위/통합 검증 예정.
+서버 권위의 참가자별 상품 구매 기록, 저장 형식 v4(이전 버전 읽기 지원), wallet_v2 가격 동기화, 동적 차감 표시. 나침반 실패도 구매로 처리하고 안전 이동 실패·교체 실패는 차감/인상 없음. [PR #25](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/25) · [PR CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/51018828595) · [main CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/51019516527) · [공개 릴리스](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-89-d2de01775ff3). 배포 SHA `d2de01775ff39e99ba801b77d3aa212fae4c2f64`, 게시 2026-12-22 18:20 KST. PR/main 빌드·단위·전용 서버 GameTest 8개·실제 Fabric 클라이언트·Windows EXE/WPF 및 공개 다운로드·이전 버전 EXE 업데이트 검증 통과. 사용자 실제 PC 확인은 미실행.
 
 
 ## 2026-12-22 · Alpha 22 관리자 테스트 지급 (공개 dev 87)

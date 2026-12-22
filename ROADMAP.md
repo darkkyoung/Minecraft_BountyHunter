@@ -1,8 +1,8 @@
 # Bounty Hunter — 개발 로드맵
 
-## 2026-12-22 · Alpha 23 개인별 상점 가격
+## 2026-12-22 · Alpha 23 개인별 상점 가격 (공개 dev 89)
 
-상품별·개인별 +100 G, 행운 상자 제외. 기존 경기 지갑 보존, 구매 기록이 없는 기존 저장은 기본가부터 시작. PR 및 개발 배포 검증 대기.
+상품별·개인별 +100 G, 행운 상자 제외. 기존 경기 지갑 보존, 구매 기록이 없는 기존 저장은 기본가부터 시작. [PR #25](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/25) · [PR CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/51018828595) · [main CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/51019516527) · [공개 릴리스](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-89-d2de01775ff3). 배포 SHA `d2de01775ff39e99ba801b77d3aa212fae4c2f64`, 게시 2026-12-22 18:20 KST. PR/main 빌드·단위·전용 서버 GameTest 8개·실제 Fabric 클라이언트·Windows EXE/WPF 및 공개 다운로드·이전 버전 EXE 업데이트 검증 통과. 사용자 실제 PC 확인은 미실행.
 
 
 ## 2026-12-22 · Alpha 22 관리자 테스트 지급 (공개 dev 87)

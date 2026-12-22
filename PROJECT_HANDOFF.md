@@ -1,8 +1,8 @@
 # 프로젝트 인수인계
 
-## 2026-12-22 · Alpha 23 개인별 상점 가격
+## 2026-12-22 · Alpha 23 개인별 상점 가격 (공개 dev 89)
 
-현재 작업: 개인별 상점 상품 가격 인상. 팀 공용 잔액과 개인 구매 이력 분리. 행운 상자 10 G, 기존 저장 호환. PR CI 및 공개 dev 릴리스의 실제 결과를 확인한 뒤 배포 기록 갱신.
+현재 작업: 개인별 상점 상품 가격 인상. 팀 공용 잔액과 개인 구매 이력 분리. 행운 상자 10 G, 기존 저장 호환. [PR #25](https://github.com/darkkyoung/Minecraft_BountyHunter/pull/25) · [PR CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/51018828595) · [main CI](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/51019516527) · [공개 릴리스](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-89-d2de01775ff3). 배포 SHA `d2de01775ff39e99ba801b77d3aa212fae4c2f64`, 게시 2026-12-22 18:20 KST. PR/main 빌드·단위·전용 서버 GameTest 8개·실제 Fabric 클라이언트·Windows EXE/WPF 및 공개 다운로드·이전 버전 EXE 업데이트 검증 통과. 사용자 실제 PC 확인은 미실행.
 
 
 ## 2026-12-22 · Alpha 22 관리자 테스트 지급 (공개 dev 87)
