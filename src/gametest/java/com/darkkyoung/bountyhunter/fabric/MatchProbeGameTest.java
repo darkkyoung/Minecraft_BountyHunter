@@ -40,8 +40,14 @@ public final class MatchProbeGameTest {
             throw new AssertionError("Cannot ready dedicated client");
     }
 
+    public static void credit(MinecraftServer server, int amount) {
+        if (!BountyServer.grantTestGold(server, server.getPlayerList().getPlayers().getFirst(), amount))
+            throw new AssertionError("Cannot credit shop test fixture");
+    }
+
     public static MatchState snapshot(MinecraftServer server) {
         var session = BountyServer.session(server);
         return session == null ? null : session.snapshot();
     }
 }
+

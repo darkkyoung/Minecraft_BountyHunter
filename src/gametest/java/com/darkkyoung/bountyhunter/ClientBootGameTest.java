@@ -418,14 +418,19 @@ public final class ClientBootGameTest implements FabricClientGameTest {
             context.waitTicks(2);
             assertCompassRender(capture(context, "bountyhunter-tracking-compass"));
 
-            context.runOnClient(client -> {
-                var slots = BountyClient.snapshot().slots();
-                var wallet = BountyClient.wallet();
-                ClientPlayNetworking.send(new BountyPackets.PurchaseRequest(wallet.match(), wallet.token(), BountyPackets.PurchaseRequest.TRACK, 2, slots.get(2).generation()));
-            });
+            // Add the extra 100 G required by the escalated second compass.
+            server.runOnServer(s -> MatchProbeGameTest.credit(s, 100));
+            context.waitFor(client -> BountyClient.wallet().gold().equals(Integer.toString(earned - 100))
+                    && BountyClient.wallet().trackPrice() == 300, 100);
+            GuideClientProbe.openShopDirect(context);
+            GuideClientProbe.selectShopSlot(context, 2);
+            context.clickScreenButton("300 G");
+            context.clickScreenButton("300 G 확인");
             GuideClientProbe.waitForReceipt(context, "꽝 · 1,000 블록 범위 내 없음");
             check(chat.stream().noneMatch(line -> line.getString().contains("꽝 ·")), "Purchase leaked into chat");
-            context.waitFor(client -> BountyClient.wallet().gold().equals(Integer.toString(earned - 400)), 100);
+            context.waitFor(client -> BountyClient.wallet().gold().equals(Integer.toString(earned - 400))
+                    && BountyClient.wallet().trackPrice() == 400, 100);
+            GuideClientProbe.waitForReceipt(context, "−300 G");
             var previous = context.computeOnClient(client -> BountyClient.snapshot().slots());
             context.runOnClient(client -> {
                 var wallet = BountyClient.wallet();
@@ -436,6 +441,7 @@ public final class ClientBootGameTest implements FabricClientGameTest {
             });
             GuideClientProbe.waitForReceipt(context, "교체 완료");
             context.waitFor(client -> BountyClient.wallet().gold().equals(Integer.toString(earned - 450))
+                    && BountyClient.wallet().refreshPrice() == 150
                     && BountyClient.snapshot().slots().get(0).equals(previous.get(0))
                     && BountyClient.snapshot().slots().get(2).equals(previous.get(2))
                     && !BountyClient.snapshot().slots().get(1).itemId().equals(previous.get(1).itemId()), 100);
@@ -447,6 +453,7 @@ public final class ClientBootGameTest implements FabricClientGameTest {
             context.clickScreenButton("100 G 확인");
             GuideClientProbe.waitForReceipt(context, "이동 완료");
             context.waitFor(client -> BountyClient.wallet().gold().equals(Integer.toString(earned - 550))
+                    && BountyClient.wallet().eyePrice() == 200
                     && client.player.position().distanceTo(origin) > 14
                     && client.player.position().distanceTo(origin) <= 2001, 150);
             server.runOnServer(s -> {
@@ -729,4 +736,5 @@ public final class ClientBootGameTest implements FabricClientGameTest {
         if (!ok) throw new AssertionError(description);
     }
 }
+
 

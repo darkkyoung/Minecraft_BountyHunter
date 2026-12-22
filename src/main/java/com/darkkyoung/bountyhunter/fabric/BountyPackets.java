@@ -156,12 +156,22 @@ public final class BountyPackets {
         @Override public Type<TeamRankings> type() { return TYPE; }
     }
 
-    public record Wallet(UUID match, UUID token, String gold, boolean shared, int seconds) implements CustomPacketPayload {
-        public static final Type<Wallet> TYPE = new Type<>(Identifier.fromNamespaceAndPath("bountyhunter", "wallet_v1"));
+    public record Wallet(UUID match, UUID token, String gold, boolean shared, int seconds, long trackPrice, long refreshPrice, long eyePrice) implements CustomPacketPayload {
+        public static final Type<Wallet> TYPE = new Type<>(Identifier.fromNamespaceAndPath("bountyhunter", "wallet_v2"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Wallet> CODEC = StreamCodec.of(
                 (buf, p) -> { buf.writeUUID(p.match()); buf.writeUUID(p.token()); buf.writeUtf(p.gold(), 22);
-                    buf.writeBoolean(p.shared()); buf.writeVarInt(p.seconds()); },
-                buf -> new Wallet(buf.readUUID(), buf.readUUID(), buf.readUtf(22), buf.readBoolean(), buf.readVarInt()));
+                    buf.writeBoolean(p.shared()); buf.writeVarInt(p.seconds());
+                    buf.writeVarLong(p.trackPrice()); buf.writeVarLong(p.refreshPrice()); buf.writeVarLong(p.eyePrice()); },
+                buf -> new Wallet(buf.readUUID(), buf.readUUID(), buf.readUtf(22), buf.readBoolean(), buf.readVarInt(), buf.readVarLong(), buf.readVarLong(), buf.readVarLong()));
+        public long price(int product) {
+            return switch (product) {
+                case PurchaseRequest.TRACK -> trackPrice;
+                case PurchaseRequest.REFRESH -> refreshPrice;
+                case PurchaseRequest.EYE -> eyePrice;
+                case PurchaseRequest.LUCKY -> com.darkkyoung.bountyhunter.core.SessionBoards.LUCKY_PRICE;
+                default -> throw new IllegalArgumentException("Unknown shop product");
+            };
+        }
         @Override public Type<Wallet> type() { return TYPE; }
     }
 
@@ -339,3 +349,4 @@ public final class BountyPackets {
         }
     }
 }
+

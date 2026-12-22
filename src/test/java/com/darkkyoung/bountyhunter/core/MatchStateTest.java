@@ -187,6 +187,47 @@ final class MatchStateTest {
         assertEquals(match.snapshot(), store.load());
     }
 
+    @Test void productPricesIncreaseIndependentlyAndPersistUntilNewMatch() throws Exception {
+        var catalog = catalog(10);
+        var slots = Board.start(catalog, new Random(42)).slots();
+        var id = new UUID(0, 54);
+        var rules = MatchRules.DEFAULT.mode(2).assign(A, 0).assign(B, 0).assign(C, 1);
+        var match = new SessionBoards(catalog, new Random(43), new MatchState(id, Stage.RUNNING, java.util.Map.of(
+                A, new MatchState.Participant("Alice", new Board(slots, 0)),
+                B, new MatchState.Participant("Bob", new Board(slots, 2000)),
+                C, new MatchState.Participant("Cy", new Board(slots, 0))), rules, 30));
+        var product = ShopUsage.Product.TRACK;
+        assertEquals(200, match.snapshot().usage(A).price(product));
+        assertEquals(SessionBoards.Purchase.OK, match.buyTracking(A, id, 0, slots.getFirst().generation()));
+        assertEquals(300, match.snapshot().usage(A).price(product));
+        assertEquals(200, match.snapshot().usage(B).price(product));
+        assertEquals(50, match.snapshot().usage(A).price(ShopUsage.Product.REFRESH));
+        assertEquals(SessionBoards.Purchase.OK, match.buyTracking(A, id, 0, slots.getFirst().generation()));
+        assertEquals(400, match.snapshot().usage(A).price(product));
+        assertEquals(SessionBoards.Purchase.OK, match.refresh(A, id, 0, slots.getFirst().generation(), e -> true));
+        assertEquals(150, match.snapshot().usage(A).price(ShopUsage.Product.REFRESH));
+        assertEquals(SessionBoards.Purchase.NO_DESTINATION, match.buyEye(A, id, () -> false));
+        assertEquals(100, match.snapshot().usage(A).price(ShopUsage.Product.EYE));
+        assertEquals(SessionBoards.Purchase.OK, match.buyEye(A, id, () -> true));
+        assertEquals(200, match.snapshot().usage(A).price(ShopUsage.Product.EYE));
+        for (int i = 0; i < 3; i++) {
+            assertEquals(SessionBoards.Purchase.OK, match.buyLucky(A, id));
+            assertEquals(10, match.snapshot().usage(A).price(ShopUsage.Product.LUCKY));
+        }
+        assertEquals(java.math.BigInteger.valueOf(1320), match.snapshot().balance(B));
+        assertEquals(SessionBoards.Purchase.INSUFFICIENT, match.buyTracking(C, id, 0, slots.getFirst().generation()));
+        assertEquals(200, match.snapshot().usage(C).price(product));
+        match.tickSecond();
+        var store = new MatchStore(folder.resolve("shop-usage.dat"), catalog);
+        store.write(match.snapshot());
+        var restored = new SessionBoards(catalog, new Random(44), store.load());
+        assertEquals(match.snapshot(), restored.snapshot());
+        assertEquals(400, restored.snapshot().usage(A).price(product));
+        assertTrue(restored.finish());
+        assertTrue(restored.reset());
+        assertEquals(ShopUsage.NONE, restored.snapshot().usage(A));
+    }
+
     @Test void spendingChangesIndividualWinnerAndRank() {
         var catalog = catalog(10);
         var slots = Board.start(catalog, new Random(22)).slots();
@@ -296,4 +337,5 @@ final class MatchStateTest {
         assertArrayEquals(new byte[]{1, 2}, Files.readAllBytes(file));
     }
 }
+
 

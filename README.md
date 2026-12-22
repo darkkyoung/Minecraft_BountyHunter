@@ -1,5 +1,10 @@
 # Bounty Hunter
 
+## Alpha 23 · 개인별 상점 가격
+
+첫 구매는 나침반 200 G, 새로고침 50 G, 엔더의 눈 100 G. 각 상품을 실제 구매할 때마다 해당 플레이어의 다음 가격만 100 G씩 상승합니다. 행운 상자는 10 G 고정입니다. 서버와 참가자는 같은 빌드를 사용하세요.
+
+
 **Minecraft 26.4 Alpha 22 최신 개발판** · [dev 87](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/tag/dev-mc26.4-87-9f15fadf8c3b) · [Windows EXE](https://github.com/darkkyoung/Minecraft_BountyHunter/releases/download/dev-mc26.4-87-9f15fadf8c3b/BountyHunter-Setup.exe) · [검증](https://github.com/darkkyoung/Minecraft_BountyHunter/actions/runs/51011638837)
 
 치트 활성 관리자 또는 OP 참가자 전용: 경기 중 `/bountyhunter give 1`, `/bountyhunter give 2`, `/bountyhunter give 3`, `/bountyhunter give all`로 현재 수배 아이템 지급, `/bountyhunter gold 1000`으로 1,000 G 추가. 공간 부족 시 전체 지급 거절, 자동 제출 없음, 팀 공용 잔액 반영. 기존 런처 업데이트 가능.
@@ -114,4 +119,5 @@ N 상점 네 번째 상품인 무지개 물음표의 행운 상자에서 10 G로
 Canonical: https://github.com/darkkyoung/Minecraft_BountyHunter
 
 Reference (read-only): https://github.com/darkkyoung/Minecraft_BedDefense — launcher architecture and release pipeline, not gameplay.
+
 

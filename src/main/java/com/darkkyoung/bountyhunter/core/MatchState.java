@@ -9,7 +9,10 @@ import java.util.Objects;
 import java.util.UUID;
 
 /** A complete per-world snapshot, independent of Fabric and Minecraft. */
-public record MatchState(UUID matchId, Stage stage, Map<UUID, Participant> participants, MatchRules rules, int remainingSeconds, Map<UUID, BigInteger> spent) {
+public record MatchState(UUID matchId, Stage stage, Map<UUID, Participant> participants, MatchRules rules, int remainingSeconds, Map<UUID, BigInteger> spent, Map<UUID, ShopUsage> shopUsage) {
+    public MatchState(UUID matchId, Stage stage, Map<UUID, Participant> participants, MatchRules rules, int remainingSeconds, Map<UUID, BigInteger> spent) {
+        this(matchId, stage, participants, rules, remainingSeconds, spent, Map.of());
+    }
     public MatchState(UUID matchId, Stage stage, Map<UUID, Participant> participants, MatchRules rules, int remainingSeconds) {
         this(matchId, stage, participants, rules, remainingSeconds, Map.of());
     }
@@ -36,6 +39,9 @@ public record MatchState(UUID matchId, Stage stage, Map<UUID, Participant> parti
         if (stage != Stage.WAITING && !rules.ready(participants.keySet())) throw new IllegalArgumentException("Invalid team assignment");
         participants = Map.copyOf(participants);
         spent = Map.copyOf(spent);
+        shopUsage = Map.copyOf(shopUsage);
+        if ((stage == Stage.WAITING && !shopUsage.isEmpty()) || !participants.keySet().containsAll(shopUsage.keySet()))
+            throw new IllegalArgumentException("Invalid shop history");
         if ((stage == Stage.WAITING && !spent.isEmpty()) || !participants.keySet().containsAll(spent.keySet())
                 || spent.values().stream().anyMatch(value -> value.signum() < 0 || value.toString().length() > 22))
             throw new IllegalArgumentException("Invalid wallet history");
@@ -57,6 +63,10 @@ public record MatchState(UUID matchId, Stage stage, Map<UUID, Participant> parti
 
     public static MatchState waiting(UUID matchId) {
         return new MatchState(matchId, Stage.WAITING, Map.of());
+    }
+
+    public ShopUsage usage(UUID player) {
+        return shopUsage.getOrDefault(player, ShopUsage.NONE);
     }
 
     public BigInteger balance(UUID player) {
@@ -115,3 +125,4 @@ public record MatchState(UUID matchId, Stage stage, Map<UUID, Participant> parti
         return participant.board() == null ? 0 : participant.board().score();
     }
 }
+

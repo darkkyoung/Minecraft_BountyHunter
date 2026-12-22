@@ -48,7 +48,7 @@ public final class BountyClient implements ClientModInitializer {
         return wallet == null ? "— G" : (wallet.shared() ? "팀 공용 " : "") +
                 String.format(java.util.Locale.ROOT, "%,d G", new java.math.BigInteger(wallet.gold()));
     }
-    static boolean canPurchase(int price) {
+    static boolean canPurchase(long price) {
         return wallet != null && new java.math.BigInteger(wallet.gold()).compareTo(java.math.BigInteger.valueOf(price)) >= 0;
     }
     static boolean purchase(int product, int index, long generation) {
@@ -266,3 +266,4 @@ public final class BountyClient implements ClientModInitializer {
         return BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
     }
 }
+
