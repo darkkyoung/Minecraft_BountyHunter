@@ -21,3 +21,4 @@ release/
 *.user
 *.suo
 *.pfx
+*.iml
